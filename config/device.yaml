@@ -50,6 +50,10 @@ gps:
   baud_candidates: [9600, 38400]   # autobaud order
   autobaud_probe_ms: 2000          # a valid NMEA sentence must arrive within
   rx_buffer_bytes: 2048
+  line_max_bytes: 96               # NMEA allows 82; longer lines are dropped
+  silence_timeout_ms: 5000         # no valid sentence this long -> autobaud again
+  status_log_period_ms: 5000
+  log_first_lines: 10              # after each autobaud lock: bring-up diagnostics
   demo_track:                      # DIP-2 ON and no fix: synthetic circle
     no_fix_timeout_ms: 10000
     radius_m: 300

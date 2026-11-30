@@ -7,6 +7,7 @@
 #include "nvs_flash.h"
 
 #include "fp_ble.h"
+#include "fp_gps.h"
 #include "fp_imu.h"
 #include "fp_io.h"
 
@@ -56,6 +57,10 @@ void app_main(void)
     esp_err_t err = fp_imu_start(NULL, NULL);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "IMU unavailable: %s", esp_err_to_name(err));
+    }
+    err = fp_gps_start();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "GPS unavailable: %s", esp_err_to_name(err));
     }
     ESP_ERROR_CHECK(fp_ble_start(on_ble_state, NULL));
 }

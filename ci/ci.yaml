@@ -38,6 +38,11 @@ containers:
 firmware:
   project: firmware/esp32s3                 # ESP-IDF project
   ci_build_dir: .cache/ci/build/firmware    # CI build with its own sdkconfig: a developer build is not touched
+  host_test: firmware/esp32s3/host_test     # platform-independent modules, host compiler
+  host_test_build_dir: .cache/ci/build/host_test
+  # LeakSanitizer needs ptrace, which a container does not grant; the other
+  # ASan and UBSan checks stay on.
+  host_test_env: ["ASAN_OPTIONS=detect_leaks=0:abort_on_error=1", "UBSAN_OPTIONS=print_stacktrace=1"]
 
 sources:
   shell: [ci, tools, .githooks]   # shellcheck

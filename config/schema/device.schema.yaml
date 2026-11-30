@@ -109,7 +109,7 @@ properties:
   gps:
     type: object
     additionalProperties: false
-    required: [uart_port, baud_candidates, autobaud_probe_ms, rx_buffer_bytes, demo_track]
+    required: [uart_port, baud_candidates, autobaud_probe_ms, rx_buffer_bytes, line_max_bytes, silence_timeout_ms, status_log_period_ms, log_first_lines, demo_track]
     properties:
       uart_port: {enum: [1, 2]}
       baud_candidates:
@@ -119,6 +119,10 @@ properties:
         items: {enum: [4800, 9600, 19200, 38400, 57600, 115200]}
       autobaud_probe_ms: {$ref: "#/$defs/ms"}
       rx_buffer_bytes: {type: integer, minimum: 256}
+      line_max_bytes: {type: integer, minimum: 83, maximum: 256}
+      silence_timeout_ms: {$ref: "#/$defs/ms"}
+      status_log_period_ms: {$ref: "#/$defs/ms"}
+      log_first_lines: {type: integer, minimum: 0}
       demo_track:
         type: object
         additionalProperties: false
