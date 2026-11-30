@@ -28,6 +28,7 @@ tasks:                   # FreeRTOS placement: core, priority, stack
 i2c:
   port: 0
   clock_hz: 400000
+  timeout_ms: 20                 # one transaction
 
 imu:
   addresses: [0x69, 0x68]      # probed in this order (AD0=1 default, AD0=0)
@@ -37,6 +38,8 @@ imu:
   sample_rate_hz: 100
   accel_smplrt_div: 10         # ODR = 1125 / (1 + div) ≈ 102 Hz
   gyro_smplrt_div: 10          # ODR = 1100 / (1 + div) = 100 Hz
+  accel_dlpf_cfg: 3            # on-chip DLPF ≈ 50 Hz: anti-alias, keeps impact peaks
+  gyro_dlpf_cfg: 3             # ≈ 51 Hz
   reset_delay_ms: 100
   error_reinit_count: 3        # consecutive I2C errors before a bus re-init
   ring_s: 60                   # raw sample ring in PSRAM

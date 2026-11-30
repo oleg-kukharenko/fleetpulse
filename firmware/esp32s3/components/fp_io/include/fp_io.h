@@ -1,8 +1,11 @@
 /*
- * fp_io — local I/O of the module: status LED (and, next, DIP switches,
- * calibration button, battery ADC). Pins and timings: config/device.yaml.
+ * fp_io — local I/O of the module: status LED, DIP-1 IGNITION, DIP-2 DEMO,
+ * the CAL button (ТЗ §6.7). Pins, polarity and timings: config/device.yaml.
  */
 #pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
 
 #include "esp_err.h"
 
@@ -12,8 +15,32 @@ typedef enum {
     FP_LED_CONNECTED,   /* blue, steady */
 } fp_led_mode_t;
 
-/* Initialise the LED and start io_task. Call once. */
-esp_err_t fp_io_start(void);
+typedef enum {
+    FP_IO_IGNITION,       /* on = DIP-1 ON */
+    FP_IO_DEMO,           /* on = DIP-2 ON */
+    FP_IO_BUTTON_PRESS,   /* the CAL button went down */
+    FP_IO_BUTTON_RELEASE, /* ...and up again after held_ms */
+} fp_io_event_type_t;
+
+typedef struct {
+    fp_io_event_type_t type;
+    bool on;          /* IGNITION, DEMO: the new state */
+    uint32_t held_ms; /* BUTTON_RELEASE: how long it was held */
+} fp_io_event_t;
+
+/* Called from io_task: must not block. */
+typedef void (*fp_io_event_cb_t)(const fp_io_event_t *event, void *ctx);
+
+/*
+ * Initialise the LED and the inputs and start io_task. The switch positions
+ * found at start are reported once as IGNITION / DEMO events. A button that
+ * is already held at start is ignored until it has been released once.
+ */
+esp_err_t fp_io_start(fp_io_event_cb_t on_event, void *ctx);
+
+/* Debounced switch states; safe from any task. */
+bool fp_io_ignition(void);
+bool fp_io_demo(void);
 
 /* Select the LED pattern; safe from any task. */
 void fp_io_led_set_mode(fp_led_mode_t mode);

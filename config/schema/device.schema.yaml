@@ -77,15 +77,16 @@ properties:
   i2c:
     type: object
     additionalProperties: false
-    required: [port, clock_hz]
+    required: [port, clock_hz, timeout_ms]
     properties:
       port: {enum: [0, 1]}
       clock_hz: {enum: [100000, 400000]}
+      timeout_ms: {$ref: "#/$defs/ms"}
 
   imu:
     type: object
     additionalProperties: false
-    required: [addresses, who_am_i, accel_range_g, gyro_range_dps, sample_rate_hz, accel_smplrt_div, gyro_smplrt_div, reset_delay_ms, error_reinit_count, ring_s, rate_log_period_ms]
+    required: [addresses, who_am_i, accel_range_g, gyro_range_dps, sample_rate_hz, accel_smplrt_div, gyro_smplrt_div, accel_dlpf_cfg, gyro_dlpf_cfg, reset_delay_ms, error_reinit_count, ring_s, rate_log_period_ms]
     properties:
       addresses:
         type: array
@@ -98,6 +99,8 @@ properties:
       sample_rate_hz: {type: integer, minimum: 10, maximum: 1000}
       accel_smplrt_div: {type: integer, minimum: 0, maximum: 4095}
       gyro_smplrt_div: {type: integer, minimum: 0, maximum: 255}
+      accel_dlpf_cfg: {type: integer, minimum: 0, maximum: 7}
+      gyro_dlpf_cfg: {type: integer, minimum: 0, maximum: 7}
       reset_delay_ms: {$ref: "#/$defs/ms"}
       error_reinit_count: {$ref: "#/$defs/count"}
       ring_s: {$ref: "#/$defs/count"}
