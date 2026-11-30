@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 128 128" role="img" aria-label="FleetPulse">
+  <title>FleetPulse</title>
+  <!-- geometry: src/mark_geometry.py 60 45 -->
+  <polygon points="9.0,115.1 37.7,8.0 56.1,12.9 27.4,120.0" fill="#8FB8DE"/>
+  <polygon points="42.5,88.0 63.0,11.5 81.4,16.4 69.4,61.1" fill="#8FB8DE"/>
+  <polygon points="42.5,88.0 69.4,61.1 114.1,49.1 119.0,67.5" fill="#2E74B5"/>
+</svg>

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Nothing leaves the machine without a green CI.
+exec "$(git rev-parse --show-toplevel)/ci/run.sh"

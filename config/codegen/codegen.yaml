@@ -1,0 +1,43 @@
+# What tools/cfggen generates from config/*.yaml.
+# Generated files are committed; `cfggen check` (CI gate 10-config) fails
+# when any of them differs from a fresh generation.
+# Documents are taken without an environment overlay: generated code is the
+# same in every environment. A document that references ${VAR} cannot be a
+# source — secrets are never compiled in.
+#
+# Emitters:
+#   c_header   flat #define per scalar: PREFIX_SECTION_KEY. Lists of scalars
+#              become an initializer and a _COUNT. Options: prefix, guard,
+#              uuid_bytes (also emit each UUID as BLE_UUID128_INIT bytes).
+#   ts_module  one `export const <source> = {...} as const` per source.
+#   template   Go text/template; data: {<source>: document, options: {...}}.
+
+outputs:
+  - path: firmware/esp32s3/components/fp_config/include/fp_config_gen.h
+    emitter: c_header
+    sources: [device, protocol]
+    options:
+      prefix: FP_CFG
+      guard: FP_CONFIG_GEN_H
+      uuid_bytes: true
+
+  - path: dashboard/src/lib/gen/config.ts
+    emitter: ts_module
+    sources: [protocol, gateway, brand]
+
+  - path: assets/brand/mark.svg
+    emitter: template
+    template: assets/brand/src/mark.svg.tmpl
+    sources: [brand]
+    options: {size_px: 128}
+
+  - path: assets/brand/favicon.svg
+    emitter: template
+    template: assets/brand/src/mark.svg.tmpl
+    sources: [brand]
+    options: {size_px: 64}
+
+  - path: assets/brand/logo_horizontal.svg
+    emitter: template
+    template: assets/brand/src/logo_horizontal.svg.tmpl
+    sources: [brand]

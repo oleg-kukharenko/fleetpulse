@@ -1,0 +1,8 @@
+# Local development: docker-compose.dev.yml + Vite dev server.
+
+log:
+  level: debug
+  format: text
+
+ingest:
+  auto_register: true

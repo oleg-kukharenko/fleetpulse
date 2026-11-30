@@ -1,0 +1,23 @@
+# Driver PWA: BLE gateway and offline queue (ТЗ §7.3).
+# Consumed by the PWA via tools/cfggen.
+
+api:
+  ingest_path: /api/v1/ingest
+  drivers_path: /api/v1/drivers
+
+uploader:
+  flush_interval_ms: 2000          # summaries; events are sent immediately
+  max_summaries_per_batch: 60
+
+retry:                             # failed upload: exponential backoff, reset on "online"
+  initial_backoff_ms: 1000
+  max_backoff_ms: 60000
+  multiplier: 2
+
+queue:                             # IndexedDB store "outbox"
+  max_records: 50000               # overflow evicts the oldest summaries, never events
+
+reconnect:                         # BLE "gattserverdisconnected"
+  initial_backoff_ms: 1000
+  max_backoff_ms: 30000
+  multiplier: 2

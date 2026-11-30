@@ -1,0 +1,57 @@
+# Visual identity of the PWA and the owner dashboard.
+# Palette: the CANLOG/SENSOR application palette (user decision 2026-11-30):
+# white background, blue for titles, actions and "all is well", pale blue
+# fills and lines, light grey tiles, terracotta only for alarms.
+# Consumed by the dashboard via tools/cfggen.
+
+colors:
+  background: &white "#FFFFFF"
+  fill_pale:  &fill_pale "#DEEAF6"
+  tile:       &tile "#F4F5F7"
+  line:       &line "#9CC2E5"
+  primary:    &blue "#2E74B5"
+  primary_pale: &pale_blue "#8FB8DE"   # the logo
+  alarm:      &alarm "#B5583C"
+  warning:    &warning "#C9932B"
+  text:       "#111111"
+  text_secondary: "#4A4F57"
+  text_hint:  "#7A7F87"
+  brand_grey: &brand_grey "#5F646C"
+  on_primary: *white
+
+logo:                      # rendered into assets/brand/*.svg (config/codegen/)
+  band_light: *pale_blue   # long band and upper chevron arm
+  band_dark: *blue         # lower chevron arm
+  wordmark_fleet: *brand_grey
+  wordmark_pulse: *blue
+
+state:                     # semantic colours of statuses, alerts, scores
+  ok: *blue
+  info: *blue
+  warn: *warning
+  critical: *alarm
+
+chart:
+  series_primary: *blue
+  series_secondary: *pale_blue
+  band_fill: *fill_pale    # min/max band behind the mean line
+  danger: *alarm
+  grid: *line
+
+surface:
+  card: *tile
+  card_border: *line
+  nav: *tile
+  nav_indicator: *fill_pale
+
+shape:
+  card_radius_px: 8
+  button_radius_px: 16
+  alert_border_px: 3       # coloured left border of an alert card
+
+typography:
+  font_sans: "Inter, Arial, Helvetica, system-ui, sans-serif"
+  font_mono: "'JetBrains Mono', ui-monospace, monospace"
+  weight_heading: 600
+  weight_metric: 500
+  weight_body: 400

@@ -1,0 +1,32 @@
+# ADR 0002 — Local CI in pinned containers
+
+- Status: accepted (supersedes the GitHub Actions plan of ТЗ_v1.2 §8.12)
+- Date: 2026-11-30
+
+## Context
+
+The project rule is that CI runs locally. The toolchain is wide (Go,
+golangci-lint, sqlc, buf, Node, ESP-IDF) and must not depend on what happens
+to be installed on the developer machine.
+
+## Decision
+
+- Entry point `ci/run.sh`; settings `ci/ci.yaml`; gates `ci/gates/NN-name.sh`
+  run in name order. A gate may depend on another (`# after: NAME`) and is
+  BLOCKED when that one failed. Logs and the report go to `.cache/ci/`.
+  Exit codes: 0 green, 1 failed, 3 green but incomplete (gate selection).
+- Every tool runs in a container image pinned in `ci/ci.yaml`
+  (`containers.images`), as the current user, with the repository at `/src`
+  and a persistent cache at `/cache`. Host prerequisites: docker, git, bash,
+  python3 with PyYAML.
+- Git hooks (`.githooks`, enabled by `git config core.hooksPath .githooks`):
+  pre-commit runs the fast gates, pre-push runs the full CI.
+- Work is done only when the full CI is green. No hosted CI.
+
+## Consequences
+
+- The same images build and test everything; a toolchain bump is one line in
+  `ci/ci.yaml`.
+- New components add gates (`proto`, `firmware` in `espressif/idf`,
+  `dashboard` in `node`) instead of host installs.
+- No CI badge on GitHub; the README documents `ci/run.sh` instead.

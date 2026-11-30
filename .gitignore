@@ -1,0 +1,31 @@
+# Internal documents (Russian): never published
+/Анализ/
+
+# Secrets
+.env
+!.env.example
+
+# Local CI output and caches
+/.cache/
+
+# Editors
+*.code-workspace
+.vscode/
+.idea/
+
+# Go
+/bin/
+*.test
+*.out
+
+# Node / SvelteKit
+node_modules/
+.svelte-kit/
+dashboard/build/
+
+# ESP-IDF
+firmware/**/build/
+firmware/**/sdkconfig
+firmware/**/sdkconfig.old
+firmware/**/managed_components/
+firmware/**/dependencies.lock

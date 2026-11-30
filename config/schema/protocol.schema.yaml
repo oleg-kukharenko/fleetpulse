@@ -1,0 +1,58 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: FleetPulse BLE transport contract
+type: object
+additionalProperties: false
+required: [ble]
+
+$defs:
+  uuid:
+    description: lowercase canonical UUID (Web Bluetooth requires lowercase)
+    type: string
+    pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  ms: {type: integer, minimum: 1}
+
+properties:
+  ble:
+    type: object
+    additionalProperties: false
+    required: [device_name_prefix, max_connections, uuids, mtu, advertising, connection]
+    properties:
+      device_name_prefix: {type: string, minLength: 1, maxLength: 20}
+      max_connections: {type: integer, minimum: 1}
+      uuids:
+        type: object
+        additionalProperties: false
+        required: [service, device_info, summary_stream, event_stream, command, outbox_status, secure_session, debug_stream]
+        properties:
+          service: {$ref: "#/$defs/uuid"}
+          device_info: {$ref: "#/$defs/uuid"}
+          summary_stream: {$ref: "#/$defs/uuid"}
+          event_stream: {$ref: "#/$defs/uuid"}
+          command: {$ref: "#/$defs/uuid"}
+          outbox_status: {$ref: "#/$defs/uuid"}
+          secure_session: {$ref: "#/$defs/uuid"}
+          debug_stream: {$ref: "#/$defs/uuid"}
+      mtu:
+        type: object
+        additionalProperties: false
+        required: [preferred, min]
+        properties:
+          preferred: {type: integer, minimum: 23, maximum: 517}
+          min: {type: integer, minimum: 23, maximum: 517}
+      advertising:
+        type: object
+        additionalProperties: false
+        required: [fast_interval_ms, fast_duration_ms, slow_interval_ms]
+        properties:
+          fast_interval_ms: {type: integer, minimum: 20, maximum: 10240}
+          fast_duration_ms: {$ref: "#/$defs/ms"}
+          slow_interval_ms: {type: integer, minimum: 20, maximum: 10240}
+      connection:
+        type: object
+        additionalProperties: false
+        required: [interval_min_ms, interval_max_ms, latency, supervision_timeout_ms]
+        properties:
+          interval_min_ms: {type: number, minimum: 7.5, maximum: 4000}
+          interval_max_ms: {type: number, minimum: 7.5, maximum: 4000}
+          latency: {type: integer, minimum: 0, maximum: 499}
+          supervision_timeout_ms: {type: integer, minimum: 100, maximum: 32000}

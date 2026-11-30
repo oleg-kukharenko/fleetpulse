@@ -1,0 +1,75 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: FleetPulse visual identity
+type: object
+additionalProperties: false
+required: [colors, logo, state, chart, surface, shape, typography]
+
+$defs:
+  color: {type: string, pattern: "^#[0-9A-F]{6}$"}
+  colors:
+    type: object
+    minProperties: 1
+    additionalProperties: {$ref: "#/$defs/color"}
+  px: {type: integer, minimum: 0}
+  weight: {enum: [100, 200, 300, 400, 500, 600, 700, 800, 900]}
+
+properties:
+  colors:
+    allOf:
+      - {$ref: "#/$defs/colors"}
+      - required: [background, fill_pale, tile, line, primary, primary_pale, alarm, warning, text, text_secondary, text_hint, brand_grey, on_primary]
+  logo:
+    type: object
+    additionalProperties: false
+    required: [band_light, band_dark, wordmark_fleet, wordmark_pulse]
+    properties:
+      band_light: {$ref: "#/$defs/color"}
+      band_dark: {$ref: "#/$defs/color"}
+      wordmark_fleet: {$ref: "#/$defs/color"}
+      wordmark_pulse: {$ref: "#/$defs/color"}
+  state:
+    type: object
+    additionalProperties: false
+    required: [ok, info, warn, critical]
+    properties:
+      ok: {$ref: "#/$defs/color"}
+      info: {$ref: "#/$defs/color"}
+      warn: {$ref: "#/$defs/color"}
+      critical: {$ref: "#/$defs/color"}
+  chart:
+    type: object
+    additionalProperties: false
+    required: [series_primary, series_secondary, band_fill, danger, grid]
+    properties:
+      series_primary: {$ref: "#/$defs/color"}
+      series_secondary: {$ref: "#/$defs/color"}
+      band_fill: {$ref: "#/$defs/color"}
+      danger: {$ref: "#/$defs/color"}
+      grid: {$ref: "#/$defs/color"}
+  surface:
+    type: object
+    additionalProperties: false
+    required: [card, card_border, nav, nav_indicator]
+    properties:
+      card: {$ref: "#/$defs/color"}
+      card_border: {$ref: "#/$defs/color"}
+      nav: {$ref: "#/$defs/color"}
+      nav_indicator: {$ref: "#/$defs/color"}
+  shape:
+    type: object
+    additionalProperties: false
+    required: [card_radius_px, button_radius_px, alert_border_px]
+    properties:
+      card_radius_px: {$ref: "#/$defs/px"}
+      button_radius_px: {$ref: "#/$defs/px"}
+      alert_border_px: {$ref: "#/$defs/px"}
+  typography:
+    type: object
+    additionalProperties: false
+    required: [font_sans, font_mono, weight_heading, weight_metric, weight_body]
+    properties:
+      font_sans: {type: string, minLength: 1}
+      font_mono: {type: string, minLength: 1}
+      weight_heading: {$ref: "#/$defs/weight"}
+      weight_metric: {$ref: "#/$defs/weight"}
+      weight_body: {$ref: "#/$defs/weight"}

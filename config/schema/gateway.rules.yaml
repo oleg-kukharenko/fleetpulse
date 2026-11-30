@@ -1,0 +1,5 @@
+# Cross-field invariants of gateway.yaml (checked by `cfggen validate`).
+
+rules:
+  - le: [retry.initial_backoff_ms, retry.max_backoff_ms]
+  - le: [reconnect.initial_backoff_ms, reconnect.max_backoff_ms]

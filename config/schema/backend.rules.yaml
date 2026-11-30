@@ -1,0 +1,5 @@
+# Cross-field invariants of backend.yaml (checked by `cfggen validate`).
+
+rules:
+  - lt: [storage.compress_after_days, storage.retain_days]
+  - le: [scoring.trip_hours_floor, scoring.driver_hours_floor]

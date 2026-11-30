@@ -1,0 +1,52 @@
+# Settings of the local CI (ci/run.sh). All keys are required.
+# Every tool runs in a pinned container image; the host needs only
+# docker, git, bash and python3 (PyYAML).
+
+build_dir: .cache/ci              # gate logs and the report, from the repository root
+
+containers:
+  cache_dir: .cache/ci/cache      # mounted at /cache: module and build caches survive runs
+  images:
+    go: golang:1.26.11-bookworm
+    golangci: golangci/golangci-lint:v2.15.0
+    shellcheck: koalaman/shellcheck-alpine:v0.11.0
+  env:                            # passed to every container
+    - GOCACHE=/cache/go-build
+    - GOMODCACHE=/cache/gomod
+    - GOLANGCI_LINT_CACHE=/cache/golangci-lint
+    - HOME=/cache/home
+    - GOTOOLCHAIN=local
+    - GOFLAGS=-mod=readonly
+
+sources:
+  shell: [ci, tools, .githooks]   # shellcheck
+
+hardcode:
+  # Program sources where tunable values are forbidden: they belong in
+  # config/*.yaml. Git pathspecs; tests and generated files are excluded.
+  paths:
+    - pkg
+    - tools
+    - backend
+    - firmware/esp32s3/main
+    - firmware/esp32s3/components
+    - dashboard/src
+    - ':!:*_test.go'
+    - ':!:*/gen/*'
+    - ':!:*_gen.h'
+    - ':!:tools/cfg.py'
+  # Extended regular expressions (grep -E).
+  patterns:
+    - '4573[0-9a-f]{4}-9a70'          # BLE UUIDs: config/protocol.yaml
+    - '#[0-9A-Fa-f]{6}\b'             # colours: config/brand.yaml
+    - '\b(0x69|0x68|0xEA)\b'          # IMU address / WHO_AM_I: config/device.yaml
+    - '\b(9600|38400|400000)\b'       # bus speeds: config/device.yaml
+    - '\b8080\b'                      # ports: config/backend.yaml, deploy/
+    - '/home/'                        # machine paths
+
+repository:
+  # Tracked files must never match (git ls-files | grep -E).
+  forbidden_tracked:
+    - '^Анализ/'
+    - '(^|/)\.env$'
+    - '(^|/)sdkconfig$'

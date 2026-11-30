@@ -1,0 +1,29 @@
+# BLE GATT contract between the module and the driver PWA (ТЗ §6.11).
+# Message payloads are defined in proto/fleetpulse/v1; this file holds the
+# transport parameters. Consumed by the firmware and the PWA via tools/cfggen.
+# UUIDs are lowercase (Web Bluetooth requires it).
+
+ble:
+  device_name_prefix: "FleetPulse-"   # + last 2 MAC bytes, in the scan response
+  max_connections: 1
+  uuids:
+    service:        45730001-9a70-41dd-81d8-ae393c8b5e0b
+    device_info:    45730002-9a70-41dd-81d8-ae393c8b5e0b   # read: DeviceInfo
+    summary_stream: 45730003-9a70-41dd-81d8-ae393c8b5e0b   # notify: Summary
+    event_stream:   45730004-9a70-41dd-81d8-ae393c8b5e0b   # indicate: Event
+    command:        45730005-9a70-41dd-81d8-ae393c8b5e0b   # write: Command, read: CommandResult
+    outbox_status:  45730006-9a70-41dd-81d8-ae393c8b5e0b   # read + notify: OutboxStatus
+    secure_session: 45730007-9a70-41dd-81d8-ae393c8b5e0b   # reserved (Noise, week 2+), not registered
+    debug_stream:   45730008-9a70-41dd-81d8-ae393c8b5e0b   # P2
+  mtu:
+    preferred: 247
+    min: 128                          # below this the device fragments payloads
+  advertising:
+    fast_interval_ms: 100
+    fast_duration_ms: 30000
+    slow_interval_ms: 500
+  connection:
+    interval_min_ms: 30
+    interval_max_ms: 50
+    latency: 0
+    supervision_timeout_ms: 4000

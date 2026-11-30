@@ -1,0 +1,110 @@
+# On-board module (ESP32-S3-N16R8 + ICM-20948 + u-blox NEO-M8N/M10).
+# Source of the firmware compile-time constants and NVS defaults:
+# tools/cfggen turns this file into fp_config_gen.h (see config/codegen/).
+# Units are part of every key name. Schema: config/schema/device.schema.yaml.
+
+gpio:
+  i2c_sda: 8
+  i2c_scl: 9
+  imu_int: 10            # optional (P1): data-ready interrupt
+  gps_uart_tx: 17        # S3 TX -> GPS RX
+  gps_uart_rx: 18        # GPS TX -> S3 RX
+  gps_pps: 7             # optional: fix indication only
+  dip_ignition: 4        # DIP-1, to GND, internal pull-up
+  dip_demo: 5            # DIP-2, to GND, internal pull-up
+  button_cal: 6          # 6x6 tact switch, to GND, internal pull-up
+  adc_battery: 1         # ADC1_CH0, divider 100k/22k; not fitted on the bench
+  status_led: 48         # on-board WS2812: 48 (rev 1.0) or 38 (rev 1.1) — check the board
+  inputs_active_low: true
+
+tasks:                   # FreeRTOS placement: core and priority
+  imu:     {core: 1, priority: 20}
+  motion:  {core: 1, priority: 15}
+  trip:    {core: 1, priority: 12}
+  gps:     {core: 1, priority: 10}
+  io:      {core: 1, priority: 10}
+  summary: {core: 1, priority: 8}
+
+i2c:
+  port: 0
+  clock_hz: 400000
+
+imu:
+  addresses: [0x69, 0x68]      # probed in this order (AD0=1 default, AD0=0)
+  who_am_i: 0xEA
+  accel_range_g: 8
+  gyro_range_dps: 500
+  sample_rate_hz: 100
+  accel_smplrt_div: 10         # ODR = 1125 / (1 + div) ≈ 102 Hz
+  gyro_smplrt_div: 10          # ODR = 1100 / (1 + div) = 100 Hz
+  reset_delay_ms: 100
+  error_reinit_count: 3        # consecutive I2C errors before a bus re-init
+  ring_s: 60                   # raw sample ring in PSRAM
+  rate_log_period_ms: 5000
+
+gps:
+  uart_port: 1
+  baud_candidates: [9600, 38400]   # autobaud order
+  autobaud_probe_ms: 2000          # a valid NMEA sentence must arrive within
+  rx_buffer_bytes: 2048
+  demo_track:                      # DIP-2 ON and no fix: synthetic circle
+    no_fix_timeout_ms: 10000
+    radius_m: 300
+    speed_min_mps: 8
+    speed_max_mps: 14
+    center_lat: 51.5072
+    center_lon: -0.1276
+
+calibration:
+  level_window_ms: 2000
+  level_axis_std_max_g: 0.02
+  level_gravity_tolerance_g: 0.05
+  forward_axis_default: "+X"
+  button_level_hold_ms: 2000       # 2..7 s hold: calibrate level
+  button_level_hold_max_ms: 7000
+  button_reset_hold_ms: 8000       # >= 8 s hold: reset calibration
+
+filter:
+  lpf_cutoff_hz: 4                 # Butterworth, 2nd order
+
+detector:                          # thresholds on the low-passed vehicle-frame signal
+  harsh_braking:   {enter_g: 0.40, exit_g: 0.30, min_duration_ms: 300}
+  harsh_accel:     {enter_g: 0.40, exit_g: 0.30, min_duration_ms: 300}
+  harsh_cornering: {enter_g: 0.50, exit_g: 0.40, min_duration_ms: 500}
+  impact_g: 1.5                    # unfiltered |a_lin|, one sample
+  refractory_ms: 2000              # per event type
+  critical_ratio: 1.5              # peak >= ratio * enter threshold -> CRITICAL
+
+motion:                            # input of the trip state machine
+  window_ms: 3000
+  moving_rms_g: 0.05
+  moving_speed_mps: 2.0
+  stationary_rms_g: 0.02
+  stationary_speed_mps: 0.5
+
+trip:
+  stop_timeout_ms: 60000
+  stop_timeout_demo_ms: 10000
+  stationary_timeout_ms: 1800000   # IN_TRIP and stationary this long -> TRIP_END(TIMEOUT)
+  stationary_timeout_demo_ms: 120000
+
+summary:
+  period_ms: 1000
+  period_min_ms: 1000
+  period_max_ms: 5000
+  idle_period_ms: 5000
+
+outbox:
+  event_capacity: 1000
+  event_record_bytes: 64
+  summary_capacity: 7200           # 2 h at 1 s
+  summary_record_bytes: 128
+  seq_persist_every: 32            # NVS write period; after reboot start at saved + this
+
+io:
+  poll_period_ms: 10
+  debounce_samples: 5              # 50 ms stable
+
+identity:
+  device_id_prefix: "fp-"
+  driver_ref_max_bytes: 16

@@ -1,0 +1,4 @@
+# Public demo on the VPS: real module + simulator fleet.
+
+ingest:
+  auto_register: true

@@ -1,0 +1,7 @@
+# Cross-field invariants of protocol.yaml (checked by `cfggen validate`).
+
+rules:
+  - unique: [ble.uuids.service, ble.uuids.device_info, ble.uuids.summary_stream, ble.uuids.event_stream, ble.uuids.command, ble.uuids.outbox_status, ble.uuids.secure_session, ble.uuids.debug_stream]
+  - le: [ble.mtu.min, ble.mtu.preferred]
+  - le: [ble.connection.interval_min_ms, ble.connection.interval_max_ms]
+  - le: [ble.advertising.fast_interval_ms, ble.advertising.slow_interval_ms]

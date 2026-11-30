@@ -1,0 +1,75 @@
+# Backend process "api" (ТЗ §8). Loaded at start-up: base + config/env/<env>/.
+# Secrets are never written here: ${VAR} takes them from the process
+# environment (deploy/.env), and an unset variable stops the start.
+
+server:
+  listen: ":8080"
+  public_base_url: ${PUBLIC_BASE_URL}
+
+log:
+  level: info                      # debug | info | warn | error
+  format: json                     # json | text
+
+database:
+  url: ${DATABASE_URL}
+  migrate_on_start: true
+
+auth:
+  ingest_tokens: ${INGEST_TOKENS}  # comma-separated
+  admin_password_hash: ${ADMIN_PASSWORD_HASH}
+  guest_read_only: true
+
+ingest:
+  auto_register: false             # unknown device_id: create the vehicle (true) or 404
+
+fleet:
+  online_threshold_ms: 10000       # last_seen_at newer than this -> online
+
+trips:
+  distance:                        # haversine over summaries with a fix
+    min_speed_mps: 1.0
+    max_hdop: 5.0
+    max_jump_mps: 100              # implied speed above this -> point dropped
+  backfill_interval_ms: 30000      # attach trip_id to rows that arrived before TRIP_START
+  stale_after_ms: 7200000          # open trip without data this long -> end_reason STALE
+
+scoring:                           # score = clamp(100 - scale * penalty / max(hours, floor), 0, 100)
+  period_days: 30
+  penalty_scale: 10
+  driver_hours_floor: 1.0          # below it the driver is marked "not enough data"
+  trip_hours_floor: 0.25
+  exclude_injected: true
+  weights:
+    HARSH_BRAKING: 2
+    HARSH_ACCEL: 2
+    HARSH_CORNERING: 1
+    IMPACT: 3
+    OVERREV: 3
+
+alerts:
+  rules:
+    - name: impact
+      kind: event
+      event_types: [IMPACT]
+      severity: CRITICAL
+    - name: harsh_critical
+      kind: event
+      event_types: [HARSH_BRAKING, HARSH_ACCEL, HARSH_CORNERING]
+      min_event_severity: CRITICAL
+      severity: WARN
+    - name: harsh_burst
+      kind: burst
+      event_types: [HARSH_BRAKING, HARSH_ACCEL, HARSH_CORNERING]
+      count: 3
+      window_ms: 600000
+      severity: WARN
+    - name: offline_in_trip
+      kind: offline
+      trip_states: [IN_TRIP]
+      timeout_ms: 120000
+      severity: WARN
+
+storage:                           # TimescaleDB policies on summaries, applied at start-up
+  chunk_interval_days: 1
+  compress_after_days: 7
+  retain_days: 90

@@ -1,0 +1,213 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: FleetPulse on-board module configuration
+type: object
+additionalProperties: false
+required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, identity]
+
+$defs:
+  # ESP32-S3-N16R8: strapping 0/3/45/46, USB 19/20, flash 26-32, octal PSRAM
+  # 33-37, UART0 console 43/44; 38/48 belong to the on-board LED.
+  gpio:
+    type: integer
+    minimum: 0
+    maximum: 48
+    not: {enum: [0, 3, 19, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 43, 44, 45, 46, 48]}
+  led_gpio: {enum: [38, 48]}
+  count: {type: integer, minimum: 1}
+  ms: {type: integer, minimum: 1}
+  g: {type: number, exclusiveMinimum: 0, maximum: 16}
+  mps: {type: number, minimum: 0}
+  task:
+    type: object
+    additionalProperties: false
+    required: [core, priority]
+    properties:
+      core: {enum: [0, 1]}
+      priority: {type: integer, minimum: 1, maximum: 24}
+  axis_threshold:
+    type: object
+    additionalProperties: false
+    required: [enter_g, exit_g, min_duration_ms]
+    properties:
+      enter_g: {$ref: "#/$defs/g"}
+      exit_g: {$ref: "#/$defs/g"}
+      min_duration_ms: {$ref: "#/$defs/ms"}
+
+properties:
+  gpio:
+    type: object
+    additionalProperties: false
+    required: [i2c_sda, i2c_scl, imu_int, gps_uart_tx, gps_uart_rx, gps_pps, dip_ignition, dip_demo, button_cal, adc_battery, status_led, inputs_active_low]
+    properties:
+      i2c_sda: {$ref: "#/$defs/gpio"}
+      i2c_scl: {$ref: "#/$defs/gpio"}
+      imu_int: {$ref: "#/$defs/gpio"}
+      gps_uart_tx: {$ref: "#/$defs/gpio"}
+      gps_uart_rx: {$ref: "#/$defs/gpio"}
+      gps_pps: {$ref: "#/$defs/gpio"}
+      dip_ignition: {$ref: "#/$defs/gpio"}
+      dip_demo: {$ref: "#/$defs/gpio"}
+      button_cal: {$ref: "#/$defs/gpio"}
+      adc_battery:
+        description: ADC1 channel pins only (ADC2 conflicts with the radio)
+        type: integer
+        minimum: 1
+        maximum: 10
+      status_led: {$ref: "#/$defs/led_gpio"}
+      inputs_active_low: {type: boolean}
+
+  tasks:
+    type: object
+    additionalProperties: false
+    required: [imu, motion, trip, gps, io, summary]
+    properties:
+      imu: {$ref: "#/$defs/task"}
+      motion: {$ref: "#/$defs/task"}
+      trip: {$ref: "#/$defs/task"}
+      gps: {$ref: "#/$defs/task"}
+      io: {$ref: "#/$defs/task"}
+      summary: {$ref: "#/$defs/task"}
+
+  i2c:
+    type: object
+    additionalProperties: false
+    required: [port, clock_hz]
+    properties:
+      port: {enum: [0, 1]}
+      clock_hz: {enum: [100000, 400000]}
+
+  imu:
+    type: object
+    additionalProperties: false
+    required: [addresses, who_am_i, accel_range_g, gyro_range_dps, sample_rate_hz, accel_smplrt_div, gyro_smplrt_div, reset_delay_ms, error_reinit_count, ring_s, rate_log_period_ms]
+    properties:
+      addresses:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {enum: [0x68, 0x69]}
+      who_am_i: {type: integer, minimum: 0, maximum: 255}
+      accel_range_g: {enum: [2, 4, 8, 16]}
+      gyro_range_dps: {enum: [250, 500, 1000, 2000]}
+      sample_rate_hz: {type: integer, minimum: 10, maximum: 1000}
+      accel_smplrt_div: {type: integer, minimum: 0, maximum: 4095}
+      gyro_smplrt_div: {type: integer, minimum: 0, maximum: 255}
+      reset_delay_ms: {$ref: "#/$defs/ms"}
+      error_reinit_count: {$ref: "#/$defs/count"}
+      ring_s: {$ref: "#/$defs/count"}
+      rate_log_period_ms: {$ref: "#/$defs/ms"}
+
+  gps:
+    type: object
+    additionalProperties: false
+    required: [uart_port, baud_candidates, autobaud_probe_ms, rx_buffer_bytes, demo_track]
+    properties:
+      uart_port: {enum: [1, 2]}
+      baud_candidates:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {enum: [4800, 9600, 19200, 38400, 57600, 115200]}
+      autobaud_probe_ms: {$ref: "#/$defs/ms"}
+      rx_buffer_bytes: {type: integer, minimum: 256}
+      demo_track:
+        type: object
+        additionalProperties: false
+        required: [no_fix_timeout_ms, radius_m, speed_min_mps, speed_max_mps, center_lat, center_lon]
+        properties:
+          no_fix_timeout_ms: {$ref: "#/$defs/ms"}
+          radius_m: {type: number, exclusiveMinimum: 0}
+          speed_min_mps: {$ref: "#/$defs/mps"}
+          speed_max_mps: {$ref: "#/$defs/mps"}
+          center_lat: {type: number, minimum: -90, maximum: 90}
+          center_lon: {type: number, minimum: -180, maximum: 180}
+
+  calibration:
+    type: object
+    additionalProperties: false
+    required: [level_window_ms, level_axis_std_max_g, level_gravity_tolerance_g, forward_axis_default, button_level_hold_ms, button_level_hold_max_ms, button_reset_hold_ms]
+    properties:
+      level_window_ms: {$ref: "#/$defs/ms"}
+      level_axis_std_max_g: {$ref: "#/$defs/g"}
+      level_gravity_tolerance_g: {$ref: "#/$defs/g"}
+      forward_axis_default: {enum: ["+X", "-X", "+Y", "-Y"]}
+      button_level_hold_ms: {$ref: "#/$defs/ms"}
+      button_level_hold_max_ms: {$ref: "#/$defs/ms"}
+      button_reset_hold_ms: {$ref: "#/$defs/ms"}
+
+  filter:
+    type: object
+    additionalProperties: false
+    required: [lpf_cutoff_hz]
+    properties:
+      lpf_cutoff_hz: {type: number, exclusiveMinimum: 0}
+
+  detector:
+    type: object
+    additionalProperties: false
+    required: [harsh_braking, harsh_accel, harsh_cornering, impact_g, refractory_ms, critical_ratio]
+    properties:
+      harsh_braking: {$ref: "#/$defs/axis_threshold"}
+      harsh_accel: {$ref: "#/$defs/axis_threshold"}
+      harsh_cornering: {$ref: "#/$defs/axis_threshold"}
+      impact_g: {$ref: "#/$defs/g"}
+      refractory_ms: {$ref: "#/$defs/ms"}
+      critical_ratio: {type: number, minimum: 1}
+
+  motion:
+    type: object
+    additionalProperties: false
+    required: [window_ms, moving_rms_g, moving_speed_mps, stationary_rms_g, stationary_speed_mps]
+    properties:
+      window_ms: {$ref: "#/$defs/ms"}
+      moving_rms_g: {$ref: "#/$defs/g"}
+      moving_speed_mps: {$ref: "#/$defs/mps"}
+      stationary_rms_g: {$ref: "#/$defs/g"}
+      stationary_speed_mps: {$ref: "#/$defs/mps"}
+
+  trip:
+    type: object
+    additionalProperties: false
+    required: [stop_timeout_ms, stop_timeout_demo_ms, stationary_timeout_ms, stationary_timeout_demo_ms]
+    properties:
+      stop_timeout_ms: {$ref: "#/$defs/ms"}
+      stop_timeout_demo_ms: {$ref: "#/$defs/ms"}
+      stationary_timeout_ms: {$ref: "#/$defs/ms"}
+      stationary_timeout_demo_ms: {$ref: "#/$defs/ms"}
+
+  summary:
+    type: object
+    additionalProperties: false
+    required: [period_ms, period_min_ms, period_max_ms, idle_period_ms]
+    properties:
+      period_ms: {$ref: "#/$defs/ms"}
+      period_min_ms: {$ref: "#/$defs/ms"}
+      period_max_ms: {$ref: "#/$defs/ms"}
+      idle_period_ms: {$ref: "#/$defs/ms"}
+
+  outbox:
+    type: object
+    additionalProperties: false
+    required: [event_capacity, event_record_bytes, summary_capacity, summary_record_bytes, seq_persist_every]
+    properties:
+      event_capacity: {$ref: "#/$defs/count"}
+      event_record_bytes: {$ref: "#/$defs/count"}
+      summary_capacity: {$ref: "#/$defs/count"}
+      summary_record_bytes: {$ref: "#/$defs/count"}
+      seq_persist_every: {$ref: "#/$defs/count"}
+
+  io:
+    type: object
+    additionalProperties: false
+    required: [poll_period_ms, debounce_samples]
+    properties:
+      poll_period_ms: {$ref: "#/$defs/ms"}
+      debounce_samples: {$ref: "#/$defs/count"}
+
+  identity:
+    type: object
+    additionalProperties: false
+    required: [device_id_prefix, driver_ref_max_bytes]
+    properties:
+      device_id_prefix: {type: string, pattern: "^[a-z]{1,4}-$"}
+      driver_ref_max_bytes: {$ref: "#/$defs/count"}

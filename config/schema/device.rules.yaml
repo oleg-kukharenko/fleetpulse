@@ -1,0 +1,20 @@
+# Cross-field invariants of device.yaml (checked by `cfggen validate`).
+# lt / le: [a, b] — value at path a < (<=) value at path b.
+# unique: [paths...] — the values are pairwise different.
+
+rules:
+  - unique: [gpio.i2c_sda, gpio.i2c_scl, gpio.imu_int, gpio.gps_uart_tx, gpio.gps_uart_rx, gpio.gps_pps, gpio.dip_ignition, gpio.dip_demo, gpio.button_cal, gpio.adc_battery, gpio.status_led]
+  - lt: [detector.harsh_braking.exit_g, detector.harsh_braking.enter_g]
+  - lt: [detector.harsh_accel.exit_g, detector.harsh_accel.enter_g]
+  - lt: [detector.harsh_cornering.exit_g, detector.harsh_cornering.enter_g]
+  - lt: [motion.stationary_rms_g, motion.moving_rms_g]
+  - lt: [motion.stationary_speed_mps, motion.moving_speed_mps]
+  - le: [gps.demo_track.speed_min_mps, gps.demo_track.speed_max_mps]
+  - lt: [calibration.button_level_hold_ms, calibration.button_level_hold_max_ms]
+  - lt: [calibration.button_level_hold_max_ms, calibration.button_reset_hold_ms]
+  - le: [summary.period_min_ms, summary.period_ms]
+  - le: [summary.period_ms, summary.period_max_ms]
+  - le: [summary.period_min_ms, summary.idle_period_ms]
+  - le: [summary.idle_period_ms, summary.period_max_ms]
+  - le: [trip.stop_timeout_demo_ms, trip.stop_timeout_ms]
+  - le: [trip.stationary_timeout_demo_ms, trip.stationary_timeout_ms]
