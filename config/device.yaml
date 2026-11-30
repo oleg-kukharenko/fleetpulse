@@ -17,13 +17,13 @@ gpio:
   status_led: 48         # on-board WS2812: 48 (rev 1.0) or 38 (rev 1.1) — check the board
   inputs_active_low: true
 
-tasks:                   # FreeRTOS placement: core and priority
-  imu:     {core: 1, priority: 20}
-  motion:  {core: 1, priority: 15}
-  trip:    {core: 1, priority: 12}
-  gps:     {core: 1, priority: 10}
-  io:      {core: 1, priority: 10}
-  summary: {core: 1, priority: 8}
+tasks:                   # FreeRTOS placement: core, priority, stack
+  imu:     {core: 1, priority: 20, stack_bytes: 4096}
+  motion:  {core: 1, priority: 15, stack_bytes: 6144}
+  trip:    {core: 1, priority: 12, stack_bytes: 4096}
+  gps:     {core: 1, priority: 10, stack_bytes: 4096}
+  io:      {core: 1, priority: 10, stack_bytes: 3072}
+  summary: {core: 1, priority: 8,  stack_bytes: 6144}
 
 i2c:
   port: 0
@@ -104,6 +104,21 @@ outbox:
 io:
   poll_period_ms: 10
   debounce_samples: 5              # 50 ms stable
+
+led:                               # on-board WS2812 status (ТЗ §6.7)
+  pixels: 1
+  rmt_resolution_hz: 10000000
+  blink_period_ms: 1000            # advertising: on half, off half
+  breathe_period_ms: 3000          # IN_TRIP
+  flash_ms: 200                    # event flash; calibration OK: 3 flashes
+  colors:                          # [r, g, b], already scaled for a bright on-board LED
+    advertising: [0, 0, 40]        # blue, blinking
+    connected:   [0, 0, 40]        # blue, steady
+    in_trip:     [0, 40, 0]        # green, breathing
+    event:       [60, 0, 0]        # red flash
+    uncalibrated: [40, 30, 0]      # yellow
+    demo:        [25, 0, 40]       # purple tint
+    calibrated:  [40, 40, 40]      # white x3
 
 identity:
   device_id_prefix: "fp-"

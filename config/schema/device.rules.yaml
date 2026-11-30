@@ -18,3 +18,4 @@ rules:
   - le: [summary.idle_period_ms, summary.period_max_ms]
   - le: [trip.stop_timeout_demo_ms, trip.stop_timeout_ms]
   - le: [trip.stationary_timeout_demo_ms, trip.stationary_timeout_ms]
+  - lt: [led.flash_ms, led.blink_period_ms]

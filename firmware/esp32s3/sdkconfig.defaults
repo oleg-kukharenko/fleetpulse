@@ -1,0 +1,20 @@
+# Board and SoC facts: ESP32-S3-N16R8 (16 MB quad flash, 8 MB octal PSRAM).
+# Options whose value lives in config/*.yaml are NOT set here: they are
+# generated into sdkconfig.gen.defaults (config/codegen/codegen.yaml).
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_FREERTOS_HZ=1000
+
+# BLE: NimBLE host. The module is a peripheral, but the central role stays
+# enabled: NimBLE ties the GATT client to it, and the device itself starts
+# the MTU exchange (ТЗ §6.11) — the browser cannot.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+# CONFIG_BT_NIMBLE_ROLE_OBSERVER is not set

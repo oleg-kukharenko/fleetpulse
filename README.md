@@ -30,6 +30,8 @@ a pinned container image (`ci/ci.yaml`).
 ```bash
 git config core.hooksPath .githooks   # pre-commit: fast gates, pre-push: full CI
 tools/generate.sh                     # after editing config/*.yaml
+tools/idf.sh build                    # firmware, in the pinned ESP-IDF image
+tools/idf.sh -p /dev/ttyACM0 flash monitor
 ci/run.sh                             # full local CI; ci/run.sh config lint — a selection
 ```
 

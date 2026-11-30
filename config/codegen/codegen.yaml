@@ -11,6 +11,9 @@
 #              uuid_bytes (also emit each UUID as BLE_UUID128_INIT bytes).
 #   ts_module  one `export const <source> = {...} as const` per source.
 #   template   Go text/template; data: {<source>: document, options: {...}}.
+#   kconfig    ESP-IDF sdkconfig defaults fragment. options.map:
+#              {CONFIG_NAME: <source>.<dotted.path>} — Kconfig options that
+#              must equal a YAML value are generated, never written by hand.
 
 outputs:
   - path: firmware/esp32s3/components/fp_config/include/fp_config_gen.h
@@ -20,6 +23,14 @@ outputs:
       prefix: FP_CFG
       guard: FP_CONFIG_GEN_H
       uuid_bytes: true
+
+  - path: firmware/esp32s3/sdkconfig.gen.defaults
+    emitter: kconfig
+    sources: [protocol]
+    options:
+      map:
+        CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU: protocol.ble.mtu.preferred
+        CONFIG_BT_NIMBLE_MAX_CONNECTIONS: protocol.ble.max_connections
 
   - path: dashboard/src/lib/gen/config.ts
     emitter: ts_module

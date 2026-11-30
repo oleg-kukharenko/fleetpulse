@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse on-board module configuration
 type: object
 additionalProperties: false
-required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, identity]
+required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, led, identity]
 
 $defs:
   # ESP32-S3-N16R8: strapping 0/3/45/46, USB 19/20, flash 26-32, octal PSRAM
@@ -20,10 +20,16 @@ $defs:
   task:
     type: object
     additionalProperties: false
-    required: [core, priority]
+    required: [core, priority, stack_bytes]
     properties:
       core: {enum: [0, 1]}
       priority: {type: integer, minimum: 1, maximum: 24}
+      stack_bytes: {type: integer, minimum: 2048, maximum: 65536}
+  rgb:
+    type: array
+    minItems: 3
+    maxItems: 3
+    items: {type: integer, minimum: 0, maximum: 255}
   axis_threshold:
     type: object
     additionalProperties: false
@@ -203,6 +209,29 @@ properties:
     properties:
       poll_period_ms: {$ref: "#/$defs/ms"}
       debounce_samples: {$ref: "#/$defs/count"}
+
+  led:
+    type: object
+    additionalProperties: false
+    required: [pixels, rmt_resolution_hz, blink_period_ms, breathe_period_ms, flash_ms, colors]
+    properties:
+      pixels: {type: integer, minimum: 1}
+      rmt_resolution_hz: {type: integer, minimum: 1000000, maximum: 80000000}
+      blink_period_ms: {$ref: "#/$defs/ms"}
+      breathe_period_ms: {$ref: "#/$defs/ms"}
+      flash_ms: {$ref: "#/$defs/ms"}
+      colors:
+        type: object
+        additionalProperties: false
+        required: [advertising, connected, in_trip, event, uncalibrated, demo, calibrated]
+        properties:
+          advertising: {$ref: "#/$defs/rgb"}
+          connected: {$ref: "#/$defs/rgb"}
+          in_trip: {$ref: "#/$defs/rgb"}
+          event: {$ref: "#/$defs/rgb"}
+          uncalibrated: {$ref: "#/$defs/rgb"}
+          demo: {$ref: "#/$defs/rgb"}
+          calibrated: {$ref: "#/$defs/rgb"}
 
   identity:
     type: object

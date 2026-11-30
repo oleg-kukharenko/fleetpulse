@@ -112,6 +112,15 @@ func (r rule) check(root *yaml.Node) (string, error) {
 	}
 }
 
+// Scalar returns the scalar at a dotted path of mapping keys.
+func (d *Document) Scalar(path string) (*yaml.Node, error) {
+	n, err := lookup(d.Root, path)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", d.label(), err)
+	}
+	return n, nil
+}
+
 // lookup finds the scalar at a dotted path of mapping keys.
 func lookup(root *yaml.Node, path string) (*yaml.Node, error) {
 	n := root

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"text/template"
@@ -24,6 +25,7 @@ var emitters = map[string]emitter{
 	"c_header":  emitCHeader,
 	"ts_module": emitTSModule,
 	"template":  emitTemplate,
+	"kconfig":   emitKconfig,
 }
 
 var (
@@ -182,6 +184,81 @@ func uuidBytesLE(u string) string {
 		parts[i] = fmt.Sprintf("0x%02x", raw[len(raw)-1-i])
 	}
 	return strings.Join(parts, ", ")
+}
+
+// ---- sdkconfig defaults fragment ------------------------------------------
+
+// emitKconfig writes ESP-IDF sdkconfig defaults whose values come from YAML,
+// so that compile-time Kconfig options do not duplicate config/*.yaml.
+// options.map: {CONFIG_NAME: <source>.<dotted.path>}, order preserved.
+func emitKconfig(_ string, out output, sources []*config.Document) ([]byte, error) {
+	mapping, err := kconfigMap(out)
+	if err != nil {
+		return nil, err
+	}
+	bySource := map[string]*config.Document{}
+	for _, d := range sources {
+		bySource[d.Name] = d
+	}
+	var b strings.Builder
+	b.WriteString(banner("#", sources))
+	for _, m := range mapping {
+		src, path, _ := strings.Cut(m.path, ".")
+		doc, ok := bySource[src]
+		if !ok {
+			return nil, fmt.Errorf("%s: source %q is not listed in sources", m.name, src)
+		}
+		n, err := doc.Scalar(path)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", m.name, err)
+		}
+		switch n.Tag {
+		case "!!int":
+			v, err := strconv.ParseInt(n.Value, 0, 64)
+			if err != nil {
+				return nil, err
+			}
+			fmt.Fprintf(&b, "%s=%d\n", m.name, v)
+		case "!!bool":
+			if n.Value == "true" {
+				fmt.Fprintf(&b, "%s=y\n", m.name)
+			} else {
+				fmt.Fprintf(&b, "# %s is not set\n", m.name)
+			}
+		case "!!str":
+			fmt.Fprintf(&b, "%s=%s\n", m.name, strconv.Quote(n.Value))
+		default:
+			return nil, fmt.Errorf("%s: %s cannot be a Kconfig value", m.name, n.Tag)
+		}
+	}
+	return []byte(b.String()), nil
+}
+
+type kconfigEntry struct{ name, path string }
+
+var kconfigName = regexp.MustCompile(`^CONFIG_[A-Z0-9_]+$`)
+
+func kconfigMap(out output) ([]kconfigEntry, error) {
+	raw, ok := out.Options["map"]
+	if !ok {
+		return nil, fmt.Errorf("kconfig: options.map is required")
+	}
+	// Decoded into map[string]any, which loses the YAML order: sort by name
+	// for a stable output.
+	m, ok := raw.(map[string]any)
+	if !ok || len(m) == 0 {
+		return nil, fmt.Errorf("kconfig: options.map must be a non-empty mapping")
+	}
+	entries := make([]kconfigEntry, 0, len(m))
+	for name, v := range m {
+		path, ok := v.(string)
+		if !ok || !kconfigName.MatchString(name) {
+			return nil, fmt.Errorf("kconfig: bad entry %s: %v", name, v)
+		}
+		entries = append(entries, kconfigEntry{name, path})
+	}
+	slices.SortFunc(entries, func(a, b kconfigEntry) int { return strings.Compare(a.name, b.name) })
+	return entries, nil
 }
 
 // ---- TypeScript module ----------------------------------------------------

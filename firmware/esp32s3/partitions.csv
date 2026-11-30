@@ -1,0 +1,9 @@
+# ESP32-S3-N16R8, 16 MB (ТЗ §6.2). Offsets are assigned by the build.
+# Name,    Type, SubType,  Offset, Size
+nvs,       data, nvs,      ,       64K
+otadata,   data, ota,      ,       8K
+phy_init,  data, phy,      ,       4K
+ota_0,     app,  ota_0,    ,       3M
+ota_1,     app,  ota_1,    ,       3M
+outbox,    data, littlefs, ,       1M
+storage,   data, littlefs, ,       9088K

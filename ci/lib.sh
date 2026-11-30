@@ -22,18 +22,26 @@ export BUILD_DIR
 # containers.images.IMAGE_KEY with the repository at /src (as the current
 # user, so files it writes stay ours) and the shared cache at /cache.
 in_container() {
-    local image cache envs=() e
-    image="$(cfg "containers.images.$1")"
+    local key="$1" image cache opts=() e m
+    image="$(cfg "containers.images.$key.image")"
     shift
     cache="$ROOT/$(cfg containers.cache_dir)"
     mkdir -p "$cache/home"
     local list=()
     cfg_list list containers.env
-    for e in "${list[@]}"; do envs+=(-e "$e"); done
+    for e in "${list[@]}"; do opts+=(-e "$e"); done
+    cfg_list list "containers.images.$key.cache_mounts"
+    for m in "${list[@]}"; do
+        [ -n "$m" ] || continue
+        mkdir -p "$cache/${m%%:*}"
+        opts+=(-v "$cache/${m%%:*}:${m#*:}")
+    done
+    # CONTAINER_ARGS (array, optional): extra docker run options, e.g. a device.
     docker run --rm --init \
+        ${CONTAINER_ARGS[@]+"${CONTAINER_ARGS[@]}"} \
         -u "$(id -u):$(id -g)" \
         -v "$ROOT:/src" -w /src \
         -v "$cache:/cache" \
-        "${envs[@]}" \
+        "${opts[@]}" \
         "$image" "$@"
 }

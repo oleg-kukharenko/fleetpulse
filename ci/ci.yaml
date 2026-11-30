@@ -6,10 +6,23 @@ build_dir: .cache/ci              # gate logs and the report, from the repositor
 
 containers:
   cache_dir: .cache/ci/cache      # mounted at /cache: module and build caches survive runs
+  # image: pinned tag; cache_mounts: "<dir under cache_dir>:<path in the
+  # container>" for tool directories that must be writable by the user.
   images:
-    go: golang:1.26.11-bookworm
-    golangci: golangci/golangci-lint:v2.15.0
-    shellcheck: koalaman/shellcheck-alpine:v0.11.0
+    go:
+      image: golang:1.26.11-bookworm
+      cache_mounts: []
+    golangci:
+      image: golangci/golangci-lint:v2.15.0
+      cache_mounts: []
+    shellcheck:
+      image: koalaman/shellcheck-alpine:v0.11.0
+      cache_mounts: []
+    idf:
+      image: espressif/idf:v5.5.6
+      # the component manager keeps IDF's own managed components under
+      # IDF_TOOLS_PATH (root-owned in the image)
+      cache_mounts: ["idf-root-managed:/opt/esp/root_managed_components"]
   env:                            # passed to every container
     - GOCACHE=/cache/go-build
     - GOMODCACHE=/cache/gomod
@@ -17,6 +30,14 @@ containers:
     - HOME=/cache/home
     - GOTOOLCHAIN=local
     - GOFLAGS=-mod=readonly
+    # ESP-IDF runs git in its own (root-owned) tree to stamp versions
+    - GIT_CONFIG_COUNT=1
+    - GIT_CONFIG_KEY_0=safe.directory
+    - GIT_CONFIG_VALUE_0=*
+
+firmware:
+  project: firmware/esp32s3                 # ESP-IDF project
+  ci_build_dir: .cache/ci/build/firmware    # CI build with its own sdkconfig: a developer build is not touched
 
 sources:
   shell: [ci, tools, .githooks]   # shellcheck

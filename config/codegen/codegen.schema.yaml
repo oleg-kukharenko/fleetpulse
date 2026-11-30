@@ -18,7 +18,7 @@ properties:
       required: [path, emitter, sources]
       properties:
         path: {$ref: "#/$defs/path"}
-        emitter: {enum: [c_header, ts_module, template]}
+        emitter: {enum: [c_header, ts_module, template, kconfig]}
         template: {$ref: "#/$defs/path"}
         sources:
           type: array

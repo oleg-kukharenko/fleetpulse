@@ -67,7 +67,8 @@ for gate in ci/gates/*.sh; do
     fi
     printf '%-16s %-3s %4ss\n' "$name" "$verdict" "$(($(date +%s) - t0))" | tee -a "$report"
     if [ "$verdict" != "ok" ]; then
-        tail -n 30 "$log_dir/$name.log" | sed 's/^/    | /'
+        # Long lines (linker command lines) are cut: the log has them whole.
+        tail -n 30 "$log_dir/$name.log" | cut -c1-200 | sed 's/^/    | /'
     fi
 done
 

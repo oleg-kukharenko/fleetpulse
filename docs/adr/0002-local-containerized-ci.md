@@ -22,6 +22,14 @@ to be installed on the developer machine.
 - Git hooks (`.githooks`, enabled by `git config core.hooksPath .githooks`):
   pre-commit runs the fast gates, pre-push runs the full CI.
 - Work is done only when the full CI is green. No hosted CI.
+- Containers run as the current user. Tool directories an image expects to
+  write as root are mounted from the CI cache (`containers.images.*.cache_mounts`),
+  never fixed by running as root.
+- ESP-IDF `sdkconfig` is a derived file (`sdkconfig.defaults` +
+  `sdkconfig.gen.defaults` generated from YAML). ESP-IDF applies defaults only
+  to options missing from an existing `sdkconfig`, so the CI derives it afresh
+  on every run and `tools/idf.sh` re-derives it when a defaults file is newer.
+  Settings change in those files, never through `menuconfig`.
 
 ## Consequences
 
