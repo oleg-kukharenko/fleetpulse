@@ -200,13 +200,15 @@ func scan(a *bluetooth.Adapter, service bluetooth.UUID, prefix string, timeout t
 	}
 }
 
+// connect = connection + service discovery + subscriptions, retried as one
+// unit: after a reconnect BlueZ may serve its GATT cache and the discovery
+// can time out; a fresh connection resolves it.
 func connect(a *bluetooth.Adapter, addr bluetooth.Address, service bluetooth.UUID,
 	uuid func(string) (bluetooth.UUID, error), rx *received) (*link, error) {
-	var dev bluetooth.Device
-	var err error
 	for attempt := 1; ; attempt++ {
-		if dev, err = a.Connect(addr, bluetooth.ConnectionParams{}); err == nil {
-			break
+		l, err := connectOnce(a, addr, service, uuid, rx)
+		if err == nil {
+			return l, nil
 		}
 		if attempt == connectAttempts {
 			return nil, fmt.Errorf("connect (%d attempts): %w", attempt, err)
@@ -214,6 +216,19 @@ func connect(a *bluetooth.Adapter, addr bluetooth.Address, service bluetooth.UUI
 		fmt.Printf("connect attempt %d: %v\n", attempt, err)
 		time.Sleep(connectRetry)
 	}
+}
+
+func connectOnce(a *bluetooth.Adapter, addr bluetooth.Address, service bluetooth.UUID,
+	uuid func(string) (bluetooth.UUID, error), rx *received) (l *link, err error) {
+	dev, err := a.Connect(addr, bluetooth.ConnectionParams{})
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			_ = dev.Disconnect()
+		}
+	}()
 	svcs, err := dev.DiscoverServices([]bluetooth.UUID{service})
 	if err != nil {
 		return nil, fmt.Errorf("service discovery: %w", err)
@@ -235,7 +250,7 @@ func connect(a *bluetooth.Adapter, addr bluetooth.Address, service bluetooth.UUI
 	if len(chars) != len(names) {
 		return nil, fmt.Errorf("characteristics: %d of %d", len(chars), len(names))
 	}
-	l := &link{dev: dev}
+	l = &link{dev: dev}
 	for i, c := range chars {
 		switch c.UUID() {
 		case want[0]:
