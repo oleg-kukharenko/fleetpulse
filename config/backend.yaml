@@ -30,6 +30,9 @@ fleet:
   history_max_window_ms: 3600000   # GET .../summaries|events?since=: at most this far back
   history_max_rows: 7200
 
+app_releases:                      # driver app self-update (tools/app.sh publish)
+  dir: /var/lib/fleetpulse/app     # version.json + APK; a volume in deploy/docker-compose.yml
+
 live:                              # /api/v1/ws: summaries and new events to dashboards
   client_queue_len: 256            # frames buffered per client; a slow client loses frames
   write_timeout_ms: 5000

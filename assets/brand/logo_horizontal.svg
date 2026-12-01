@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="128" viewBox="0 0 480 128" role="img" aria-label="FleetPulse">
   <title>FleetPulse</title>
-  <!-- geometry: src/mark_geometry.py 60 45 -->
   <g transform="translate(8,8) scale(0.875)">
-    <polygon points="9.0,115.1 37.7,8.0 56.1,12.9 27.4,120.0" fill="#8FB8DE"/>
-    <polygon points="42.5,88.0 63.0,11.5 81.4,16.4 69.4,61.1" fill="#8FB8DE"/>
-    <polygon points="42.5,88.0 69.4,61.1 114.1,49.1 119.0,67.5" fill="#2E74B5"/>
+    <polygon points="9,115.1 37.7,8 56.1,12.9 27.4,120" fill="#8FB8DE"/>
+    <polygon points="42.5,88 63,11.5 81.4,16.4 69.4,61.1" fill="#8FB8DE"/>
+    <polygon points="42.5,88 69.4,61.1 114.1,49.1 119,67.5" fill="#2E74B5"/>
   </g>
   <text x="136" y="81" font-family="Inter, Arial, Helvetica, system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.5"><tspan fill="#5F646C">Fleet</tspan><tspan fill="#2E74B5">Pulse</tspan></text>
 </svg>

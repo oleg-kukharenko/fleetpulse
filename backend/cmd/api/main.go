@@ -62,6 +62,7 @@ func run(dir, env string) error {
 		MaxWindow:    time.Duration(cfg.Fleet.HistoryMaxWindowMs) * time.Millisecond,
 		MaxRows:      int32(cfg.Fleet.HistoryMaxRows),
 	}
+	releases := &httpx.ReleasesHandler{Dir: cfg.Releases.Dir}
 	hub := live.NewHub(cfg.Live.ClientQueueLen, time.Duration(cfg.Live.WriteTimeoutMs)*time.Millisecond)
 	ingestH := &httpx.IngestHandler{
 		Service: ingest.NewService(pool, cfg.Ingest.AutoRegister), Tokens: cfg.Auth.Tokens(),
@@ -79,6 +80,8 @@ func run(dir, env string) error {
 		r.Get("/ws", hub.ServeHTTP)
 		r.Get("/vehicles/{id}/summaries", history.Summaries)
 		r.Get("/vehicles/{id}/events", history.Events)
+		r.Get("/app/version", releases.Version)
+		r.Get("/app/apk/{file}", releases.APK)
 	})
 
 	srv := &http.Server{

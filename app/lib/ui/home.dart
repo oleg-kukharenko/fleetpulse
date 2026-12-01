@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gen/proto/fleetpulse/v1/fleetpulse.pb.dart';
 import '../session.dart';
+import 'logo.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
-/// The driver's single screen (ТЗ §7.2): connection, vehicle state, live
-/// values, recent events, queue, developer panel.
+/// The driver's single screen (ТЗ §7.2), in the style of the CANLOG app:
+/// connection, vehicle state, live values, recent events, upload, developer
+/// panel. Header: logo, update (when a newer APK exists), info, settings.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.session});
   final Session session;
@@ -16,24 +19,36 @@ class HomePage extends StatelessWidget {
       listenable: session,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          title: const Text('FleetPulse Driver'),
+          toolbarHeight: 72,
+          titleSpacing: 16,
+          title: const FleetPulseLogo(size: 40),
+          shape: Border(bottom: BorderSide(color: Palette.line)),
           actions: [
+            if (session.release != null) _UpdateButton(session: session),
             IconButton(
-              tooltip: 'Server settings',
-              icon: const Icon(Icons.settings),
+              tooltip: 'About',
+              iconSize: 30,
+              icon: Icon(Icons.info_outline, color: Palette.text),
+              onPressed: () => _about(context),
+            ),
+            IconButton(
+              tooltip: 'Server',
+              iconSize: 30,
+              icon: Icon(Icons.settings_outlined, color: Palette.text),
               onPressed: () => _settings(context),
             ),
+            const SizedBox(width: 6),
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            _ConnectionCard(session: session),
+            _ModulePanel(session: session),
             if (session.state == LinkState.scanning || (session.moduleId == null && session.found.isNotEmpty))
-              _ScanResults(session: session),
-            if (session.lastSummary != null) _StateCard(summary: session.lastSummary!, info: session.info),
-            if (session.recentEvents.isNotEmpty) _EventsCard(events: session.recentEvents),
-            _QueueCard(session: session),
+              _ScanPanel(session: session),
+            if (session.lastSummary != null) _VehiclePanel(summary: session.lastSummary!),
+            if (session.recentEvents.isNotEmpty) _EventsPanel(events: session.recentEvents),
+            _UploadPanel(session: session),
             if (session.state == LinkState.connected) _DevPanel(session: session),
           ],
         ),
@@ -55,6 +70,7 @@ class HomePage extends StatelessWidget {
               controller: url,
               decoration: const InputDecoration(labelText: 'API URL'),
             ),
+            const SizedBox(height: 14),
             TextField(
               controller: token,
               decoration: const InputDecoration(labelText: 'Ingest token'),
@@ -70,190 +86,250 @@ class HomePage extends StatelessWidget {
     );
     if (ok == true) await session.saveSettings(url.text, token.text);
   }
-}
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: 12),
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Future<void> _about(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Row(
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: palette.textSecondary)),
-          const SizedBox(height: 8),
-          child,
+          FleetPulseMark(size: 36),
+          SizedBox(width: 12),
+          Flexible(child: Text('Quick guide')),
         ],
       ),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('This phone is the bridge between the module in the vehicle and the fleet server.'),
+            const SizedBox(height: 12),
+            const Text(
+              '1. Tap “Find module” and choose your FleetPulse module. The app remembers it and '
+              'reconnects by itself.',
+            ),
+            const Text(
+              '2. Keep the app running: it works with the screen off. The notification shows the '
+              'vehicle state.',
+            ),
+            const Text('3. No network? Data waits on the phone and in the module and is sent later.'),
+            const SizedBox(height: 12),
+            Text(
+              'Build ${session.appBuild} · ${session.apiUrl.isEmpty ? 'no server set' : session.apiUrl}',
+              style: Theme.of(ctx).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
     ),
   );
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.label, {required this.on, this.color});
-  final String label;
-  final bool on;
-  final Color? color;
+class _UpdateButton extends StatelessWidget {
+  const _UpdateButton({required this.session});
+  final Session session;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(right: 6, bottom: 6),
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: on ? (color ?? palette.primary) : palette.pale,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(label, style: TextStyle(color: on ? palette.onPrimary : palette.textSecondary, fontSize: 13)),
-  );
+  Widget build(BuildContext context) {
+    final p = session.updateProgress;
+    if (p != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: SizedBox.square(dimension: 30, child: CircularProgressIndicator(value: p, strokeWidth: 3.5)),
+      );
+    }
+    return IconButton(
+      tooltip: 'Update to ${session.release!.version}',
+      iconSize: 34,
+      icon: Icon(Icons.system_update, color: Palette.blue),
+      onPressed: () async {
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text('Update to ${session.release!.version}'),
+            content: Text(
+              [
+                if (session.release!.sizeMb > 0) '${session.release!.sizeMb.toStringAsFixed(0)} MB',
+                if (session.release!.releaseNotes.isNotEmpty) session.release!.releaseNotes,
+              ].join('\n'),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Later')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Update')),
+            ],
+          ),
+        );
+        if (ok != true) return;
+        final err = await session.installUpdate();
+        if (err != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+        }
+      },
+    );
+  }
 }
 
-class _ConnectionCard extends StatelessWidget {
-  const _ConnectionCard({required this.session});
+class _ModulePanel extends StatelessWidget {
+  const _ModulePanel({required this.session});
   final Session session;
 
   @override
   Widget build(BuildContext context) {
     final s = session;
-    final status = switch (s.state) {
-      LinkState.idle => 'No module selected',
-      LinkState.scanning => 'Looking for modules…',
-      LinkState.connecting => 'Connecting to ${s.moduleName}…',
-      LinkState.connected => 'Connected to ${s.moduleName} · MTU ${s.mtu ?? '-'}',
-      LinkState.reconnecting => 'Reconnecting to ${s.moduleName}…',
+    final (title, color) = switch (s.state) {
+      LinkState.idle => ('No module selected', Palette.text3),
+      LinkState.scanning => ('Looking for modules…', Palette.warning),
+      LinkState.connecting => ('Connecting…', Palette.warning),
+      LinkState.connected => ('Connected', Palette.blue),
+      LinkState.reconnecting => ('Reconnecting…', Palette.warning),
     };
-    return _Section(
-      title: 'MODULE',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(status, style: Theme.of(context).textTheme.titleMedium),
-          if (s.info != null)
-            Text(
-              '${s.info!.deviceId} · firmware ${s.info!.firmwareVersion}',
-              style: TextStyle(color: palette.textSecondary),
+    final info = s.info;
+    return Panel(
+      children: [
+        Row(
+          children: [
+            StatusDot(color),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+                  if (s.moduleName != null)
+                    Text(
+                      [s.moduleName!, if (s.mtu != null) 'MTU ${s.mtu}'].join(' · '),
+                      style: TextStyle(fontSize: 18, color: Palette.text2),
+                    ),
+                ],
+              ),
             ),
-          if (s.error != null) Text(s.error!, style: TextStyle(color: palette.alarm)),
+          ],
+        ),
+        if (info != null) ...[
+          const SizedBox(height: 10),
+          Text('${info.deviceId} · firmware ${info.firmwareVersion}', style: Theme.of(context).textTheme.bodySmall),
+        ],
+        if (s.error != null) ...[
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              FilledButton.icon(
+          Text(s.error!, style: TextStyle(fontSize: 15, color: Palette.alarm)),
+        ],
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
                 onPressed: s.state == LinkState.scanning ? null : s.scan,
                 icon: const Icon(Icons.bluetooth_searching),
                 label: Text(s.moduleId == null ? 'Find module' : 'Change module'),
               ),
-              if (s.moduleId != null) OutlinedButton(onPressed: s.forget, child: const Text('Forget')),
+            ),
+            if (s.moduleId != null) ...[
+              const SizedBox(width: 12),
+              OutlinedButton(onPressed: s.forget, child: const Text('Forget')),
             ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _ScanResults extends StatelessWidget {
-  const _ScanResults({required this.session});
+class _ScanPanel extends StatelessWidget {
+  const _ScanPanel({required this.session});
   final Session session;
 
   @override
-  Widget build(BuildContext context) => _Section(
-    title: 'MODULES NEARBY',
-    child: Column(
-      children: [
-        if (session.found.isEmpty) const Text('None yet: is the module powered?'),
-        for (final d in session.found.values)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.sensors),
-            title: Text(d.name.isEmpty ? d.id : d.name),
-            subtitle: Text('${d.rssi} dBm'),
-            onTap: () => session.choose(d),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => Panel(
+    title: 'Modules nearby',
+    children: [
+      if (session.found.isEmpty) Text('None yet: is the module powered?', style: TextStyle(color: Palette.text3)),
+      for (final d in session.found.values)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.sensors, size: 32, color: Palette.blue),
+          title: Text(d.name.isEmpty ? d.id : d.name, style: const TextStyle(fontSize: 20)),
+          subtitle: Text('${d.rssi} dBm'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => session.choose(d),
+        ),
+    ],
   );
 }
 
-class _StateCard extends StatelessWidget {
-  const _StateCard({required this.summary, required this.info});
+class _VehiclePanel extends StatelessWidget {
+  const _VehiclePanel({required this.summary});
   final Summary summary;
-  final DeviceInfo? info;
 
   @override
   Widget build(BuildContext context) {
     final s = summary;
     final gps = s.hasGps() ? s.gps : null;
     String g(double v) => v.toStringAsFixed(2);
-    return _Section(
-      title: 'VEHICLE',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            children: [
-              _Badge('Ignition', on: s.ignition),
-              _Badge(s.tripState.name.replaceAll('_', ' '), on: s.tripState == TripState.IN_TRIP),
-              _Badge(s.calibrated ? 'Calibrated' : 'Not calibrated', on: s.calibrated, color: palette.primary),
-              if (s.demoMode) _Badge('DEMO', on: true, color: palette.warning),
-            ],
-          ),
-          Text(
-            'a_long ${g(s.aLongMin)}…${g(s.aLongMax)} g · a_lat ${g(s.aLatMin)}…${g(s.aLatMax)} g · '
-            'peak ${g(s.aPeak)} g',
-          ),
-          Text(
-            gps == null
-                ? 'GPS: no fix'
-                : 'GPS: ${gps.satellites} sat · ${(gps.speedMps * 3.6).toStringAsFixed(0)} km/h',
-          ),
-        ],
-      ),
+    return Panel(
+      title: 'Vehicle',
+      children: [
+        Wrap(
+          children: [
+            Chip2('Ignition', on: s.ignition),
+            Chip2(s.tripState.name.replaceAll('_', ' '), on: s.tripState == TripState.IN_TRIP),
+            Chip2(s.calibrated ? 'Calibrated' : 'Not calibrated', on: s.calibrated),
+            if (s.demoMode) Chip2('DEMO', on: true, color: Palette.warning),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(child: BigValue(gps == null ? '—' : (gps.speedMps * 3.6).toStringAsFixed(0), 'km/h')),
+            Expanded(child: BigValue(g(s.aPeak), 'peak g', color: s.aPeak >= 1.5 ? Palette.alarm : null)),
+            Expanded(
+              child: BigValue(
+                gps == null ? '—' : '${gps.satellites}',
+                gps?.simulated == true ? 'sat (demo)' : 'satellites',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text('Longitudinal ${g(s.aLongMin)} … ${g(s.aLongMax)} g', style: TextStyle(color: Palette.text2)),
+        Text('Lateral ${g(s.aLatMin)} … ${g(s.aLatMax)} g', style: TextStyle(color: Palette.text2)),
+      ],
     );
   }
 }
 
-class _EventsCard extends StatelessWidget {
-  const _EventsCard({required this.events});
+class _EventsPanel extends StatelessWidget {
+  const _EventsPanel({required this.events});
   final List<Event> events;
 
+  Color _color(Event e) => switch (e.severity) {
+    Severity.CRITICAL => Palette.alarm,
+    Severity.WARN => Palette.warning,
+    _ => Palette.blue,
+  };
+
   @override
-  Widget build(BuildContext context) => _Section(
-    title: 'RECENT EVENTS',
-    child: Column(
-      children: [
-        for (final e in events)
-          Row(
+  Widget build(BuildContext context) => Panel(
+    title: 'Recent events',
+    children: [
+      for (final e in events)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
             children: [
-              Icon(
-                Icons.circle,
-                size: 10,
-                color: e.severity == Severity.CRITICAL
-                    ? palette.alarm
-                    : e.severity == Severity.WARN
-                    ? palette.warning
-                    : palette.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '#${e.seq} ${e.type.name}${e.peakG > 0 ? ' · ${e.peakG.toStringAsFixed(2)} g' : ''}'
-                  '${e.injected ? ' · injected' : ''}',
-                ),
-              ),
+              Icon(Icons.circle, size: 12, color: _color(e)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(e.type.name.replaceAll('_', ' '), style: const TextStyle(fontSize: 18))),
+              if (e.peakG > 0) Text('${e.peakG.toStringAsFixed(2)} g', style: TextStyle(color: Palette.text2)),
+              if (e.injected) Text('  demo', style: TextStyle(fontSize: 14, color: Palette.text3)),
             ],
           ),
-      ],
-    ),
+        ),
+    ],
   );
 }
 
-class _QueueCard extends StatelessWidget {
-  const _QueueCard({required this.session});
+class _UploadPanel extends StatelessWidget {
+  const _UploadPanel({required this.session});
   final Session session;
 
   @override
@@ -262,26 +338,27 @@ class _QueueCard extends StatelessWidget {
     final last = up.lastSentAtMs == null
         ? 'never'
         : '${((DateTime.now().millisecondsSinceEpoch - up.lastSentAtMs!) / 1000).round()} s ago';
-    return _Section(
-      title: 'UPLOAD',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _Badge(up.online ? 'Online' : 'Offline', on: up.online),
-              Text('queued ${session.queued} · sent ${up.sent} · last $last'),
-            ],
+    return Panel(
+      title: 'Upload',
+      trailing: Chip2(up.online ? 'Online' : 'Offline', on: up.online),
+      children: [
+        Row(
+          children: [
+            Expanded(child: BigValue('${session.queued}', 'queued')),
+            Expanded(child: BigValue('${up.sent}', 'sent')),
+            Expanded(child: BigValue(last, 'last upload')),
+          ],
+        ),
+        if (session.outbox != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Module outbox: ${session.outbox!.eventsPending} events, ${session.outbox!.summariesPending} summaries',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
-          if (session.outbox != null)
-            Text(
-              'module outbox: ${session.outbox!.eventsPending} events, ${session.outbox!.summariesPending} summaries',
-              style: TextStyle(color: palette.textSecondary),
-            ),
-          if (up.lastError != null) Text(up.lastError!, style: TextStyle(color: palette.alarm)),
-          if (session.apiUrl.isEmpty) Text('Set the server in ⚙', style: TextStyle(color: palette.warning)),
         ],
-      ),
+        if (up.lastError != null) Text(up.lastError!, style: TextStyle(fontSize: 15, color: Palette.alarm)),
+        if (session.apiUrl.isEmpty) Text('Set the server in ⚙', style: TextStyle(color: Palette.warning)),
+      ],
     );
   }
 }
@@ -300,43 +377,31 @@ class _DevPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final demo = session.lastSummary?.demoMode ?? session.info?.demoMode ?? false;
-    return Card(
+    Widget button(String label, Command c) => OutlinedButton(onPressed: () => _run(context, c), child: Text(label));
+    return Container(
+      decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(20)),
       child: ExpansionTile(
-        title: const Text('Developer panel'),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        shape: const Border(),
+        title: Text('Developer panel', style: Theme.of(context).textTheme.titleMedium),
+        childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
         expandedAlignment: Alignment.centerLeft,
         children: [
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: 10,
+            runSpacing: 10,
             children: [
-              OutlinedButton(
-                onPressed: () => _run(context, Command(type: CommandType.CMD_CALIBRATE_LEVEL)),
-                child: const Text('Calibrate level'),
-              ),
+              button('Calibrate level', Command(type: CommandType.CMD_CALIBRATE_LEVEL)),
               for (final axis in const ['+X', '-X', '+Y', '-Y'])
-                OutlinedButton(
-                  onPressed: () => _run(context, Command(type: CommandType.CMD_CALIBRATE_FORWARD, axis: axis)),
-                  child: Text('Forward $axis'),
-                ),
-              OutlinedButton(
-                onPressed: () => _run(context, Command(type: CommandType.CMD_IGNITION_ON)),
-                child: const Text('Ignition ON'),
-              ),
-              OutlinedButton(
-                onPressed: () => _run(context, Command(type: CommandType.CMD_IGNITION_OFF)),
-                child: const Text('Ignition OFF'),
-              ),
+                button('Forward $axis', Command(type: CommandType.CMD_CALIBRATE_FORWARD, axis: axis)),
+              button('Ignition ON', Command(type: CommandType.CMD_IGNITION_ON)),
+              button('Ignition OFF', Command(type: CommandType.CMD_IGNITION_OFF)),
               for (final p in const [1000, 5000])
-                OutlinedButton(
-                  onPressed: () => _run(context, Command(type: CommandType.CMD_SET_SUMMARY_PERIOD, periodMs: p)),
-                  child: Text('Summary ${p ~/ 1000} s'),
-                ),
+                button('Summary ${p ~/ 1000} s', Command(type: CommandType.CMD_SET_SUMMARY_PERIOD, periodMs: p)),
               if (demo)
                 for (final t in const [EventType.HARSH_BRAKING, EventType.HARSH_CORNERING, EventType.IMPACT])
                   FilledButton.tonal(
                     onPressed: () => _run(context, Command(type: CommandType.CMD_INJECT_EVENT, eventType: t)),
-                    child: Text('Inject ${t.name}'),
+                    child: Text('Inject ${t.name.replaceAll('HARSH_', '')}'),
                   ),
             ],
           ),

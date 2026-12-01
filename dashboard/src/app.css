@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+/* Brand tokens are set on :root at start-up from config/brand.yaml (lib/theme.ts). */
+@theme inline {
+  --color-primary: var(--fp-primary);
+  --color-primary-pale: var(--fp-primary-pale);
+  --color-alarm: var(--fp-alarm);
+  --color-warn: var(--fp-warn);
+  --color-text: var(--fp-text);
+  --color-text-2: var(--fp-text-2);
+  --color-hint: var(--fp-hint);
+  --color-tile: var(--fp-tile);
+  --color-line: var(--fp-line);
+  --color-pale: var(--fp-pale);
+  --font-sans: var(--fp-font);
+}
+
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--fp-font); color: var(--fp-text); background: var(--fp-bg); }

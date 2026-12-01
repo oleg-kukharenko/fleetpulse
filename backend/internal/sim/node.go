@@ -78,8 +78,13 @@ func NewNode(cfg *Config, i int, startEpochMs int64) *Node {
 		centerLat:    cfg.Area.Center.Lat,
 		centerLon:    cfg.Area.Center.Lon,
 	}
+	// A run of the simulator is a fresh install of its devices: the outbox
+	// epoch depends on the start time too. Reusing an epoch would map new
+	// records onto the clock anchor of an earlier run (ADR 0003) and the
+	// backend would drop them as duplicates.
+	epochRng := rand.New(rand.NewPCG(uint64(cfg.Fleet.Seed)^uint64(startEpochMs), uint64(i)))
 	for n.seqEpoch == 0 {
-		n.seqEpoch = rng.Uint32()
+		n.seqEpoch = epochRng.Uint32()
 	}
 	n.radiusM = n.uniform(cfg.Area.RadiusM)
 	n.speedMps = n.uniform(cfg.Motion.SpeedMps)

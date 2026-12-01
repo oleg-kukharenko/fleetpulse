@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse driver app gateway
 type: object
 additionalProperties: false
-required: [api, uploader, ble, retry, queue, reconnect]
+required: [api, uploader, update, ble, retry, queue, reconnect]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -20,10 +20,11 @@ properties:
   api:
     type: object
     additionalProperties: false
-    required: [ingest_path, drivers_path]
+    required: [ingest_path, drivers_path, app_version_path]
     properties:
       ingest_path: {$ref: "#/$defs/path"}
       drivers_path: {$ref: "#/$defs/path"}
+      app_version_path: {$ref: "#/$defs/path"}
   uploader:
     type: object
     additionalProperties: false
@@ -32,6 +33,12 @@ properties:
       request_timeout_ms: {$ref: "#/$defs/ms"}
       flush_interval_ms: {$ref: "#/$defs/ms"}
       max_summaries_per_batch: {type: integer, minimum: 1}
+  update:
+    type: object
+    additionalProperties: false
+    required: [check_period_ms]
+    properties:
+      check_period_ms: {$ref: "#/$defs/ms"}
   ble:
     type: object
     additionalProperties: false

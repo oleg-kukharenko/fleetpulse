@@ -355,13 +355,29 @@ func tsNode(b *strings.Builder, n *yaml.Node, indent string) error {
 
 // ---- text/template ----------------------------------------------------------
 
+// templateFuncs: `points` turns a flat [x0, y0, x1, y1, ...] list into an
+// SVG points attribute "x0,y0 x1,y1 ...".
+var templateFuncs = template.FuncMap{
+	"points": func(v any) (string, error) {
+		list, ok := v.([]any)
+		if !ok || len(list)%2 != 0 {
+			return "", fmt.Errorf("points: want an even list of numbers, got %v", v)
+		}
+		pairs := make([]string, 0, len(list)/2)
+		for i := 0; i < len(list); i += 2 {
+			pairs = append(pairs, fmt.Sprintf("%v,%v", list[i], list[i+1]))
+		}
+		return strings.Join(pairs, " "), nil
+	},
+}
+
 func emitTemplate(root string, out output, sources []*config.Document) ([]byte, error) {
 	path := filepath.Join(root, out.Template)
 	src, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
-	tmpl, err := template.New(filepath.Base(path)).Option("missingkey=error").Parse(string(src))
+	tmpl, err := template.New(filepath.Base(path)).Option("missingkey=error").Funcs(templateFuncs).Parse(string(src))
 	if err != nil {
 		return nil, err
 	}

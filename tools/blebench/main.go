@@ -14,27 +14,18 @@
 package main
 
 import (
-	"errors"
 	"flag"
 	"fmt"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
-	"google.golang.org/protobuf/proto"
 	"tinygo.org/x/bluetooth"
 
+	"fleetpulse/pkg/blelink"
 	"fleetpulse/pkg/config"
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
-
-type protocol struct {
-	BLE struct {
-		DeviceNamePrefix string            `yaml:"device_name_prefix"`
-		UUIDs            map[string]string `yaml:"uuids"`
-	} `yaml:"ble"`
-}
 
 // BLE connections fail now and then (BlueZ: le-connection-abort-by-local
 // right after a scan); every connection is retried.
@@ -48,11 +39,6 @@ type device struct {
 	Summary struct {
 		IdlePeriodMs int `yaml:"idle_period_ms"`
 	} `yaml:"summary"`
-}
-
-type link struct {
-	dev                              bluetooth.Device
-	info, summary, events, cmd, stat bluetooth.DeviceCharacteristic
 }
 
 type received struct {
@@ -83,15 +69,10 @@ func main() {
 }
 
 func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) error {
-	doc, err := config.Load(cfgDir, "protocol", "")
+	u, err := blelink.LoadUUIDs(cfgDir)
 	if err != nil {
 		return err
 	}
-	var p protocol
-	if err := doc.DecodeSubset(&p); err != nil {
-		return err
-	}
-	uuid := func(name string) (bluetooth.UUID, error) { return bluetooth.ParseUUID(p.BLE.UUIDs[name]) }
 	devDoc, err := config.Load(cfgDir, "device", "")
 	if err != nil {
 		return err
@@ -110,11 +91,7 @@ func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) err
 	if err := adapter.Enable(); err != nil {
 		return fmt.Errorf("bluetooth adapter: %w", err)
 	}
-	service, err := uuid("service")
-	if err != nil {
-		return err
-	}
-	addr, name, err := scan(adapter, service, p.BLE.DeviceNamePrefix, scanTimeout)
+	addr, name, err := blelink.Scan(adapter, u, scanTimeout)
 	if err != nil {
 		return err
 	}
@@ -122,16 +99,25 @@ func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) err
 
 	// Phase 1: everything pending is delivered, events first; then ACK.
 	rx := &received{}
-	l, err := connect(adapter, addr, service, uuid, rx)
+	l, err := blelink.Connect(adapter, addr, u, rx.handlers(), connectAttempts, connectRetry)
 	if err != nil {
 		return err
 	}
-	if err := readInfo(l); err != nil {
+	fmt.Printf("connected, MTU %d\n", l.MTU)
+	info, _, _, err := l.DeviceInfo()
+	if err != nil {
 		return err
 	}
-	if err := command(l, &fpv1.Command{Type: fpv1.CommandType_CMD_TIME_SYNC, EpochMs: uint64(time.Now().UnixMilli())}); err != nil {
+	fmt.Printf("DeviceInfo: %s, firmware %s, seq_epoch %08x, boot %d, uptime %d ms, calibrated %v (%s), demo %v, gps fix %v\n",
+		info.DeviceId, info.FirmwareVersion, info.SeqEpoch, info.BootId, info.UptimeMs, info.Calibrated,
+		info.ForwardAxis, info.DemoMode, info.GpsFix)
+	if info.UptimeMs == 0 {
+		return fmt.Errorf("DeviceInfo without uptime_ms")
+	}
+	if err := l.TimeSync(); err != nil {
 		return err
 	}
+	fmt.Println("CMD_TIME_SYNC: ok")
 	time.Sleep(listen)
 	lastEvent, lastSummary, err := rx.check(minSummaries)
 	if err != nil {
@@ -139,10 +125,11 @@ func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) err
 	}
 	fmt.Printf("phase 1: %d events (last #%d), %d summaries (last #%d)\n",
 		len(rx.events), lastEvent, len(rx.summaries), lastSummary)
-	if err := command(l, &fpv1.Command{Type: fpv1.CommandType_CMD_ACK, EventsUpTo: lastEvent, SummariesUpTo: lastSummary}); err != nil {
+	if err := l.Ack(lastEvent, lastSummary); err != nil {
 		return err
 	}
-	st, err := readStatus(l)
+	fmt.Println("CMD_ACK: ok")
+	st, err := l.OutboxStatus()
 	if err != nil {
 		return err
 	}
@@ -150,18 +137,19 @@ func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) err
 	if st.EventsPending != 0 {
 		return fmt.Errorf("events still pending after ACK: %d", st.EventsPending)
 	}
-	if err := l.dev.Disconnect(); err != nil {
+	if err := l.Disconnect(); err != nil {
 		return err
 	}
 
 	// Phase 2: after a reconnect nothing acknowledged comes again.
 	time.Sleep(time.Second)
 	rx2 := &received{}
-	l2, err := connect(adapter, addr, service, uuid, rx2)
+	l2, err := blelink.Connect(adapter, addr, u, rx2.handlers(), connectAttempts, connectRetry)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = l2.dev.Disconnect() }()
+	fmt.Printf("connected, MTU %d\n", l2.MTU)
+	defer func() { _ = l2.Disconnect() }()
 	time.Sleep(listen)
 	if _, _, err := rx2.check(liveMin); err != nil {
 		return fmt.Errorf("after reconnect: %w", err)
@@ -176,197 +164,29 @@ func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) err
 	return nil
 }
 
-func scan(a *bluetooth.Adapter, service bluetooth.UUID, prefix string, timeout time.Duration) (bluetooth.Address, string, error) {
-	found := make(chan bluetooth.ScanResult, 1)
-	timer := time.AfterFunc(timeout, func() { _ = a.StopScan() })
-	defer timer.Stop()
-	err := a.Scan(func(a *bluetooth.Adapter, r bluetooth.ScanResult) {
-		if r.HasServiceUUID(service) || strings.HasPrefix(r.LocalName(), prefix) {
-			select {
-			case found <- r:
-			default:
-			}
-			_ = a.StopScan()
-		}
-	})
-	if err != nil {
-		return bluetooth.Address{}, "", fmt.Errorf("scan: %w", err)
-	}
-	select {
-	case r := <-found:
-		return r.Address, r.LocalName(), nil
-	default:
-		return bluetooth.Address{}, "", fmt.Errorf("no module advertising %s within %s", service, timeout)
-	}
+func (r *received) handlers() blelink.Handlers {
+	return blelink.Handlers{OnEvent: r.onEvent, OnSummary: r.onSummary, OnStatus: r.onStatus}
 }
 
-// connect = connection + service discovery + subscriptions, retried as one
-// unit: after a reconnect BlueZ may serve its GATT cache and the discovery
-// can time out; a fresh connection resolves it.
-func connect(a *bluetooth.Adapter, addr bluetooth.Address, service bluetooth.UUID,
-	uuid func(string) (bluetooth.UUID, error), rx *received) (*link, error) {
-	for attempt := 1; ; attempt++ {
-		l, err := connectOnce(a, addr, service, uuid, rx)
-		if err == nil {
-			return l, nil
-		}
-		if attempt == connectAttempts {
-			return nil, fmt.Errorf("connect (%d attempts): %w", attempt, err)
-		}
-		fmt.Printf("connect attempt %d: %v\n", attempt, err)
-		time.Sleep(connectRetry)
-	}
-}
-
-func connectOnce(a *bluetooth.Adapter, addr bluetooth.Address, service bluetooth.UUID,
-	uuid func(string) (bluetooth.UUID, error), rx *received) (l *link, err error) {
-	dev, err := a.Connect(addr, bluetooth.ConnectionParams{})
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		if err != nil {
-			_ = dev.Disconnect()
-		}
-	}()
-	svcs, err := dev.DiscoverServices([]bluetooth.UUID{service})
-	if err != nil {
-		return nil, fmt.Errorf("service discovery: %w", err)
-	}
-	if len(svcs) != 1 {
-		return nil, fmt.Errorf("service discovery: %d services", len(svcs))
-	}
-	names := []string{"device_info", "summary_stream", "event_stream", "command", "outbox_status"}
-	want := make([]bluetooth.UUID, len(names))
-	for i, n := range names {
-		if want[i], err = uuid(n); err != nil {
-			return nil, err
-		}
-	}
-	chars, err := svcs[0].DiscoverCharacteristics(want)
-	if err != nil {
-		return nil, fmt.Errorf("characteristics: %w", err)
-	}
-	if len(chars) != len(names) {
-		return nil, fmt.Errorf("characteristics: %d of %d", len(chars), len(names))
-	}
-	l = &link{dev: dev}
-	for i, c := range chars {
-		switch c.UUID() {
-		case want[0]:
-			l.info = chars[i]
-		case want[1]:
-			l.summary = chars[i]
-		case want[2]:
-			l.events = chars[i]
-		case want[3]:
-			l.cmd = chars[i]
-		case want[4]:
-			l.stat = chars[i]
-		}
-	}
-	if mtu, err := l.events.GetMTU(); err == nil {
-		fmt.Printf("connected, MTU %d\n", mtu)
-	}
-	subs := []struct {
-		c  *bluetooth.DeviceCharacteristic
-		on func([]byte)
-	}{
-		{&l.events, rx.onEvent},
-		{&l.summary, rx.onSummary},
-		{&l.stat, rx.onStatus},
-	}
-	for _, s := range subs {
-		if err := s.c.EnableNotifications(s.on); err != nil {
-			return nil, fmt.Errorf("subscribe: %w", err)
-		}
-	}
-	return l, nil
-}
-
-func readInfo(l *link) error {
-	buf := make([]byte, 512)
-	n, err := l.info.Read(buf)
-	if err != nil {
-		return fmt.Errorf("DeviceInfo: %w", err)
-	}
-	var info fpv1.DeviceInfo
-	if err := proto.Unmarshal(buf[:n], &info); err != nil {
-		return fmt.Errorf("DeviceInfo: %w", err)
-	}
-	fmt.Printf("DeviceInfo: %s, firmware %s, seq_epoch %08x, boot %d, calibrated %v (%s), demo %v, gps fix %v\n",
-		info.DeviceId, info.FirmwareVersion, info.SeqEpoch, info.BootId, info.Calibrated, info.ForwardAxis,
-		info.DemoMode, info.GpsFix)
-	if info.DeviceId == "" || info.SeqEpoch == 0 || info.BootId == 0 {
-		return errors.New("DeviceInfo incomplete")
-	}
-	return nil
-}
-
-func readStatus(l *link) (*fpv1.OutboxStatus, error) {
-	buf := make([]byte, 64)
-	n, err := l.stat.Read(buf)
-	if err != nil {
-		return nil, err
-	}
-	var st fpv1.OutboxStatus
-	return &st, proto.Unmarshal(buf[:n], &st)
-}
-
-func command(l *link, c *fpv1.Command) error {
-	raw, err := proto.Marshal(c)
-	if err != nil {
-		return err
-	}
-	if _, err := l.cmd.Write(raw); err != nil {
-		return fmt.Errorf("%s: %w", c.Type, err)
-	}
-	buf := make([]byte, 128)
-	n, err := l.cmd.Read(buf)
-	if err != nil {
-		return fmt.Errorf("%s result: %w", c.Type, err)
-	}
-	var res fpv1.CommandResult
-	if err := proto.Unmarshal(buf[:n], &res); err != nil {
-		return err
-	}
-	if !res.Ok || res.Type != c.Type {
-		return fmt.Errorf("%s refused: %s %s", c.Type, res.ErrorCode, res.Message)
-	}
-	fmt.Printf("%s: ok\n", c.Type)
-	return nil
-}
-
-func (r *received) onEvent(b []byte) {
-	var e fpv1.Event
-	if proto.Unmarshal(b, &e) != nil {
-		return
-	}
+func (r *received) onEvent(e *fpv1.Event) {
 	r.mu.Lock()
-	r.events = append(r.events, &e)
+	r.events = append(r.events, e)
 	r.order = append(r.order, "E")
 	r.mu.Unlock()
-	fmt.Printf("  event #%d %s %s (%d B)\n", e.Seq, e.Type, e.Severity, len(b))
+	fmt.Printf("  event #%d %s %s\n", e.Seq, e.Type, e.Severity)
 }
 
-func (r *received) onSummary(b []byte) {
-	var s fpv1.Summary
-	if proto.Unmarshal(b, &s) != nil {
-		return
-	}
+func (r *received) onSummary(s *fpv1.Summary) {
 	r.mu.Lock()
-	r.summaries = append(r.summaries, &s)
+	r.summaries = append(r.summaries, s)
 	r.order = append(r.order, "S")
 	r.mu.Unlock()
 }
 
-func (r *received) onStatus(b []byte) {
-	var st fpv1.OutboxStatus
-	if proto.Unmarshal(b, &st) == nil {
-		r.mu.Lock()
-		r.status = &st
-		r.mu.Unlock()
-	}
+func (r *received) onStatus(st *fpv1.OutboxStatus) {
+	r.mu.Lock()
+	r.status = st
+	r.mu.Unlock()
 }
 
 // check: enough summaries, increasing sequence numbers, and the replay order

@@ -4,11 +4,15 @@
 api:
   ingest_path: /api/v1/ingest
   drivers_path: /api/v1/drivers
+  app_version_path: /api/v1/app/version   # self-update: version.json of the latest APK
 
 uploader:
   flush_interval_ms: 2000          # summaries; events are sent immediately
   max_summaries_per_batch: 60
   request_timeout_ms: 10000
+
+update:
+  check_period_ms: 600000          # look for a newer APK on the server (and at start)
 
 ble:
   scan_timeout_ms: 15000           # looking for modules on the connect screen

@@ -1,0 +1,45 @@
+/** API contract of the backend (internal/live, internal/httpx). */
+export interface Summary {
+  vehicle_id: string;
+  time: string;
+  lat?: number;
+  lon?: number;
+  speed_mps: number;
+  heading_deg: number;
+  gps_simulated: boolean;
+  a_long_min: number;
+  a_long_max: number;
+  a_long_mean: number;
+  a_lat_min: number;
+  a_lat_max: number;
+  a_lat_mean: number;
+  a_peak: number;
+  trip_state: string;
+  ignition: boolean;
+  calibrated: boolean;
+  demo_mode: boolean;
+}
+
+export interface FleetEvent {
+  id: string;
+  vehicle_id: string;
+  time: string;
+  type: string;
+  severity: 'INFO' | 'WARN' | 'CRITICAL' | string;
+  peak_g?: number;
+  injected: boolean;
+}
+
+export interface Vehicle {
+  id: string;
+  name: string;
+  device_id: string;
+  license_plate?: string;
+  is_simulated: boolean;
+  online: boolean;
+  last_seen_at?: string;
+  trip_state?: string;
+  position?: { lat: number; lon: number; speed_mps?: number; simulated: boolean };
+}
+
+export type WsMessage = { type: 'summary'; data: Summary } | { type: 'event'; data: FleetEvent };

@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ .options.size_px }}" height="{{ .options.size_px }}" viewBox="0 0 128 128" role="img" aria-label="FleetPulse">
   <title>FleetPulse</title>
-  <!-- geometry: src/mark_geometry.py 60 45 -->
-  <polygon points="9.0,115.1 37.7,8.0 56.1,12.9 27.4,120.0" fill="{{ .brand.logo.band_light }}"/>
-  <polygon points="42.5,88.0 63.0,11.5 81.4,16.4 69.4,61.1" fill="{{ .brand.logo.band_light }}"/>
-  <polygon points="42.5,88.0 69.4,61.1 114.1,49.1 119.0,67.5" fill="{{ .brand.logo.band_dark }}"/>
+  <polygon points="{{ points .brand.logo.mark_band }}" fill="{{ .brand.logo.band_light }}"/>
+  <polygon points="{{ points .brand.logo.mark_upper_arm }}" fill="{{ .brand.logo.band_light }}"/>
+  <polygon points="{{ points .brand.logo.mark_lower_arm }}" fill="{{ .brand.logo.band_dark }}"/>
 </svg>

@@ -54,6 +54,12 @@ outputs:
     sources: [brand]
     options: {size_px: 64}
 
+  - path: dashboard/static/favicon.svg     # the dashboard's tab icon
+    emitter: template
+    template: assets/brand/src/mark.svg.tmpl
+    sources: [brand]
+    options: {size_px: 64}
+
   - path: assets/brand/logo_horizontal.svg
     emitter: template
     template: assets/brand/src/logo_horizontal.svg.tmpl

@@ -14,6 +14,7 @@ import 'gateway/sqlite_store.dart';
 import 'gateway/uploader.dart';
 import 'gen/config.dart';
 import 'gen/proto/fleetpulse/v1/fleetpulse.pb.dart';
+import 'update/update_service.dart';
 
 /// Build-time defaults (tools/app.sh passes them per environment).
 const _defaultApiUrl = String.fromEnvironment('API_BASE_URL');
@@ -47,6 +48,13 @@ class Session extends ChangeNotifier {
   int queued = 0;
   String? error;
 
+  // Self-update (ТЗ §7.2, as in telemetry_poc)
+  late final UpdateService updates;
+  AppRelease? release; // a newer APK on the server
+  double? updateProgress; // 0..1 while downloading
+  int appBuild = 0;
+  Timer? _updateTimer;
+
   ModuleLink? _link;
   StreamSubscription<ConnectionStateUpdate>? _conn;
   final List<StreamSubscription<Object>> _subs = [];
@@ -76,6 +84,10 @@ class Session extends ChangeNotifier {
       onAcked: _onAcked,
     )..start();
     queued = await store.count();
+    updates = UpdateService(http.Client());
+    appBuild = await UpdateService.currentBuild();
+    unawaited(checkForUpdate());
+    _updateTimer = Timer.periodic(Duration(milliseconds: gateway.update.checkPeriodMs), (_) => checkForUpdate());
     moduleId = _prefs.getString('module_id');
     moduleName = _prefs.getString('module_name');
     notifyListeners();
@@ -100,6 +112,42 @@ class Session extends ChangeNotifier {
       ..token = token
       ..networkRestored();
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _updateTimer?.cancel();
+    _reconnect?.cancel();
+    uploader.stop();
+    _dropLink();
+    super.dispose();
+  }
+
+  // ---- self-update --------------------------------------------------------
+
+  Future<void> checkForUpdate() async {
+    release = await updates.check(apiUrl);
+    notifyListeners();
+  }
+
+  /// Download, verify, open the installer. Returns an error text or null.
+  Future<String?> installUpdate() async {
+    final r = release;
+    if (r == null || updateProgress != null) return null;
+    updateProgress = 0;
+    notifyListeners();
+    try {
+      final apk = await updates.download(apiUrl, r, (p) {
+        updateProgress = p;
+        notifyListeners();
+      });
+      return await UpdateService.install(apk) ? null : 'The installer did not open';
+    } on Exception catch (e) {
+      return 'Update failed: $e';
+    } finally {
+      updateProgress = null;
+      notifyListeners();
+    }
   }
 
   // ---- scanning and choosing a module ------------------------------------

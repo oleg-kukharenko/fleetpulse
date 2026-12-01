@@ -139,3 +139,11 @@ func TestSameSeedSameFleet(t *testing.T) {
 		t.Fatal("two vehicles share an identity")
 	}
 }
+
+func TestRestartIsANewEpoch(t *testing.T) {
+	cfg := testConfig(t, "dev")
+	first, second := NewNode(cfg, 0, 1_800_000_000_000), NewNode(cfg, 0, 1_800_000_600_000)
+	if first.SeqEpoch() == second.SeqEpoch() {
+		t.Fatal("a restarted simulator reuses the outbox epoch: its records would collide with the first run")
+	}
+}

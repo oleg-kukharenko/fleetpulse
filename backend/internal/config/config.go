@@ -19,6 +19,7 @@ type Backend struct {
 	Ingest   Ingest   `yaml:"ingest"`
 	Fleet    Fleet    `yaml:"fleet"`
 	Live     Live     `yaml:"live"`
+	Releases Releases `yaml:"app_releases"`
 	Trips    Trips    `yaml:"trips"`
 	Scoring  Scoring  `yaml:"scoring"`
 	Alerts   Alerts   `yaml:"alerts"`
@@ -74,6 +75,11 @@ type Fleet struct {
 	OnlineThresholdMs  int `yaml:"online_threshold_ms"`
 	HistoryMaxWindowMs int `yaml:"history_max_window_ms"`
 	HistoryMaxRows     int `yaml:"history_max_rows"`
+}
+
+// Releases is where the driver app's APKs are published.
+type Releases struct {
+	Dir string `yaml:"dir"`
 }
 
 // Live configures the WebSocket hub.

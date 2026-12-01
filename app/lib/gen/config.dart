@@ -66,6 +66,7 @@ class Gateway {
   const Gateway._();
   final GatewayApi api = const GatewayApi._();
   final GatewayUploader uploader = const GatewayUploader._();
+  final GatewayUpdate update = const GatewayUpdate._();
   final GatewayBle ble = const GatewayBle._();
   final GatewayRetry retry = const GatewayRetry._();
   final GatewayQueue queue = const GatewayQueue._();
@@ -76,6 +77,7 @@ class GatewayApi {
   const GatewayApi._();
   final String ingestPath = "/api/v1/ingest";
   final String driversPath = "/api/v1/drivers";
+  final String appVersionPath = "/api/v1/app/version";
 }
 
 class GatewayUploader {
@@ -83,6 +85,11 @@ class GatewayUploader {
   final int flushIntervalMs = 2000;
   final int maxSummariesPerBatch = 60;
   final int requestTimeoutMs = 10000;
+}
+
+class GatewayUpdate {
+  const GatewayUpdate._();
+  final int checkPeriodMs = 600000;
 }
 
 class GatewayBle {
@@ -146,6 +153,9 @@ class BrandLogo {
   final String bandDark = "#2E74B5";
   final String wordmarkFleet = "#5F646C";
   final String wordmarkPulse = "#2E74B5";
+  final List<double> markBand = const [9.0, 115.1, 37.7, 8.0, 56.1, 12.9, 27.4, 120.0];
+  final List<double> markUpperArm = const [42.5, 88.0, 63.0, 11.5, 81.4, 16.4, 69.4, 61.1];
+  final List<double> markLowerArm = const [42.5, 88.0, 69.4, 61.1, 114.1, 49.1, 119.0, 67.5];
 }
 
 class BrandState {

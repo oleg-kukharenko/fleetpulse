@@ -59,6 +59,9 @@ export const brand = {
     band_dark: "#2E74B5",
     wordmark_fleet: "#5F646C",
     wordmark_pulse: "#2E74B5",
+    mark_band: [9, 115.1, 37.7, 8, 56.1, 12.9, 27.4, 120],
+    mark_upper_arm: [42.5, 88, 63, 11.5, 81.4, 16.4, 69.4, 61.1],
+    mark_lower_arm: [42.5, 88, 69.4, 61.1, 114.1, 49.1, 119, 67.5],
   },
   state: {
     ok: "#2E74B5",

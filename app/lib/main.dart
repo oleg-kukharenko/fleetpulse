@@ -18,7 +18,8 @@ class FleetPulseDriver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FleetPulse Driver',
+      title: 'FleetPulse',
+      debugShowCheckedModeBanner: false,
       theme: fleetPulseTheme(),
       home: HomePage(session: session),
     );
