@@ -138,6 +138,9 @@ typedef struct _fleetpulse_v1_DeviceInfo {
     bool demo_mode;
     bool gps_fix;
     uint32_t boot_id; /* ADR 0003 */
+    /* Uptime at the read: the gateway's clock_offset_ms = epoch at the read
+ (midpoint of the request) - uptime_ms (ADR 0003). */
+    uint64_t uptime_ms;
 } fleetpulse_v1_DeviceInfo;
 
 typedef struct _fleetpulse_v1_OutboxStatus {
@@ -216,14 +219,14 @@ extern "C" {
 #define fleetpulse_v1_GpsFix_init_default        {0, 0, 0, 0, 0, 0, 0, 0}
 #define fleetpulse_v1_Summary_init_default       {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_default, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0}
 #define fleetpulse_v1_Event_init_default         {0, 0, 0, _fleetpulse_v1_EventType_MIN, _fleetpulse_v1_Severity_MIN, 0, 0, _fleetpulse_v1_Axis_MIN, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_default, "", 0}
-#define fleetpulse_v1_DeviceInfo_init_default    {"", "", "", 0, "", 0, 0, 0, 0}
+#define fleetpulse_v1_DeviceInfo_init_default    {"", "", "", 0, "", 0, 0, 0, 0, 0}
 #define fleetpulse_v1_OutboxStatus_init_default  {0, 0, 0, 0, 0}
 #define fleetpulse_v1_Command_init_default       {_fleetpulse_v1_CommandType_MIN, 0, 0, 0, "", _fleetpulse_v1_EventType_MIN, 0, ""}
 #define fleetpulse_v1_CommandResult_init_default {_fleetpulse_v1_CommandType_MIN, 0, _fleetpulse_v1_CommandError_MIN, ""}
 #define fleetpulse_v1_GpsFix_init_zero           {0, 0, 0, 0, 0, 0, 0, 0}
 #define fleetpulse_v1_Summary_init_zero          {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0}
 #define fleetpulse_v1_Event_init_zero            {0, 0, 0, _fleetpulse_v1_EventType_MIN, _fleetpulse_v1_Severity_MIN, 0, 0, _fleetpulse_v1_Axis_MIN, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, "", 0}
-#define fleetpulse_v1_DeviceInfo_init_zero       {"", "", "", 0, "", 0, 0, 0, 0}
+#define fleetpulse_v1_DeviceInfo_init_zero       {"", "", "", 0, "", 0, 0, 0, 0, 0}
 #define fleetpulse_v1_OutboxStatus_init_zero     {0, 0, 0, 0, 0}
 #define fleetpulse_v1_Command_init_zero          {_fleetpulse_v1_CommandType_MIN, 0, 0, 0, "", _fleetpulse_v1_EventType_MIN, 0, ""}
 #define fleetpulse_v1_CommandResult_init_zero    {_fleetpulse_v1_CommandType_MIN, 0, _fleetpulse_v1_CommandError_MIN, ""}
@@ -281,6 +284,7 @@ extern "C" {
 #define fleetpulse_v1_DeviceInfo_demo_mode_tag   7
 #define fleetpulse_v1_DeviceInfo_gps_fix_tag     8
 #define fleetpulse_v1_DeviceInfo_boot_id_tag     9
+#define fleetpulse_v1_DeviceInfo_uptime_ms_tag   10
 #define fleetpulse_v1_OutboxStatus_events_pending_tag 1
 #define fleetpulse_v1_OutboxStatus_summaries_pending_tag 2
 #define fleetpulse_v1_OutboxStatus_oldest_age_ms_tag 3
@@ -366,7 +370,8 @@ X(a, STATIC,   SINGULAR, STRING,   forward_axis,      5) \
 X(a, STATIC,   SINGULAR, UINT32,   seq_epoch,         6) \
 X(a, STATIC,   SINGULAR, BOOL,     demo_mode,         7) \
 X(a, STATIC,   SINGULAR, BOOL,     gps_fix,           8) \
-X(a, STATIC,   SINGULAR, UINT32,   boot_id,           9)
+X(a, STATIC,   SINGULAR, UINT32,   boot_id,           9) \
+X(a, STATIC,   SINGULAR, UINT64,   uptime_ms,        10)
 #define fleetpulse_v1_DeviceInfo_CALLBACK NULL
 #define fleetpulse_v1_DeviceInfo_DEFAULT NULL
 
@@ -420,7 +425,7 @@ extern const pb_msgdesc_t fleetpulse_v1_CommandResult_msg;
 #define FLEETPULSE_V1_FLEETPULSE_V1_FLEETPULSE_PB_H_MAX_SIZE fleetpulse_v1_Summary_size
 #define fleetpulse_v1_CommandResult_size         55
 #define fleetpulse_v1_Command_size               56
-#define fleetpulse_v1_DeviceInfo_size            90
+#define fleetpulse_v1_DeviceInfo_size            101
 #define fleetpulse_v1_Event_size                 121
 #define fleetpulse_v1_GpsFix_size                46
 #define fleetpulse_v1_OutboxStatus_size          30

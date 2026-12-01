@@ -25,18 +25,35 @@ containers:
       # the component manager keeps IDF's own managed components under
       # IDF_TOOLS_PATH (root-owned in the image)
       cache_mounts: ["idf-root-managed:/opt/esp/root_managed_components"]
+    node:                             # dashboard (gate 75-dashboard, tools/dashboard.sh)
+      image: &node_image node:24.22.3-bookworm-slim
+      cache_mounts: []                # npm cache under /cache/home
     sqlc:
       image: sqlc/sqlc:1.31.1
       cache_mounts: []
     timescaledb:                      # integration tests (gate 45-integration)
       image: timescale/timescaledb:2.32.1-pg16
       cache_mounts: []
+    app:                              # Flutter app (gate 70-app, tools/app.sh)
+      build:
+        dockerfile: ci/images/app.Dockerfile
+        args:
+          JDK_IMAGE: eclipse-temurin:17.0.21.1_2-jdk-noble
+          BUF_VERSION: v1.75.0                # = proto image
+          BUF_SHA256: fad1e38d6909bbb583a4da81d8c02a01046e2cd663bde7e337dd24277393764b
+      cache_mounts: []                # the pub cache lives under /cache/home
+      # Flutter + Android SDK + Gradle cache are several GB: kept on the host
+      # and mounted (ADR 0002); the Flutter version is checked by 70-app.
+      host_mounts:
+        - "~/flutter-canlog:/opt/flutter"
+        - "~/android-sdk:/opt/android-sdk"
+        - "~/.gradle:/cache/home/.gradle"
     proto:
       build:
         dockerfile: ci/images/proto.Dockerfile
         args:
           GO_IMAGE: *go_image
-          NODE_IMAGE: node:24.22.3-bookworm-slim
+          NODE_IMAGE: *node_image
           BUF_VERSION: v1.75.0
           PROTOC_GEN_GO_VERSION: v1.36.12     # = google.golang.org/protobuf in go.mod (gate 15-proto)
           PROTOC_GEN_ES_VERSION: 2.17.0       # = @bufbuild/protobuf in dashboard (when it exists)
@@ -69,7 +86,21 @@ proto:
   nanopb_runtime: /opt/nanopb                          # in the proto image
   nanopb_runtime_files: [pb.h, pb_common.c, pb_common.h, pb_decode.c, pb_decode.h, pb_encode.c, pb_encode.h]
   nanopb_runtime_dir: firmware/esp32s3/components/fp_proto/nanopb
+  dart_plugin_version: 25.1.0                         # protoc_plugin (pub), = protobuf in app/pubspec.yaml
+  dart_template: buf.gen.dart.yaml
   check_dir: .cache/ci/proto-check                     # fresh generation compared with the committed one
+
+app:
+  dir: app
+  flutter_version: 3.50.1                  # = the mounted SDK (shared with CANLOG, same version)
+  adb: ~/android-sdk/platform-tools/adb    # the SDK's adb: the distribution's one fails wireless debugging
+  apk: app/build/app/outputs/flutter-apk/app-debug.apk
+  dev_api_url: http://localhost:8080       # on the phone; `adb reverse` forwards it to the local stack
+
+stack:                                     # tools/stack.sh: deploy/docker-compose.yml
+  compose_file: deploy/docker-compose.yml
+  env_file: deploy/.env
+  runtime_image: alpine:3.24.4
 
 integration:                               # gate 45-integration: a throwaway TimescaleDB
   db_password: ci-only                     # ephemeral container, never a deployment secret

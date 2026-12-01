@@ -28,9 +28,16 @@ func NewService(pool *pgxpool.Pool, autoRegister bool) *Service {
 
 // Result of a stored batch.
 type Result struct {
-	Ack       *fpv1.IngestAck
-	VehicleID uuid.UUID
-	NewEvents []store.InsertEventRow // inserted now, not replays
+	Ack          *fpv1.IngestAck
+	VehicleID    uuid.UUID
+	NewEvents    []store.InsertEventRow // inserted now, not replays
+	NewSummaries []StoredSummary        // inserted now, not replays
+}
+
+// StoredSummary is a summary with its resolved time.
+type StoredSummary struct {
+	Time    time.Time
+	Summary *fpv1.Summary
 }
 
 // Ingest stores the batch; duplicates (replays) are ignored row by row.
@@ -54,7 +61,8 @@ func (s *Service) Ingest(ctx context.Context, b *fpv1.TelemetryBatch) (*Result, 
 		if err != nil {
 			return err
 		}
-		if err := insertSummaries(ctx, q, vehicle, driver, b, offsets); err != nil {
+		summaries, err := insertSummaries(ctx, q, vehicle, driver, b, offsets)
+		if err != nil {
 			return err
 		}
 		fresh, err := insertEvents(ctx, q, vehicle, driver, b, offsets)
@@ -64,7 +72,7 @@ func (s *Service) Ingest(ctx context.Context, b *fpv1.TelemetryBatch) (*Result, 
 		if err := q.TouchVehicle(ctx, vehicle); err != nil {
 			return err
 		}
-		res = &Result{Ack: ack(b), VehicleID: vehicle, NewEvents: fresh}
+		res = &Result{Ack: ack(b), VehicleID: vehicle, NewEvents: fresh, NewSummaries: summaries}
 		return nil
 	})
 	return res, err
@@ -136,9 +144,9 @@ func at(uptimeMs uint64, offsetMs int64) time.Time {
 func ptr[T any](v T) *T { return &v }
 
 func insertSummaries(ctx context.Context, q *store.Queries, vehicle uuid.UUID, driver *uuid.UUID,
-	b *fpv1.TelemetryBatch, offsets map[uint32]int64) error {
+	b *fpv1.TelemetryBatch, offsets map[uint32]int64) ([]StoredSummary, error) {
 	if len(b.Summaries) == 0 {
-		return nil
+		return nil, nil
 	}
 	params := make([]store.InsertSummaryParams, 0, len(b.Summaries))
 	for _, s := range b.Summaries {
@@ -162,13 +170,18 @@ func insertSummaries(ctx context.Context, q *store.Queries, vehicle uuid.UUID, d
 		}
 		params = append(params, p)
 	}
+	var fresh []StoredSummary
 	var batchErr error
-	q.InsertSummary(ctx, params).Exec(func(_ int, err error) {
-		if err != nil && batchErr == nil {
+	q.InsertSummary(ctx, params).QueryRow(func(i int, row store.InsertSummaryRow, err error) {
+		switch {
+		case err == nil:
+			fresh = append(fresh, StoredSummary{Time: row.Time, Summary: b.Summaries[i]})
+		case errors.Is(err, pgx.ErrNoRows): // already stored: a replay
+		case batchErr == nil:
 			batchErr = err
 		}
 	})
-	return batchErr
+	return fresh, batchErr
 }
 
 func insertEvents(ctx context.Context, q *store.Queries, vehicle uuid.UUID, driver *uuid.UUID,

@@ -102,3 +102,127 @@ func (q *Queries) ListVehicles(ctx context.Context) ([]ListVehiclesRow, error) {
 	}
 	return items, nil
 }
+
+const recentEvents = `-- name: RecentEvents :many
+SELECT id, time, event_type, severity, peak_g, injected
+FROM events
+WHERE vehicle_id = $1 AND time > $2::timestamptz
+ORDER BY time
+LIMIT $3::int
+`
+
+type RecentEventsParams struct {
+	VehicleID uuid.UUID `json:"vehicle_id"`
+	Since     time.Time `json:"since"`
+	MaxRows   int32     `json:"max_rows"`
+}
+
+type RecentEventsRow struct {
+	ID        uuid.UUID `json:"id"`
+	Time      time.Time `json:"time"`
+	EventType string    `json:"event_type"`
+	Severity  string    `json:"severity"`
+	PeakG     *float32  `json:"peak_g"`
+	Injected  bool      `json:"injected"`
+}
+
+func (q *Queries) RecentEvents(ctx context.Context, arg RecentEventsParams) ([]RecentEventsRow, error) {
+	rows, err := q.db.Query(ctx, recentEvents, arg.VehicleID, arg.Since, arg.MaxRows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RecentEventsRow
+	for rows.Next() {
+		var i RecentEventsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Time,
+			&i.EventType,
+			&i.Severity,
+			&i.PeakG,
+			&i.Injected,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const recentSummaries = `-- name: RecentSummaries :many
+SELECT time, lat, lon, speed_mps, heading_deg, gps_simulated,
+       a_long_min, a_long_max, a_long_mean, a_lat_min, a_lat_max, a_lat_mean, a_peak,
+       trip_state, ignition, calibrated, demo_mode
+FROM summaries
+WHERE vehicle_id = $1 AND time > $2::timestamptz
+ORDER BY time
+LIMIT $3::int
+`
+
+type RecentSummariesParams struct {
+	VehicleID uuid.UUID `json:"vehicle_id"`
+	Since     time.Time `json:"since"`
+	MaxRows   int32     `json:"max_rows"`
+}
+
+type RecentSummariesRow struct {
+	Time         time.Time `json:"time"`
+	Lat          *float64  `json:"lat"`
+	Lon          *float64  `json:"lon"`
+	SpeedMps     *float32  `json:"speed_mps"`
+	HeadingDeg   *float32  `json:"heading_deg"`
+	GpsSimulated *bool     `json:"gps_simulated"`
+	ALongMin     *float32  `json:"a_long_min"`
+	ALongMax     *float32  `json:"a_long_max"`
+	ALongMean    *float32  `json:"a_long_mean"`
+	ALatMin      *float32  `json:"a_lat_min"`
+	ALatMax      *float32  `json:"a_lat_max"`
+	ALatMean     *float32  `json:"a_lat_mean"`
+	APeak        *float32  `json:"a_peak"`
+	TripState    *int16    `json:"trip_state"`
+	Ignition     *bool     `json:"ignition"`
+	Calibrated   *bool     `json:"calibrated"`
+	DemoMode     *bool     `json:"demo_mode"`
+}
+
+func (q *Queries) RecentSummaries(ctx context.Context, arg RecentSummariesParams) ([]RecentSummariesRow, error) {
+	rows, err := q.db.Query(ctx, recentSummaries, arg.VehicleID, arg.Since, arg.MaxRows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RecentSummariesRow
+	for rows.Next() {
+		var i RecentSummariesRow
+		if err := rows.Scan(
+			&i.Time,
+			&i.Lat,
+			&i.Lon,
+			&i.SpeedMps,
+			&i.HeadingDeg,
+			&i.GpsSimulated,
+			&i.ALongMin,
+			&i.ALongMax,
+			&i.ALongMean,
+			&i.ALatMin,
+			&i.ALatMax,
+			&i.ALatMean,
+			&i.APeak,
+			&i.TripState,
+			&i.Ignition,
+			&i.Calibrated,
+			&i.DemoMode,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

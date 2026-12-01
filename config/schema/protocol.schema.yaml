@@ -50,11 +50,12 @@ properties:
       stream:
         type: object
         additionalProperties: false
-        required: [indicate_timeout_ms, busy_retry_ms, status_period_ms]
+        required: [indicate_timeout_ms, busy_retry_ms, status_period_ms, reserve_mbufs]
         properties:
           indicate_timeout_ms: {$ref: "#/$defs/ms"}
           busy_retry_ms: {$ref: "#/$defs/ms"}
           status_period_ms: {$ref: "#/$defs/ms"}
+          reserve_mbufs: {type: integer, minimum: 1, maximum: 64}
       connection:
         type: object
         additionalProperties: false

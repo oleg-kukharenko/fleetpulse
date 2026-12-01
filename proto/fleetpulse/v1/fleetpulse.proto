@@ -128,6 +128,9 @@ message DeviceInfo {
   bool demo_mode = 7;
   bool gps_fix = 8;
   uint32 boot_id = 9; // ADR 0003
+  // Uptime at the read: the gateway's clock_offset_ms = epoch at the read
+  // (midpoint of the request) - uptime_ms (ADR 0003).
+  uint64 uptime_ms = 10;
 }
 
 message OutboxStatus {

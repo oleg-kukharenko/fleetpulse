@@ -1,0 +1,52 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: FleetPulse owner dashboard
+type: object
+additionalProperties: false
+required: [api, map, chart, fleet]
+
+$defs:
+  ms: {type: integer, minimum: 1}
+  path: {type: string, pattern: "^/[a-z0-9/_-]+$"}
+
+properties:
+  api:
+    type: object
+    additionalProperties: false
+    required: [vehicles_path, ws_path, ws_reconnect_ms]
+    properties:
+      vehicles_path: {$ref: "#/$defs/path"}
+      ws_path: {$ref: "#/$defs/path"}
+      ws_reconnect_ms: {$ref: "#/$defs/ms"}
+  map:
+    type: object
+    additionalProperties: false
+    required: [center, zoom, max_zoom, tiles_url, attribution, animate_ms, trail_points]
+    properties:
+      center:
+        type: object
+        additionalProperties: false
+        required: [lat, lon]
+        properties:
+          lat: {type: number, minimum: -85, maximum: 85}
+          lon: {type: number, minimum: -180, maximum: 180}
+      zoom: {type: integer, minimum: 1, maximum: 19}
+      max_zoom: {type: integer, minimum: 1, maximum: 22}
+      tiles_url: {type: string, pattern: "^https://"}
+      attribution: {type: string, minLength: 1}
+      animate_ms: {$ref: "#/$defs/ms"}
+      trail_points: {type: integer, minimum: 2}
+  chart:
+    type: object
+    additionalProperties: false
+    required: [window_ms, g_limit]
+    properties:
+      window_ms: {$ref: "#/$defs/ms"}
+      g_limit: {type: number, exclusiveMinimum: 0}
+  fleet:
+    type: object
+    additionalProperties: false
+    required: [offline_after_ms, alarm_ms, recent_events]
+    properties:
+      offline_after_ms: {$ref: "#/$defs/ms"}
+      alarm_ms: {$ref: "#/$defs/ms"}
+      recent_events: {type: integer, minimum: 1}

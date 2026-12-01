@@ -30,6 +30,11 @@ to be installed on the developer machine.
   to options missing from an existing `sdkconfig`, so the CI derives it afresh
   on every run and `tools/idf.sh` re-derives it when a defaults file is newer.
   Settings change in those files, never through `menuconfig`.
+- Exception for size: the Flutter SDK, the Android SDK and the Gradle cache
+  (several GB, already on the development machine and shared with the
+  user's other Flutter projects) are mounted from the host into the pinned
+  `app` image (`containers.images.app.host_mounts`). Gate 70-app fails when
+  the mounted Flutter is not the version in `ci/ci.yaml`.
 
 ## Consequences
 

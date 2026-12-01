@@ -56,6 +56,16 @@ in_container() {
         mkdir -p "$cache/${m%%:*}"
         opts+=(-v "$cache/${m%%:*}:${m#*:}")
     done
+    # host_mounts: "<host path>:<container path>" — toolchains kept on the
+    # host because of their size (ADR 0002); "~" is the user's home.
+    cfg_list list "containers.images.$key.host_mounts" 2>/dev/null || list=()
+    for m in "${list[@]}"; do
+        [ -n "$m" ] || continue
+        local host="${m%%:*}"
+        host="${host/#\~/$HOME}"
+        [ -e "$host" ] || { echo "host mount $host is missing (containers.images.$key.host_mounts)" >&2; return 1; }
+        opts+=(-v "$host:${m#*:}")
+    done
     # CONTAINER_ARGS (array, optional): extra docker run options, e.g. a device.
     docker run --rm --init \
         ${CONTAINER_ARGS[@]+"${CONTAINER_ARGS[@]}"} \

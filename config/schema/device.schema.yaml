@@ -130,9 +130,11 @@ properties:
       demo_track:
         type: object
         additionalProperties: false
-        required: [no_fix_timeout_ms, radius_m, speed_min_mps, speed_max_mps, center_lat, center_lon]
+        required: [radius_m, speed_period_ms, satellites, hdop, speed_min_mps, speed_max_mps, center_lat, center_lon]
         properties:
-          no_fix_timeout_ms: {$ref: "#/$defs/ms"}
+          speed_period_ms: {$ref: "#/$defs/ms"}
+          satellites: {type: integer, minimum: 4, maximum: 40}
+          hdop: {type: number, exclusiveMinimum: 0}
           radius_m: {type: number, exclusiveMinimum: 0}
           speed_min_mps: {$ref: "#/$defs/mps"}
           speed_max_mps: {$ref: "#/$defs/mps"}

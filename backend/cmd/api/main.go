@@ -23,6 +23,8 @@ import (
 	"fleetpulse/backend/internal/db"
 	"fleetpulse/backend/internal/httpx"
 	"fleetpulse/backend/internal/ingest"
+	"fleetpulse/backend/internal/live"
+	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
 
 func main() {
@@ -55,9 +57,16 @@ func run(dir, env string) error {
 	fleet := &httpx.FleetHandler{
 		Pool: pool, OnlineThreshold: time.Duration(cfg.Fleet.OnlineThresholdMs) * time.Millisecond, Now: time.Now,
 	}
+	history := &httpx.HistoryHandler{
+		FleetHandler: *fleet,
+		MaxWindow:    time.Duration(cfg.Fleet.HistoryMaxWindowMs) * time.Millisecond,
+		MaxRows:      int32(cfg.Fleet.HistoryMaxRows),
+	}
+	hub := live.NewHub(cfg.Live.ClientQueueLen, time.Duration(cfg.Live.WriteTimeoutMs)*time.Millisecond)
 	ingestH := &httpx.IngestHandler{
 		Service: ingest.NewService(pool, cfg.Ingest.AutoRegister), Tokens: cfg.Auth.Tokens(),
 		MaxBytes: int64(cfg.Ingest.MaxBodyBytes),
+		OnStored: func(res *ingest.Result, b *fpv1.TelemetryBatch) { publish(hub, res, b) },
 	}
 
 	r := chi.NewRouter()
@@ -67,6 +76,9 @@ func run(dir, env string) error {
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Post("/ingest", ingestH.ServeHTTP)
 		r.Get("/vehicles", fleet.Vehicles)
+		r.Get("/ws", hub.ServeHTTP)
+		r.Get("/vehicles/{id}/summaries", history.Summaries)
+		r.Get("/vehicles/{id}/events", history.Events)
 	})
 
 	srv := &http.Server{
@@ -90,6 +102,25 @@ func run(dir, env string) error {
 		return err
 	}
 	return nil
+}
+
+// publish sends what a batch added to the dashboards: new summaries (map,
+// IMU chart) and new events; replays are not re-broadcast.
+func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) {
+	for _, s := range res.NewSummaries {
+		hub.Publish(live.Message{Type: "summary", Data: live.NewSummary(res.VehicleID, s.Time, s.Summary)})
+	}
+	bySeq := make(map[int64]*fpv1.Event, len(b.Events))
+	for _, e := range b.Events {
+		bySeq[int64(e.Seq)] = e
+	}
+	for _, row := range res.NewEvents {
+		ev := live.Event{ID: row.ID, VehicleID: res.VehicleID, Time: row.Time, Type: row.EventType, Severity: row.Severity}
+		if e := bySeq[row.DeviceSeq]; e != nil {
+			ev.PeakG, ev.Injected = e.PeakG, e.Injected
+		}
+		hub.Publish(live.Message{Type: "event", Data: ev})
+	}
 }
 
 func setupLog(c config.Log) error {

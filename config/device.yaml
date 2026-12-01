@@ -57,9 +57,13 @@ gps:
   status_log_period_ms: 5000
   log_first_lines: 10              # after each autobaud lock: bring-up diagnostics
   fix_max_age_ms: 3000             # an older fix is not attached to events and summaries
-  demo_track:                      # DIP-2 ON and no fix: synthetic circle
-    no_fix_timeout_ms: 10000
+  demo_track:                      # DIP-2 ON: synthetic circle, always (the bench is at a home:
+                                   # its real position never reaches a public dashboard); moves
+                                   # while the ignition is on, IMU stays real; GpsFix.simulated
     radius_m: 300
+    speed_period_ms: 60000         # speed oscillates min..max over this period
+    satellites: 9
+    hdop: 0.9
     speed_min_mps: 8
     speed_max_mps: 14
     center_lat: 51.5072

@@ -5,6 +5,7 @@
 
 #include "esp_app_desc.h"
 #include "esp_mac.h"
+#include "esp_timer.h"
 
 #include "fp_ble.h"
 #include "fp_config_gen.h"
@@ -85,6 +86,7 @@ void fp_control_device_info(fleetpulse_v1_DeviceInfo *out, void *ctx)
     fp_motion_forward_axis(out->forward_axis);
     out->seq_epoch = fp_outbox_seq_epoch();
     out->boot_id = fp_outbox_boot_id();
+    out->uptime_ms = (uint64_t)(esp_timer_get_time() / 1000);
     out->demo_mode = fp_io_demo();
     fp_gps_state_t g;
     out->gps_fix = fp_gps_get(&g) && g.fix;

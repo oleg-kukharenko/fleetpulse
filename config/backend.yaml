@@ -27,6 +27,12 @@ ingest:
 
 fleet:
   online_threshold_ms: 10000       # last_seen_at newer than this -> online
+  history_max_window_ms: 3600000   # GET .../summaries|events?since=: at most this far back
+  history_max_rows: 7200
+
+live:                              # /api/v1/ws: summaries and new events to dashboards
+  client_queue_len: 256            # frames buffered per client; a slow client loses frames
+  write_timeout_ms: 5000
 
 trips:
   distance:                        # haversine over summaries with a fix

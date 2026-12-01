@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"go.yaml.in/yaml/v3"
+
+	"fleetpulse/pkg/config"
 )
 
 // The byte order NimBLE expects for the service UUID, as given in ТЗ §6.11.
@@ -97,5 +99,33 @@ func writeFile(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestDartEmitter(t *testing.T) {
+	var root yaml.Node
+	src := "ble:\n  device_name_prefix: Fleet$Pulse-\n  uuids: {service: 4573}\n  baud: [9600, 38400]\n  ratio: [1, 2.5]\nretry: {multiplier: 2, enabled: true, factor: 1.0}\n"
+	if err := yaml.Unmarshal([]byte(src), &root); err != nil {
+		t.Fatal(err)
+	}
+	out, err := emitDart("", output{}, []*config.Document{{Name: "protocol", Root: root.Content[0]}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(out)
+	for _, want := range []string{
+		"const protocol = Protocol._();",
+		"final ProtocolBle ble = const ProtocolBle._();",
+		`final String deviceNamePrefix = "Fleet\$Pulse-";`,
+		"final List<int> baud = const [9600, 38400];",
+		"final List<double> ratio = const [1.0, 2.5];",
+		"final ProtocolBleUuids uuids = const ProtocolBleUuids._();",
+		"final int multiplier = 2;",
+		"final bool enabled = true;",
+		"final double factor = 1.0;",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in\n%s", want, got)
+		}
 	}
 }

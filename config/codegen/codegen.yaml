@@ -9,6 +9,7 @@
 #   c_header   flat #define per scalar: PREFIX_SECTION_KEY. Lists of scalars
 #              become an initializer and a _COUNT. Options: prefix, guard,
 #              uuid_bytes (also emit each UUID as BLE_UUID128_INIT bytes).
+#   dart       typed Dart: a class per mapping, `const <source> = <Source>._()`.
 #   ts_module  one `export const <source> = {...} as const` per source;
 #              options.typescript: false writes plain JavaScript.
 #   template   Go text/template; data: {<source>: document, options: {...}}.
@@ -35,6 +36,10 @@ outputs:
 
   - path: dashboard/src/lib/gen/config.ts
     emitter: ts_module
+    sources: [protocol, brand, dashboard]
+
+  - path: app/lib/gen/config.dart         # driver app (ADR 0004)
+    emitter: dart
     sources: [protocol, gateway, brand]
 
   - path: assets/brand/mark.svg

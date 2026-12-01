@@ -26,6 +26,8 @@ ble:
     indicate_timeout_ms: 2000         # no confirmation: the link is gone, resend after reconnect
     busy_retry_ms: 20                 # controller out of buffers: try the notification again
     status_period_ms: 5000            # OutboxStatus notify while subscribed
+    reserve_mbufs: 6                  # the stream pauses below this many free NimBLE buffers:
+                                      # command writes and reads always get an ATT response
   connection:
     interval_min_ms: 30
     interval_max_ms: 50

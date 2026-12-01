@@ -12,6 +12,8 @@ runtime="$(cfg proto.nanopb_runtime)"
 runtime_dir="$(cfg proto.nanopb_runtime_dir)"
 files=()
 cfg_list files proto.nanopb_runtime_files
+dart_template="$(cfg proto.dart_template)"
+dart_plugin="$(cfg proto.dart_plugin_version)"
 
 # generate_into ROOT — all generated outputs under ROOT ("." = the repository)
 generate_into() {
@@ -21,6 +23,12 @@ generate_into() {
     else
         in_container proto buf generate -o "$root"
     fi
+    # Dart (driver app): protoc-gen-dart from the pub cache, in the app image
+    local out=()
+    [ "$root" = "." ] || out=(-o "$root")
+    # shellcheck disable=SC2016  # expanded by the container's sh
+    in_container app sh -c 'dart pub global activate protoc_plugin "$1" >/dev/null && shift && buf generate --template "$@"' \
+        _ "$dart_plugin" "$dart_template" ${out[@]+"${out[@]}"}
     mkdir -p "$root/$runtime_dir"
     local sources=()
     for f in "${files[@]}"; do sources+=("$runtime/$f"); done
@@ -41,7 +49,7 @@ case "${1:-}" in
         generate_into "$scratch"
         outs=()
         yaml buf.gen.yaml 'plugins.*.out' >/dev/null
-        mapfile -t outs < <(yaml buf.gen.yaml 'plugins.*.out')
+        mapfile -t outs < <(yaml buf.gen.yaml 'plugins.*.out'; yaml "$dart_template" 'plugins.*.out')
         outs+=("$runtime_dir")
         stale=0
         for out in "${outs[@]}"; do

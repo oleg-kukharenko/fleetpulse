@@ -1,6 +1,7 @@
 #include "fp_telemetry.h"
 
 #include <inttypes.h>
+#include <math.h>
 #include <string.h>
 
 #include "esp_check.h"
@@ -34,9 +35,54 @@ static uint64_t uptime_ms(void)
     return (uint64_t)(esp_timer_get_time() / 1000);
 }
 
-/* The latest GPS fix, if fresh. */
+/* DEMO (DIP-2): a synthetic circle instead of the receiver (ТЗ §6.6) — the
+ * bench is at a home, so its real position never reaches a public
+ * dashboard. The vehicle moves while the ignition is on; speed oscillates
+ * between the configured limits. State advances on every call. */
+static struct {
+    bool started;
+    int64_t last_us;
+    double angle; /* rad */
+} s_demo;
+
+#define DEG_PER_M_LAT (1.0 / 111320.0)
+
+static bool demo_fix(fleetpulse_v1_GpsFix *out)
+{
+    const double r = FP_CFG_DEVICE_GPS_DEMO_TRACK_RADIUS_M;
+    const double vmin = FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_MIN_MPS, vmax = FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_MAX_MPS;
+    int64_t now = esp_timer_get_time();
+    double phase = 2.0 * M_PI * (double)(now / 1000 % FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_PERIOD_MS) /
+                   FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_PERIOD_MS;
+    double v = fp_telemetry_ignition() ? vmin + (vmax - vmin) * (0.5 + 0.5 * sin(phase)) : 0.0;
+    portENTER_CRITICAL(&s_lock);
+    if (s_demo.started) {
+        s_demo.angle += v * (double)(now - s_demo.last_us) / 1e6 / r;
+    }
+    s_demo.started = true;
+    s_demo.last_us = now;
+    double a = s_demo.angle;
+    portEXIT_CRITICAL(&s_lock);
+    double lat0 = FP_CFG_DEVICE_GPS_DEMO_TRACK_CENTER_LAT, lon0 = FP_CFG_DEVICE_GPS_DEMO_TRACK_CENTER_LON;
+    *out = (fleetpulse_v1_GpsFix){
+        .lat = lat0 + r * cos(a) * DEG_PER_M_LAT,
+        .lon = lon0 + r * sin(a) * DEG_PER_M_LAT / cos(lat0 * M_PI / 180.0),
+        .speed_mps = (float)v,
+        .heading_deg = (float)fmod(a * 180.0 / M_PI + 90.0 + 360.0, 360.0), /* counter-clockwise tangent */
+        .satellites = FP_CFG_DEVICE_GPS_DEMO_TRACK_SATELLITES,
+        .hdop = FP_CFG_DEVICE_GPS_DEMO_TRACK_HDOP,
+        .simulated = true,
+    };
+    return true;
+}
+
+/* The position reported now: the demo track in DEMO, else the latest
+ * receiver fix if fresh. */
 static bool fresh_fix(fleetpulse_v1_GpsFix *out)
 {
+    if (fp_io_demo()) {
+        return demo_fix(out);
+    }
     fp_gps_state_t g;
     if (!fp_gps_get(&g) || !g.fix || esp_timer_get_time() - g.updated_us > FP_CFG_DEVICE_GPS_FIX_MAX_AGE_MS * 1000LL) {
         return false;
@@ -255,9 +301,9 @@ static void trip_task(void *arg)
     TickType_t wake = xTaskGetTickCount();
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(FP_CFG_DEVICE_TRIP_TICK_MS));
-        fp_gps_state_t g;
-        bool has_speed = fp_gps_get(&g) && g.fix;
-        trip_motion_t m = trip_classify(&motion, fp_motion_rms_g(), has_speed, g.speed_mps);
+        fleetpulse_v1_GpsFix fix;
+        bool has_speed = fresh_fix(&fix);
+        trip_motion_t m = trip_classify(&motion, fp_motion_rms_g(), has_speed, fix.speed_mps);
         portENTER_CRITICAL(&s_lock);
         trip_action_t a = trip_update(&s_trip, (uint32_t)uptime_ms(), s_ignition, m, fp_io_demo());
         portEXIT_CRITICAL(&s_lock);

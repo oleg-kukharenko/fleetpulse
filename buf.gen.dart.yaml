@@ -1,0 +1,9 @@
+# Dart code for the driver app (tools/proto.sh generate), run in the app
+# image where Dart and protoc-gen-dart are available.
+version: v2
+clean: true
+inputs:
+  - directory: proto
+plugins:
+  - local: protoc-gen-dart
+    out: app/lib/gen/proto

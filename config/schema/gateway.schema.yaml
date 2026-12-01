@@ -1,8 +1,8 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-title: FleetPulse driver PWA gateway
+title: FleetPulse driver app gateway
 type: object
 additionalProperties: false
-required: [api, uploader, retry, queue, reconnect]
+required: [api, uploader, ble, retry, queue, reconnect]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -27,10 +27,18 @@ properties:
   uploader:
     type: object
     additionalProperties: false
-    required: [flush_interval_ms, max_summaries_per_batch]
+    required: [flush_interval_ms, max_summaries_per_batch, request_timeout_ms]
     properties:
+      request_timeout_ms: {$ref: "#/$defs/ms"}
       flush_interval_ms: {$ref: "#/$defs/ms"}
       max_summaries_per_batch: {type: integer, minimum: 1}
+  ble:
+    type: object
+    additionalProperties: false
+    required: [scan_timeout_ms, connect_timeout_ms]
+    properties:
+      scan_timeout_ms: {$ref: "#/$defs/ms"}
+      connect_timeout_ms: {$ref: "#/$defs/ms"}
   retry: {$ref: "#/$defs/backoff"}
   queue:
     type: object

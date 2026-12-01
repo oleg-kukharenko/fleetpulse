@@ -866,8 +866,11 @@ type DeviceInfo struct {
 	DemoMode        bool                   `protobuf:"varint,7,opt,name=demo_mode,json=demoMode,proto3" json:"demo_mode,omitempty"`
 	GpsFix          bool                   `protobuf:"varint,8,opt,name=gps_fix,json=gpsFix,proto3" json:"gps_fix,omitempty"`
 	BootId          uint32                 `protobuf:"varint,9,opt,name=boot_id,json=bootId,proto3" json:"boot_id,omitempty"` // ADR 0003
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Uptime at the read: the gateway's clock_offset_ms = epoch at the read
+	// (midpoint of the request) - uptime_ms (ADR 0003).
+	UptimeMs      uint64 `protobuf:"varint,10,opt,name=uptime_ms,json=uptimeMs,proto3" json:"uptime_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeviceInfo) Reset() {
@@ -959,6 +962,13 @@ func (x *DeviceInfo) GetGpsFix() bool {
 func (x *DeviceInfo) GetBootId() uint32 {
 	if x != nil {
 		return x.BootId
+	}
+	return 0
+}
+
+func (x *DeviceInfo) GetUptimeMs() uint64 {
+	if x != nil {
+		return x.UptimeMs
 	}
 	return 0
 }
@@ -1424,7 +1434,7 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\btrip_seq\x18\v \x01(\rR\atripSeq\x12'\n" +
 	"\x03gps\x18\f \x01(\v2\x15.fleetpulse.v1.GpsFixR\x03gps\x12\x16\n" +
 	"\x06reason\x18\r \x01(\tR\x06reason\x12\x17\n" +
-	"\aboot_id\x18\x0e \x01(\rR\x06bootId\"\xa2\x02\n" +
+	"\aboot_id\x18\x0e \x01(\rR\x06bootId\"\xbf\x02\n" +
 	"\n" +
 	"DeviceInfo\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12)\n" +
@@ -1438,7 +1448,9 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\tseq_epoch\x18\x06 \x01(\rR\bseqEpoch\x12\x1b\n" +
 	"\tdemo_mode\x18\a \x01(\bR\bdemoMode\x12\x17\n" +
 	"\agps_fix\x18\b \x01(\bR\x06gpsFix\x12\x17\n" +
-	"\aboot_id\x18\t \x01(\rR\x06bootId\"\xe4\x01\n" +
+	"\aboot_id\x18\t \x01(\rR\x06bootId\x12\x1b\n" +
+	"\tuptime_ms\x18\n" +
+	" \x01(\x04R\buptimeMs\"\xe4\x01\n" +
 	"\fOutboxStatus\x12%\n" +
 	"\x0eevents_pending\x18\x01 \x01(\rR\reventsPending\x12+\n" +
 	"\x11summaries_pending\x18\x02 \x01(\rR\x10summariesPending\x12\"\n" +

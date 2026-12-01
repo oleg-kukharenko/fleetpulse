@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse backend (api process)
 type: object
 additionalProperties: false
-required: [server, log, database, auth, ingest, fleet, trips, scoring, alerts, storage]
+required: [server, log, database, auth, ingest, fleet, live, trips, scoring, alerts, storage]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -59,12 +59,21 @@ properties:
     properties:
       auto_register: {type: boolean}
       max_body_bytes: {type: integer, minimum: 1024}
+  live:
+    type: object
+    additionalProperties: false
+    required: [client_queue_len, write_timeout_ms]
+    properties:
+      client_queue_len: {type: integer, minimum: 1}
+      write_timeout_ms: {$ref: "#/$defs/ms"}
   fleet:
     type: object
     additionalProperties: false
-    required: [online_threshold_ms]
+    required: [online_threshold_ms, history_max_window_ms, history_max_rows]
     properties:
       online_threshold_ms: {$ref: "#/$defs/ms"}
+      history_max_window_ms: {$ref: "#/$defs/ms"}
+      history_max_rows: {type: integer, minimum: 1}
   trips:
     type: object
     additionalProperties: false

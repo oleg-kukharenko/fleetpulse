@@ -1,5 +1,5 @@
-# Driver PWA: BLE gateway and offline queue (ТЗ §7.3).
-# Consumed by the PWA via tools/cfggen.
+# Driver app: BLE gateway and offline queue (ТЗ §7.3, ADR 0004).
+# Consumed by the app via tools/cfggen (app/lib/gen/config.dart).
 
 api:
   ingest_path: /api/v1/ingest
@@ -8,16 +8,21 @@ api:
 uploader:
   flush_interval_ms: 2000          # summaries; events are sent immediately
   max_summaries_per_batch: 60
+  request_timeout_ms: 10000
+
+ble:
+  scan_timeout_ms: 15000           # looking for modules on the connect screen
+  connect_timeout_ms: 15000
 
 retry:                             # failed upload: exponential backoff, reset on "online"
   initial_backoff_ms: 1000
   max_backoff_ms: 60000
   multiplier: 2
 
-queue:                             # IndexedDB store "outbox"
+queue:                             # SQLite table "outbox"
   max_records: 50000               # overflow evicts the oldest summaries, never events
 
-reconnect:                         # BLE "gattserverdisconnected"
+reconnect:                         # BLE link lost: reconnect to the remembered module
   initial_backoff_ms: 1000
   max_backoff_ms: 30000
   multiplier: 2

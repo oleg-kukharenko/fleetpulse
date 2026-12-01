@@ -1,0 +1,341 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:flutter/services.dart';
+import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'ble/link.dart';
+import 'gateway/clock.dart';
+import 'gateway/record.dart';
+import 'gateway/sqlite_store.dart';
+import 'gateway/uploader.dart';
+import 'gen/config.dart';
+import 'gen/proto/fleetpulse/v1/fleetpulse.pb.dart';
+
+/// Build-time defaults (tools/app.sh passes them per environment).
+const _defaultApiUrl = String.fromEnvironment('API_BASE_URL');
+const _defaultToken = String.fromEnvironment('INGEST_TOKEN');
+const _appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
+
+enum LinkState { idle, scanning, connecting, connected, reconnecting }
+
+/// The driver app's session: BLE link to the remembered module, the local
+/// queue, the uploader, the foreground service. The UI listens to it.
+class Session extends ChangeNotifier {
+  Session({FlutterReactiveBle? ble}) : ble = ble ?? FlutterReactiveBle();
+
+  final FlutterReactiveBle ble;
+  static const _android = MethodChannel('fleetpulse/session');
+
+  late final SharedPreferences _prefs;
+  late final OutboxStore store;
+  late final Uploader uploader;
+  final ClockAnchors clock = ClockAnchors();
+
+  LinkState state = LinkState.idle;
+  final Map<String, DiscoveredDevice> found = {};
+  String? moduleId; // remembered BLE id
+  String? moduleName;
+  int? mtu;
+  DeviceInfo? info;
+  Summary? lastSummary;
+  OutboxStatus? outbox;
+  final List<Event> recentEvents = [];
+  int queued = 0;
+  String? error;
+
+  ModuleLink? _link;
+  StreamSubscription<ConnectionStateUpdate>? _conn;
+  final List<StreamSubscription<Object>> _subs = [];
+  StreamSubscription<DiscoveredDevice>? _scan;
+  Timer? _reconnect;
+  int _reconnectMs = gateway.reconnect.initialBackoffMs;
+  Future<void> _commands = Future.value();
+
+  String get apiUrl => _prefs.getString('api_url') ?? _defaultApiUrl;
+  String get token => _prefs.getString('ingest_token') ?? _defaultToken;
+
+  Future<void> start() async {
+    _prefs = await SharedPreferences.getInstance();
+    try {
+      store = await SqliteOutboxStore.open();
+    } on Exception catch (e) {
+      error = 'local queue unavailable, using memory: $e';
+      store = MemoryOutboxStore();
+    }
+    uploader = Uploader(
+      store: store,
+      clock: clock,
+      client: http.Client(),
+      baseUrl: apiUrl,
+      token: token,
+      gatewayName: 'app/$_appVersion',
+      onAcked: _onAcked,
+    )..start();
+    queued = await store.count();
+    moduleId = _prefs.getString('module_id');
+    moduleName = _prefs.getString('module_name');
+    notifyListeners();
+    if (await _permissions() && moduleId != null) _connect();
+  }
+
+  Future<bool> _permissions() async {
+    try {
+      return await _android.invokeMethod<bool>('requestPermissions') ?? false;
+    } on PlatformException catch (e) {
+      error = 'permissions: ${e.message}';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> saveSettings(String url, String tokenValue) async {
+    await _prefs.setString('api_url', url.trim());
+    await _prefs.setString('ingest_token', tokenValue.trim());
+    uploader
+      ..baseUrl = apiUrl
+      ..token = token
+      ..networkRestored();
+    notifyListeners();
+  }
+
+  // ---- scanning and choosing a module ------------------------------------
+
+  Future<void> scan() async {
+    if (!await _permissions()) return;
+    await _scan?.cancel();
+    found.clear();
+    state = LinkState.scanning;
+    notifyListeners();
+    _scan = ble
+        .scanForDevices(withServices: [ModuleLink.service])
+        .listen(
+          (d) {
+            found[d.id] = d;
+            notifyListeners();
+          },
+          onError: (Object e) {
+            error = 'scan: $e';
+            notifyListeners();
+          },
+        );
+    Timer(Duration(milliseconds: gateway.ble.scanTimeoutMs), stopScan);
+  }
+
+  Future<void> stopScan() async {
+    await _scan?.cancel();
+    _scan = null;
+    if (state == LinkState.scanning) state = moduleId == null ? LinkState.idle : LinkState.reconnecting;
+    notifyListeners();
+  }
+
+  Future<void> choose(DiscoveredDevice d) async {
+    await stopScan();
+    await _disconnect();
+    moduleId = d.id;
+    moduleName = d.name;
+    await _prefs.setString('module_id', d.id);
+    await _prefs.setString('module_name', d.name);
+    _reconnectMs = gateway.reconnect.initialBackoffMs;
+    _connect();
+  }
+
+  Future<void> forget() async {
+    await _disconnect();
+    moduleId = moduleName = null;
+    await _prefs.remove('module_id');
+    await _prefs.remove('module_name');
+    state = LinkState.idle;
+    await _service('stop');
+    notifyListeners();
+  }
+
+  // ---- connection ---------------------------------------------------------
+
+  void _connect() {
+    final id = moduleId;
+    if (id == null) return;
+    _reconnect?.cancel();
+    state = LinkState.connecting;
+    notifyListeners();
+    final link = ModuleLink(ble, id);
+    _link = link;
+    _conn = link.connect().listen((u) {
+      switch (u.connectionState) {
+        case DeviceConnectionState.connected:
+          _onConnected(link);
+        case DeviceConnectionState.disconnected:
+          _onLost(u.failure?.message);
+        default:
+          break;
+      }
+    }, onError: (Object e) => _onLost(e.toString()));
+  }
+
+  Future<void> _onConnected(ModuleLink link) async {
+    try {
+      mtu = await link.requestMtu();
+      final (i, start, end) = await link.readInfo();
+      info = i;
+      clock.measure(
+        seqEpoch: i.seqEpoch,
+        bootId: i.bootId,
+        uptimeMs: i.uptimeMs.toInt(),
+        readStartMs: start,
+        readEndMs: end,
+      );
+      uploader.identity = DeviceIdentity(deviceId: i.deviceId, seqEpoch: i.seqEpoch, bootId: i.bootId);
+      await _command((l) => l.timeSync());
+      _subs
+        ..add(link.events().listen(_onEvent, onError: (Object e) => _onLost('events: $e')))
+        ..add(link.summaries().listen(_onSummary, onError: (Object e) => _onLost('summaries: $e')))
+        ..add(
+          link.status().listen((s) {
+            outbox = s;
+            notifyListeners();
+          }, onError: (_) {}),
+        );
+      state = LinkState.connected;
+      error = null;
+      _reconnectMs = gateway.reconnect.initialBackoffMs;
+      await _service('start');
+      notifyListeners();
+    } on Exception catch (e) {
+      _onLost('set-up: $e');
+    }
+  }
+
+  void _onLost(String? why) {
+    if (state == LinkState.idle) return;
+    error = why;
+    _dropLink();
+    state = LinkState.reconnecting;
+    _reconnect?.cancel();
+    _reconnect = Timer(Duration(milliseconds: _reconnectMs), _connect);
+    _reconnectMs = min((_reconnectMs * gateway.reconnect.multiplier).round(), gateway.reconnect.maxBackoffMs);
+    _updateService();
+    notifyListeners();
+  }
+
+  void _dropLink() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _subs.clear();
+    _conn?.cancel();
+    _conn = null;
+    _link = null;
+  }
+
+  Future<void> _disconnect() async {
+    _reconnect?.cancel();
+    _dropLink();
+  }
+
+  // ---- data ---------------------------------------------------------------
+
+  Future<void> _onEvent(Event e) async {
+    final fresh = await store.add(
+      Record(
+        kind: RecordKind.event,
+        seqEpoch: e.seqEpoch,
+        seq: e.seq,
+        bootId: e.bootId,
+        uptimeMs: e.uptimeMs.toInt(),
+        bytes: e.writeToBuffer(),
+        receivedAtMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+    if (fresh) {
+      recentEvents.insert(0, e);
+      if (recentEvents.length > 10) recentEvents.removeLast();
+    }
+    uploader.eventQueued();
+    await _refreshQueue();
+  }
+
+  Future<void> _onSummary(Summary s) async {
+    final epoch = info?.seqEpoch;
+    if (epoch == null) return;
+    await store.add(
+      Record(
+        kind: RecordKind.summary,
+        seqEpoch: epoch, // summaries carry no epoch: it is the connected module's
+        seq: s.seq,
+        bootId: s.bootId,
+        uptimeMs: s.uptimeMs.toInt(),
+        bytes: s.writeToBuffer(),
+        receivedAtMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+    lastSummary = s;
+    await store.trim(gateway.queue.maxRecords);
+    await _refreshQueue();
+    _updateService();
+  }
+
+  Future<void> _refreshQueue() async {
+    queued = await store.count();
+    notifyListeners();
+  }
+
+  void _onAcked(int epoch, int events, int summaries) {
+    _refreshQueue();
+    if (state == LinkState.connected && info?.seqEpoch == epoch) {
+      _command((l) => l.ack(events, summaries));
+    }
+  }
+
+  /// Commands are serialised: a write and its result read must not interleave.
+  Future<CommandResult?> _command(Future<CommandResult> Function(ModuleLink) run) {
+    final link = _link;
+    if (link == null) return Future.value(null);
+    final next = _commands
+        .then((_) => run(link))
+        .then<CommandResult?>(
+          (r) => r,
+          onError: (Object e) {
+            error = 'command: $e';
+            notifyListeners();
+            return null;
+          },
+        );
+    _commands = next;
+    return next;
+  }
+
+  /// Developer panel (ТЗ §7.2).
+  Future<CommandResult?> send(Command c) => _command((l) => l.command(c));
+
+  // ---- foreground service -------------------------------------------------
+
+  String _statusText() {
+    final s = lastSummary;
+    final trip = s == null ? '' : ' · ${s.tripState.name.replaceAll('_', ' ').toLowerCase()}';
+    return switch (state) {
+      LinkState.connected => '${moduleName ?? 'Module'} connected$trip · queue $queued',
+      LinkState.reconnecting || LinkState.connecting => 'Reconnecting to ${moduleName ?? 'module'} · queue $queued',
+      _ => 'Not connected',
+    };
+  }
+
+  String? _shownText;
+
+  void _updateService() {
+    if (state == LinkState.idle) return;
+    if (_statusText() != _shownText) _service('update');
+  }
+
+  Future<void> _service(String method) async {
+    try {
+      final text = _statusText();
+      await _android.invokeMethod<void>(method == 'stop' ? 'stopService' : 'startService', {'text': text});
+      _shownText = method == 'stop' ? null : text;
+    } on PlatformException catch (e) {
+      error = 'foreground service: ${e.message}';
+    }
+  }
+}

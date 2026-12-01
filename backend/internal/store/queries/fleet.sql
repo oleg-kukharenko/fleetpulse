@@ -17,3 +17,19 @@ SELECT count(*) FROM summaries WHERE vehicle_id = $1;
 
 -- name: CountEvents :one
 SELECT count(*) FROM events WHERE vehicle_id = $1;
+
+-- name: RecentSummaries :many
+SELECT time, lat, lon, speed_mps, heading_deg, gps_simulated,
+       a_long_min, a_long_max, a_long_mean, a_lat_min, a_lat_max, a_lat_mean, a_peak,
+       trip_state, ignition, calibrated, demo_mode
+FROM summaries
+WHERE vehicle_id = $1 AND time > @since::timestamptz
+ORDER BY time
+LIMIT @max_rows::int;
+
+-- name: RecentEvents :many
+SELECT id, time, event_type, severity, peak_g, injected
+FROM events
+WHERE vehicle_id = $1 AND time > @since::timestamptz
+ORDER BY time
+LIMIT @max_rows::int;

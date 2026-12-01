@@ -9,7 +9,7 @@ api:
   retry: {initial_backoff_ms: 1000, max_backoff_ms: 30000, multiplier: 2}
 
 fleet:
-  vehicles: 4
+  vehicles: 9                      # + the real module = a fleet of 10
   device_id_prefix: sim-
   seed: 20261201                   # same seed -> same fleet, routes, events
 

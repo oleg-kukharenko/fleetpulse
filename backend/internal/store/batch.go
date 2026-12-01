@@ -125,7 +125,7 @@ func (b *InsertEventBatchResults) Close() error {
 	return b.br.Close()
 }
 
-const insertSummary = `-- name: InsertSummary :batchexec
+const insertSummary = `-- name: InsertSummary :batchone
 INSERT INTO summaries (
     time, vehicle_id, seq_epoch, boot_id, summary_seq, driver_id, window_ms,
     a_long_mean, a_long_min, a_long_max, a_lat_mean, a_lat_min, a_lat_max,
@@ -140,6 +140,7 @@ INSERT INTO summaries (
     $25, $26, $27, $28, $29, $30, $31
 )
 ON CONFLICT DO NOTHING
+RETURNING time, summary_seq
 `
 
 type InsertSummaryBatchResults struct {
@@ -180,6 +181,11 @@ type InsertSummaryParams struct {
 	DemoMode      *bool      `json:"demo_mode"`
 	BatteryMv     *int32     `json:"battery_mv"`
 	OutboxPending *int32     `json:"outbox_pending"`
+}
+
+type InsertSummaryRow struct {
+	Time       time.Time `json:"time"`
+	SummarySeq int64     `json:"summary_seq"`
 }
 
 func (q *Queries) InsertSummary(ctx context.Context, arg []InsertSummaryParams) *InsertSummaryBatchResults {
@@ -224,18 +230,20 @@ func (q *Queries) InsertSummary(ctx context.Context, arg []InsertSummaryParams) 
 	return &InsertSummaryBatchResults{br, len(arg), false}
 }
 
-func (b *InsertSummaryBatchResults) Exec(f func(int, error)) {
+func (b *InsertSummaryBatchResults) QueryRow(f func(int, InsertSummaryRow, error)) {
 	defer b.br.Close()
 	for t := 0; t < b.tot; t++ {
+		var i InsertSummaryRow
 		if b.closed {
 			if f != nil {
-				f(t, ErrBatchAlreadyClosed)
+				f(t, i, ErrBatchAlreadyClosed)
 			}
 			continue
 		}
-		_, err := b.br.Exec()
+		row := b.br.QueryRow()
+		err := row.Scan(&i.Time, &i.SummarySeq)
 		if f != nil {
-			f(t, err)
+			f(t, i, err)
 		}
 	}
 }

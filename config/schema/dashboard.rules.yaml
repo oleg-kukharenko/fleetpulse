@@ -1,0 +1,4 @@
+# Cross-field invariants of dashboard.yaml (checked by `cfggen validate`).
+
+rules:
+  - le: [map.zoom, map.max_zoom]

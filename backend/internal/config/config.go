@@ -18,6 +18,7 @@ type Backend struct {
 	Auth     Auth     `yaml:"auth"`
 	Ingest   Ingest   `yaml:"ingest"`
 	Fleet    Fleet    `yaml:"fleet"`
+	Live     Live     `yaml:"live"`
 	Trips    Trips    `yaml:"trips"`
 	Scoring  Scoring  `yaml:"scoring"`
 	Alerts   Alerts   `yaml:"alerts"`
@@ -70,7 +71,15 @@ type Ingest struct {
 
 // Fleet configures the vehicle status.
 type Fleet struct {
-	OnlineThresholdMs int `yaml:"online_threshold_ms"`
+	OnlineThresholdMs  int `yaml:"online_threshold_ms"`
+	HistoryMaxWindowMs int `yaml:"history_max_window_ms"`
+	HistoryMaxRows     int `yaml:"history_max_rows"`
+}
+
+// Live configures the WebSocket hub.
+type Live struct {
+	ClientQueueLen int `yaml:"client_queue_len"`
+	WriteTimeoutMs int `yaml:"write_timeout_ms"`
 }
 
 // Trips configures trip processing (ТЗ §8.4).

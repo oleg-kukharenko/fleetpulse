@@ -26,6 +26,7 @@ var emitters = map[string]emitter{
 	"ts_module": emitTSModule,
 	"template":  emitTemplate,
 	"kconfig":   emitKconfig,
+	"dart":      emitDart,
 }
 
 var (

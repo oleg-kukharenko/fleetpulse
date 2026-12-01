@@ -10,6 +10,7 @@
 
 #include "ble_internal.h"
 #include "esp_log.h"
+#include "os/os_mbuf.h"
 #include "fp_config_gen.h"
 #include "fp_outbox.h"
 #include "freertos/FreeRTOS.h"
@@ -71,6 +72,18 @@ static bool next_after(fp_outbox_kind_t kind, uint32_t cursor, uint32_t *seq, ui
     return false;
 }
 
+/* Leave buffers for ATT responses (command writes / reads, DeviceInfo): a
+ * long replay must never starve them. Returns false (after a short wait)
+ * when the pool is below the reserve. */
+static bool room_to_send(void)
+{
+    if (os_msys_num_free() >= FP_CFG_PROTOCOL_BLE_STREAM_RESERVE_MBUFS) {
+        return true;
+    }
+    vTaskDelay(pdMS_TO_TICKS(FP_CFG_PROTOCOL_BLE_STREAM_BUSY_RETRY_MS));
+    return false;
+}
+
 static bool fits(uint16_t len, uint32_t seq)
 {
     if (len + 3 <= g_link.mtu) {
@@ -89,6 +102,9 @@ static bool send_event(void)
     uint16_t len;
     if (!g_link.sub_events || !next_after(FP_OUTBOX_EVENT, s_sent_event, &seq, buf, &len)) {
         return false;
+    }
+    if (!room_to_send()) {
+        return true; /* try again */
     }
     if (!fits(len, seq)) {
         s_sent_event = seq;
@@ -116,6 +132,9 @@ static bool send_summary(void)
     uint16_t len;
     if (!g_link.sub_summaries || !next_after(FP_OUTBOX_SUMMARY, s_sent_summary, &seq, buf, &len)) {
         return false;
+    }
+    if (!room_to_send()) {
+        return true; /* try again */
     }
     if (!fits(len, seq)) {
         s_sent_summary = seq;

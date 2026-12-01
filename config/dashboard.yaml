@@ -1,0 +1,24 @@
+# Owner dashboard (ТЗ §8.8). Consumed via tools/cfggen -> dashboard/src/lib/gen/config.ts.
+
+api:
+  vehicles_path: /api/v1/vehicles
+  ws_path: /api/v1/ws
+  ws_reconnect_ms: 2000
+
+map:
+  center: {lat: 51.5072, lon: -0.1276}   # central London: the demo fleet's area
+  zoom: 14
+  max_zoom: 19
+  tiles_url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  animate_ms: 1000                       # a marker glides to its new position over one summary period
+  trail_points: 120                      # selected vehicle's trail on the map
+
+chart:
+  window_ms: 300000                      # IMU chart of the selected vehicle: last 5 min
+  g_limit: 1.0                           # y axis ±g (impacts beyond it are clipped and marked)
+
+fleet:
+  offline_after_ms: 10000                # no summary for this long -> offline colour
+  alarm_ms: 30000                        # a CRITICAL event colours the vehicle this long
+  recent_events: 20

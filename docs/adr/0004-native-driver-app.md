@@ -16,7 +16,7 @@ control over reconnection, and cannot run as a service.
 ## Decision
 
 - The driver gateway is a **Flutter Android app** (`app/`): BLE central
-  (`flutter_blue_plus`), an Android **foreground service** with a partial wake
+  (`flutter_reactive_ble`, BSD-3), an Android **foreground service** with a partial wake
   lock for background operation, automatic reconnection to the paired module,
   an offline queue in **SQLite**, the uploader to `POST /api/v1/ingest`,
   driver selection and the developer panel (ТЗ §7 functions, same contract).
@@ -28,6 +28,12 @@ control over reconnection, and cannot run as a service.
 - The app is built and tested by the local CI in a pinned Flutter container;
   the demo phone gets a sideloaded APK (`adb install`).
 - Android only; iOS (CoreBluetooth background modes) stays out of the MVP.
+- BLE plugin: `flutter_reactive_ble`. `flutter_blue_plus` 2.x requires a paid
+  licence for any for-profit use, which does not fit an MIT project meant
+  for commercial work.
+- Clock (ADR 0003): `DeviceInfo.uptime_ms` is read on every connection; the
+  app's `clock_offset_ms` is the midpoint of that read minus the uptime, and
+  the first measurement of a boot is kept.
 
 ## Consequences
 

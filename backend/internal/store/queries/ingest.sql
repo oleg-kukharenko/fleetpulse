@@ -22,7 +22,7 @@ ON CONFLICT DO NOTHING;
 SELECT boot_id, offset_ms, source FROM clock_anchors
 WHERE vehicle_id = $1 AND seq_epoch = $2 AND boot_id = ANY(@boot_ids::bigint[]);
 
--- name: InsertSummary :batchexec
+-- name: InsertSummary :batchone
 INSERT INTO summaries (
     time, vehicle_id, seq_epoch, boot_id, summary_seq, driver_id, window_ms,
     a_long_mean, a_long_min, a_long_max, a_lat_mean, a_lat_min, a_lat_max,
@@ -36,7 +36,8 @@ INSERT INTO summaries (
     $17, $18, $19, $20, $21, $22, $23, $24,
     $25, $26, $27, $28, $29, $30, $31
 )
-ON CONFLICT DO NOTHING;
+ON CONFLICT DO NOTHING
+RETURNING time, summary_seq;
 
 -- name: InsertEvent :batchone
 INSERT INTO events (
