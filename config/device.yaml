@@ -72,7 +72,8 @@ calibration:
   button_reset_hold_ms: 8000       # >= 8 s hold: reset calibration
 
 filter:
-  lpf_cutoff_hz: 4                 # Butterworth, 2nd order
+  lpf_cutoff_hz: 4                 # Butterworth, 2nd order: a_long, a_lat for harsh events
+  gravity_tracker_hz: 0.5          # 1st order: gravity estimate while not calibrated (IMPACT only)
 
 detector:                          # thresholds on the low-passed vehicle-frame signal
   harsh_braking:   {enter_g: 0.40, exit_g: 0.30, min_duration_ms: 300}
@@ -129,4 +130,3 @@ led:                               # on-board WS2812 status (ТЗ §6.7)
 
 identity:
   device_id_prefix: "fp-"
-  driver_ref_max_bytes: 16

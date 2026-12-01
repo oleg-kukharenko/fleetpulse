@@ -87,6 +87,7 @@
 
 /* device: filter */
 #define FP_CFG_DEVICE_FILTER_LPF_CUTOFF_HZ 4
+#define FP_CFG_DEVICE_FILTER_GRAVITY_TRACKER_HZ 0.5f
 
 /* device: detector */
 #define FP_CFG_DEVICE_DETECTOR_HARSH_BRAKING_ENTER_G 0.4f
@@ -155,7 +156,6 @@
 
 /* device: identity */
 #define FP_CFG_DEVICE_IDENTITY_DEVICE_ID_PREFIX "fp-"
-#define FP_CFG_DEVICE_IDENTITY_DRIVER_REF_MAX_BYTES 16
 
 /* protocol: ble */
 #define FP_CFG_PROTOCOL_BLE_DEVICE_NAME_PREFIX "FleetPulse-"

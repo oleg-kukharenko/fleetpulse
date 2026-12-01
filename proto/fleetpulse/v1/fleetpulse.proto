@@ -1,0 +1,174 @@
+// FleetPulse wire protocol v1 — the single source for the firmware (nanopb),
+// the backend and simulator (Go) and the PWA / dashboard (TypeScript).
+//
+// Device -> phone over BLE GATT: DeviceInfo, Summary, Event, OutboxStatus,
+// CommandResult; phone -> device: Command. Phone / simulator -> backend:
+// TelemetryBatch, answered by IngestAck.
+//
+// Enum values carry no type prefix (lint exception in buf.yaml): they are
+// domain identifiers used verbatim in the database, config/backend.yaml and
+// the UI.
+syntax = "proto3";
+
+package fleetpulse.v1;
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  HARSH_BRAKING = 1;
+  HARSH_ACCEL = 2;
+  HARSH_CORNERING = 3;
+  OVERREV = 4; // future (OBD)
+  IMPACT = 5;
+  IGNITION_ON = 10;
+  IGNITION_OFF = 11;
+  TRIP_START = 20;
+  TRIP_END = 21;
+  CALIBRATED = 30;
+  CALIBRATION_FAILED = 31;
+  DEVICE_BOOT = 40;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  INFO = 1;
+  WARN = 2;
+  CRITICAL = 3;
+}
+
+enum Axis {
+  AXIS_UNSPECIFIED = 0;
+  LONGITUDINAL = 1;
+  LATERAL = 2;
+  MAGNITUDE = 3;
+}
+
+enum TripState {
+  TRIP_STATE_UNSPECIFIED = 0;
+  IDLE = 1;
+  ARMED = 2;
+  IN_TRIP = 3;
+  STOPPING = 4;
+}
+
+enum CommandType {
+  CMD_UNSPECIFIED = 0;
+  CMD_TIME_SYNC = 1;
+  CMD_ACK = 2;
+  CMD_CALIBRATE_LEVEL = 3;
+  CMD_CALIBRATE_FORWARD = 4;
+  CMD_IGNITION_ON = 5;
+  CMD_IGNITION_OFF = 6;
+  CMD_INJECT_EVENT = 7;
+  CMD_SET_SUMMARY_PERIOD = 8;
+  CMD_SET_DRIVER = 9;
+  CMD_SET_THRESHOLDS = 10;
+  CMD_SET_GPS_RATE = 11;
+}
+
+message GpsFix {
+  double lat = 1;
+  double lon = 2;
+  float alt_m = 3;
+  float speed_mps = 4;
+  float heading_deg = 5;
+  uint32 satellites = 6;
+  float hdop = 7;
+  bool simulated = 8; // synthetic demo track
+}
+
+// Aggregate of one window (summary_period_ms), notified every window.
+message Summary {
+  uint32 seq = 1; // summary_seq
+  uint64 uptime_ms = 2; // end of the window
+  uint32 window_ms = 3;
+  float a_long_mean = 4;
+  float a_long_min = 5;
+  float a_long_max = 6;
+  float a_lat_mean = 7;
+  float a_lat_min = 8;
+  float a_lat_max = 9;
+  float a_peak = 10; // max |a_lin|
+  float yaw_rate_dps = 11;
+  uint32 samples = 12;
+  GpsFix gps = 13; // absent without a fix
+  bool ignition = 14;
+  TripState trip_state = 15;
+  uint32 trip_seq = 16;
+  bool calibrated = 17;
+  bool demo_mode = 18;
+  uint32 battery_mv = 19; // 0: not measured
+  uint32 outbox_pending = 20;
+  uint32 boot_id = 21; // ADR 0003
+}
+
+message Event {
+  uint32 seq = 1;
+  uint32 seq_epoch = 2;
+  uint64 uptime_ms = 3;
+  EventType type = 4;
+  Severity severity = 5;
+  float peak_g = 6;
+  uint32 duration_ms = 7;
+  Axis axis = 8;
+  bool injected = 9;
+  bool demo_mode = 10;
+  uint32 trip_seq = 11;
+  GpsFix gps = 12;
+  string reason = 13; // TRIP_END: "IGNITION_OFF" | "TIMEOUT"
+  uint32 boot_id = 14; // ADR 0003
+}
+
+message DeviceInfo {
+  string device_id = 1; // "fp-" + MAC hex
+  string firmware_version = 2; // semver + git short sha
+  string build_date = 3;
+  bool calibrated = 4;
+  string forward_axis = 5;
+  uint32 seq_epoch = 6;
+  bool demo_mode = 7;
+  bool gps_fix = 8;
+  uint32 boot_id = 9; // ADR 0003
+}
+
+message OutboxStatus {
+  uint32 events_pending = 1;
+  uint32 summaries_pending = 2;
+  uint32 oldest_age_ms = 3;
+  uint32 dropped_summaries = 4;
+  uint32 last_acked_event_seq = 5;
+}
+
+message Command {
+  CommandType type = 1;
+  uint64 epoch_ms = 2;
+  uint32 events_up_to = 3;
+  uint32 summaries_up_to = 4;
+  string axis = 5;
+  EventType event_type = 6;
+  uint32 period_ms = 7;
+  string driver_ref = 8;
+}
+
+message CommandResult {
+  CommandType type = 1;
+  bool ok = 2;
+  uint32 error_code = 3;
+  string message = 4;
+}
+
+// Phone / simulator -> backend (never over BLE).
+message TelemetryBatch {
+  string device_id = 1;
+  string driver_id = 2; // UUID of the driver chosen in the PWA (P1)
+  int64 clock_offset_ms = 3; // epoch_ms - uptime_ms, of boot boot_id
+  uint32 seq_epoch = 4;
+  repeated Summary summaries = 5;
+  repeated Event events = 6;
+  string gateway = 7; // "pwa/<ua-hash>" | "simulator"
+  uint32 boot_id = 8; // the boot clock_offset_ms belongs to (ADR 0003)
+}
+
+message IngestAck {
+  uint32 acked_event_seq = 1;
+  uint32 acked_summary_seq = 2;
+}

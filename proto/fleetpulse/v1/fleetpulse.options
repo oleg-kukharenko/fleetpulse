@@ -1,0 +1,12 @@
+# nanopb: fixed-size strings (no callbacks on the device). A size includes
+# the terminating NUL. Messages that never reach the device are skipped.
+fleetpulse.v1.DeviceInfo.device_id         max_size:16
+fleetpulse.v1.DeviceInfo.firmware_version  max_size:24
+fleetpulse.v1.DeviceInfo.build_date        max_size:24
+fleetpulse.v1.DeviceInfo.forward_axis      max_size:4
+fleetpulse.v1.Event.reason                 max_size:16
+fleetpulse.v1.Command.axis                 max_size:4
+fleetpulse.v1.Command.driver_ref           max_size:17
+fleetpulse.v1.CommandResult.message        max_size:48
+fleetpulse.v1.TelemetryBatch               skip_message:true
+fleetpulse.v1.IngestAck                    skip_message:true

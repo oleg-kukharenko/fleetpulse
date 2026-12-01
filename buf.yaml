@@ -1,0 +1,14 @@
+# buf workspace: the protocol lives in proto/ (ТЗ §6.13).
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+  except:
+    # Enum values are domain identifiers (HARSH_BRAKING, IN_TRIP, CMD_ACK)
+    # used verbatim in the database, YAML config and UI; see the .proto.
+    - ENUM_VALUE_PREFIX
+breaking:
+  use:
+    - FILE

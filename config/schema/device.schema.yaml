@@ -151,9 +151,10 @@ properties:
   filter:
     type: object
     additionalProperties: false
-    required: [lpf_cutoff_hz]
+    required: [lpf_cutoff_hz, gravity_tracker_hz]
     properties:
       lpf_cutoff_hz: {type: number, exclusiveMinimum: 0}
+      gravity_tracker_hz: {type: number, exclusiveMinimum: 0}
 
   detector:
     type: object
@@ -243,7 +244,6 @@ properties:
   identity:
     type: object
     additionalProperties: false
-    required: [device_id_prefix, driver_ref_max_bytes]
+    required: [device_id_prefix]
     properties:
       device_id_prefix: {type: string, pattern: "^[a-z]{1,4}-$"}
-      driver_ref_max_bytes: {$ref: "#/$defs/count"}

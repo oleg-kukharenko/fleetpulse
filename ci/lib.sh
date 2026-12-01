@@ -18,12 +18,32 @@ cfg_list() {
 BUILD_DIR="$(cfg build_dir)"
 export BUILD_DIR
 
+# image_ref IMAGE_KEY — the image to run: the pinned tag, or a toolchain
+# built from containers.images.KEY.build (Dockerfile + args), tagged by a
+# hash of both and built only when that tag is missing.
+image_ref() {
+    local key="$1" dockerfile args=() tag a
+    if ! dockerfile="$(cfg "containers.images.$key.build.dockerfile" 2>/dev/null)"; then
+        cfg "containers.images.$key.image"
+        return
+    fi
+    cfg_list args "containers.images.$key.build.args"
+    tag="fleetpulse-ci/$key:$( { cat "$dockerfile"; printf '%s\n' "${args[@]}"; } | sha256sum | cut -c1-12)"
+    if ! docker image inspect "$tag" >/dev/null 2>&1; then
+        local build_args=()
+        for a in "${args[@]}"; do build_args+=(--build-arg "$a"); done
+        echo "building toolchain image $tag" >&2
+        docker build -q -f "$dockerfile" "${build_args[@]}" -t "$tag" "$(dirname "$dockerfile")" >&2
+    fi
+    echo "$tag"
+}
+
 # in_container IMAGE_KEY COMMAND... — run a command in the pinned image
 # containers.images.IMAGE_KEY with the repository at /src (as the current
 # user, so files it writes stay ours) and the shared cache at /cache.
 in_container() {
     local key="$1" image cache opts=() e m
-    image="$(cfg "containers.images.$key.image")"
+    image="$(image_ref "$key")"
     shift
     cache="$ROOT/$(cfg containers.cache_dir)"
     mkdir -p "$cache/home"

@@ -1,0 +1,21 @@
+# Code generation from proto/ (tools/proto.sh generate). Outputs are
+# committed; CI gate 15-proto regenerates and compares.
+version: v2
+clean: true
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: fleetpulse/pkg/proto
+inputs:
+  - directory: proto
+plugins:
+  - local: protoc-gen-go
+    out: pkg/proto
+    opt: paths=source_relative
+  - local: protoc-gen-es
+    out: dashboard/src/lib/gen/proto
+    opt: target=ts
+  - local: protoc-gen-nanopb
+    out: firmware/esp32s3/components/fp_proto/gen
+    opt: --options-path=proto

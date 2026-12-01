@@ -33,3 +33,14 @@ endfunction()
 fp_host_test(test_nmea
     SOURCES test_nmea.c ${COMPONENTS}/fp_gps/nmea.c
     INCLUDES ${COMPONENTS}/fp_gps/include)
+
+fp_host_test(test_detector
+    SOURCES test_detector.c ${COMPONENTS}/fp_motion/calib.c ${COMPONENTS}/fp_motion/detector.c
+    INCLUDES ${COMPONENTS}/fp_motion/include ${COMPONENTS}/fp_config/include)
+
+set(PROTO ${COMPONENTS}/fp_proto)
+fp_host_test(test_proto
+    SOURCES test_proto.c ${PROTO}/gen/fleetpulse/v1/fleetpulse.pb.c
+            ${PROTO}/nanopb/pb_common.c ${PROTO}/nanopb/pb_encode.c ${PROTO}/nanopb/pb_decode.c
+    INCLUDES ${PROTO}/gen ${PROTO}/nanopb)
+target_compile_definitions(test_proto PRIVATE GOLDEN="${CMAKE_CURRENT_LIST_DIR}/../../../proto/testdata/golden")

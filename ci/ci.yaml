@@ -6,11 +6,13 @@ build_dir: .cache/ci              # gate logs and the report, from the repositor
 
 containers:
   cache_dir: .cache/ci/cache      # mounted at /cache: module and build caches survive runs
-  # image: pinned tag; cache_mounts: "<dir under cache_dir>:<path in the
-  # container>" for tool directories that must be writable by the user.
+  # image: pinned tag, or build: {dockerfile, args} for a toolchain built
+  # here (tag = hash of the Dockerfile and the args); cache_mounts:
+  # "<dir under cache_dir>:<path in the container>" for tool directories
+  # that must be writable by the user.
   images:
     go:
-      image: golang:1.26.11-bookworm
+      image: &go_image golang:1.26.11-bookworm
       cache_mounts: []
     golangci:
       image: golangci/golangci-lint:v2.15.0
@@ -23,6 +25,19 @@ containers:
       # the component manager keeps IDF's own managed components under
       # IDF_TOOLS_PATH (root-owned in the image)
       cache_mounts: ["idf-root-managed:/opt/esp/root_managed_components"]
+    proto:
+      build:
+        dockerfile: ci/images/proto.Dockerfile
+        args:
+          GO_IMAGE: *go_image
+          NODE_IMAGE: node:24.22.3-bookworm-slim
+          BUF_VERSION: v1.75.0
+          PROTOC_GEN_GO_VERSION: v1.36.12     # = google.golang.org/protobuf in go.mod (gate 15-proto)
+          PROTOC_GEN_ES_VERSION: 2.17.0       # = @bufbuild/protobuf in dashboard (when it exists)
+          NANOPB_VERSION: 0.4.9.3
+          NANOPB_SHA256: 968f7cb9690b7a22fd89ce7694628a6863d48b31c75aa93163f4818670bec19a
+          GRPCIO_TOOLS_VERSION: 1.86.0
+      cache_mounts: []
   env:                            # passed to every container
     - GOCACHE=/cache/go-build
     - GOMODCACHE=/cache/gomod
@@ -44,6 +59,12 @@ firmware:
   # ASan and UBSan checks stay on.
   host_test_env: ["ASAN_OPTIONS=detect_leaks=0:abort_on_error=1", "UBSAN_OPTIONS=print_stacktrace=1"]
 
+proto:
+  nanopb_runtime: /opt/nanopb                          # in the proto image
+  nanopb_runtime_files: [pb.h, pb_common.c, pb_common.h, pb_decode.c, pb_decode.h, pb_encode.c, pb_encode.h]
+  nanopb_runtime_dir: firmware/esp32s3/components/fp_proto/nanopb
+  check_dir: .cache/ci/proto-check                     # fresh generation compared with the committed one
+
 sources:
   shell: [ci, tools, .githooks]   # shellcheck
 
@@ -60,6 +81,8 @@ hardcode:
     - ':!:*_test.go'
     - ':!:*/gen/*'
     - ':!:*_gen.h'
+    - ':!:pkg/proto/*'
+    - ':!:*/fp_proto/*'
     - ':!:tools/cfg.py'
   # Extended regular expressions (grep -E).
   patterns:
