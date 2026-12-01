@@ -7,7 +7,7 @@ angle; the whole mark is rotated counter-clockwise and fitted into a 128 box.
     mark_geometry.py [CHEVRON_ANGLE_DEG] [ROTATION_CCW_DEG]
 
 Prints the three polygons (top band, upper arm, lower arm) to paste into
-mark.svg.tmpl and logo_horizontal.svg.tmpl. Current mark: 60, 45.
+config/brand.yaml (logo.mark_*). Current mark: 60, 30 (lower arm horizontal).
 """
 import math
 import sys
@@ -22,7 +22,7 @@ BOX, PAD = 128, 8
 
 def main() -> None:
     angle = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
-    rotation = float(sys.argv[2]) if len(sys.argv) > 2 else 45.0
+    rotation = float(sys.argv[2]) if len(sys.argv) > 2 else 30.0
     h = math.radians(angle / 2)
     u, lo = (math.cos(h), -math.sin(h)), (math.cos(h), math.sin(h))
     nu, nl = (math.sin(h), math.cos(h)), (math.sin(h), -math.cos(h))

@@ -9,6 +9,8 @@
 #   c_header   flat #define per scalar: PREFIX_SECTION_KEY. Lists of scalars
 #              become an initializer and a _COUNT. Options: prefix, guard,
 #              uuid_bytes (also emit each UUID as BLE_UUID128_INIT bytes).
+#   mark_png   the brand mark as a PNG (options: size_px, padding_pct,
+#              background, corner_pct) — launcher icons.
 #   dart       typed Dart: a class per mapping, `const <source> = <Source>._()`.
 #   ts_module  one `export const <source> = {...} as const` per source;
 #              options.typescript: false writes plain JavaScript.
@@ -40,7 +42,32 @@ outputs:
 
   - path: app/lib/gen/config.dart         # driver app (ADR 0004)
     emitter: dart
-    sources: [protocol, gateway, brand]
+    sources: [protocol, gateway, brand, dashboard, device]
+
+  - path: app/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+    emitter: mark_png
+    sources: [brand]
+    options: {size_px: 48, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+
+  - path: app/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+    emitter: mark_png
+    sources: [brand]
+    options: {size_px: 72, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+
+  - path: app/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+    emitter: mark_png
+    sources: [brand]
+    options: {size_px: 96, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+
+  - path: app/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+    emitter: mark_png
+    sources: [brand]
+    options: {size_px: 144, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+
+  - path: app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+    emitter: mark_png
+    sources: [brand]
+    options: {size_px: 192, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
 
   - path: assets/brand/mark.svg
     emitter: template

@@ -11,8 +11,10 @@ dependencies:
   fixnum: 1.1.1
   flutter:
     sdk: flutter
+  flutter_map: 8.3.2
   flutter_reactive_ble: 5.6.0
   http: 1.6.0
+  latlong2: 0.10.1
   material_ui: ^1.1.0
   open_filex: 5.0.0
   package_info_plus: 10.2.2

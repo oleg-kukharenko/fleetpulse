@@ -11,6 +11,17 @@ uploader:
   max_summaries_per_batch: 60
   request_timeout_ms: 10000
 
+fleet:                             # the app's map page: fleet positions from the API
+  poll_ms: 2000                    # paths, tiles, centre: config/dashboard.yaml
+
+monitor:                           # the app's monitor page
+  chart_window_s: 120              # acceleration chart: last summaries
+  events_shown: 15
+
+health:                            # the service page's module health check
+  summary_max_age_ms: 6000         # a summary newer than this: the stream is alive
+  outbox_pending_warn: 200         # module outbox above this: the gateway is behind
+
 update:
   check_period_ms: 600000          # look for a newer APK on the server (and at start)
 

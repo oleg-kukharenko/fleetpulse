@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ble/link.dart';
+import 'fleet/fleet_feed.dart';
 import 'gateway/clock.dart';
 import 'gateway/record.dart';
 import 'gateway/sqlite_store.dart';
@@ -45,8 +46,19 @@ class Session extends ChangeNotifier {
   Summary? lastSummary;
   OutboxStatus? outbox;
   final List<Event> recentEvents = [];
+  final Map<int, DateTime> eventSeenAt = {}; // seq -> when the phone got it
   int queued = 0;
   String? error;
+
+  // Monitor page: the acceleration chart, the current trip
+  final List<Summary> history = []; // last gateway.monitor.chart_window_s summaries
+  DateTime? lastSummaryAt;
+  DateTime? tripStartedAt;
+  double tripDistanceM = 0;
+  int tripEvents = 0;
+
+  // Map page: the fleet from the API
+  late final FleetFeed fleet;
 
   // Self-update (ТЗ §7.2, as in telemetry_poc)
   late final UpdateService updates;
@@ -85,6 +97,7 @@ class Session extends ChangeNotifier {
     )..start();
     queued = await store.count();
     updates = UpdateService(http.Client());
+    fleet = FleetFeed(http.Client(), notifyListeners)..start(apiUrl);
     appBuild = await UpdateService.currentBuild();
     unawaited(checkForUpdate());
     _updateTimer = Timer.periodic(Duration(milliseconds: gateway.update.checkPeriodMs), (_) => checkForUpdate());
@@ -111,12 +124,14 @@ class Session extends ChangeNotifier {
       ..baseUrl = apiUrl
       ..token = token
       ..networkRestored();
+    fleet.start(apiUrl);
     notifyListeners();
   }
 
   @override
   void dispose() {
     _updateTimer?.cancel();
+    fleet.stop();
     _reconnect?.cancel();
     uploader.stop();
     _dropLink();
@@ -235,7 +250,7 @@ class Session extends ChangeNotifier {
         readStartMs: start,
         readEndMs: end,
       );
-      uploader.identity = DeviceIdentity(deviceId: i.deviceId, seqEpoch: i.seqEpoch, bootId: i.bootId);
+      uploader.identity = ModuleIdentity(deviceId: i.deviceId, seqEpoch: i.seqEpoch, bootId: i.bootId);
       await _command((l) => l.timeSync());
       _subs
         ..add(link.events().listen(_onEvent, onError: (Object e) => _onLost('events: $e')))
@@ -298,8 +313,16 @@ class Session extends ChangeNotifier {
       ),
     );
     if (fresh) {
+      eventSeenAt[e.seq] = DateTime.now();
       recentEvents.insert(0, e);
-      if (recentEvents.length > 10) recentEvents.removeLast();
+      if (recentEvents.length > gateway.monitor.eventsShown) recentEvents.removeLast();
+      if (e.type == EventType.TRIP_START) {
+        tripStartedAt = DateTime.now();
+        tripDistanceM = 0;
+        tripEvents = 0;
+      } else if (e.severity != Severity.INFO && tripStartedAt != null) {
+        tripEvents++;
+      }
     }
     uploader.eventQueued();
     await _refreshQueue();
@@ -320,6 +343,17 @@ class Session extends ChangeNotifier {
       ),
     );
     lastSummary = s;
+    lastSummaryAt = DateTime.now();
+    history.add(s);
+    final keep = gateway.monitor.chartWindowS * 1000 ~/ device.summary.periodMs;
+    if (history.length > keep) history.removeRange(0, history.length - keep);
+    final inTrip = s.tripState == TripState.IN_TRIP || s.tripState == TripState.STOPPING;
+    if (inTrip) {
+      tripStartedAt ??= DateTime.now(); // joined a trip already running
+      if (s.hasGps()) tripDistanceM += s.gps.speedMps * s.windowMs / 1000;
+    } else {
+      tripStartedAt = null;
+    }
     await store.trim(gateway.queue.maxRecords);
     await _refreshQueue();
     _updateService();
@@ -353,6 +387,22 @@ class Session extends ChangeNotifier {
         );
     _commands = next;
     return next;
+  }
+
+  /// Health check: a TIME_SYNC round trip.
+  Future<bool> pingModule() async => (await _command((l) => l.timeSync()))?.ok ?? false;
+
+  bool get clockOffsetKnown => info != null && clock.offset(info!.seqEpoch, info!.bootId) != null;
+
+  /// Health check: GET /ready; null when ready, else the reason.
+  Future<String?> serverReady() async {
+    if (apiUrl.isEmpty) return 'no server set';
+    try {
+      final r = await http.get(Uri.parse('${Uri.parse(apiUrl).origin}/ready')).timeout(const Duration(seconds: 5));
+      return r.statusCode == 200 ? null : 'HTTP ${r.statusCode}';
+    } on Exception catch (e) {
+      return e.toString();
+    }
   }
 
   /// Developer panel (ТЗ §7.2).

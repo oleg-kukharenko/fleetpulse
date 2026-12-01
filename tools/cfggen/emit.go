@@ -27,6 +27,7 @@ var emitters = map[string]emitter{
 	"template":  emitTemplate,
 	"kconfig":   emitKconfig,
 	"dart":      emitDart,
+	"mark_png":  emitMarkPNG,
 }
 
 var (

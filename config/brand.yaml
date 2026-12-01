@@ -24,11 +24,11 @@ logo:                      # rendered into assets/brand/*.svg (config/codegen/)
   band_dark: *blue         # lower chevron arm
   wordmark_fleet: *brand_grey
   wordmark_pulse: *blue
-  # Mark geometry in a 128 x 128 box, x,y pairs (assets/brand/src/mark_geometry.py 60 45):
+  # Mark geometry in a 128 x 128 box, x,y pairs (assets/brand/src/mark_geometry.py 60 30: the lower arm is horizontal):
   # one source for the SVGs and the app's painter.
-  mark_band: [9.0, 115.1, 37.7, 8.0, 56.1, 12.9, 27.4, 120.0]        # long band, band_light
-  mark_upper_arm: [42.5, 88.0, 63.0, 11.5, 81.4, 16.4, 69.4, 61.1]   # upper arm, band_light
-  mark_lower_arm: [42.5, 88.0, 69.4, 61.1, 114.1, 49.1, 119.0, 67.5] # lower arm, band_dark
+  mark_band: [8.0, 104.9, 60.4, 14.2, 75.9, 23.1, 23.5, 113.8]        # long band, band_light
+  mark_upper_arm: [45.2, 88.3, 82.6, 23.5, 98.1, 32.5, 76.3, 70.4]   # upper arm, band_light
+  mark_lower_arm: [45.2, 88.3, 76.3, 70.4, 120.0, 70.4, 120.0, 88.3] # lower arm, band_dark
 
 state:                     # semantic colours of statuses, alerts, scores
   ok: *blue

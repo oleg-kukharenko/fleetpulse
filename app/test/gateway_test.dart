@@ -91,7 +91,7 @@ void main() {
       gatewayName: 'app/test',
       onAcked: (e, ev, s) => acks.add((e, ev, s)),
       now: () => nowMs,
-    )..identity = const DeviceIdentity(deviceId: 'fp-1', seqEpoch: epoch, bootId: 3);
+    )..identity = const ModuleIdentity(deviceId: 'fp-1', seqEpoch: epoch, bootId: 3);
 
     setUp(() {
       store = MemoryOutboxStore();

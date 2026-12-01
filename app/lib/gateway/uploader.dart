@@ -10,8 +10,8 @@ import 'clock.dart';
 import 'record.dart';
 
 /// What the module is (the batch header), as last read from DeviceInfo.
-class DeviceIdentity {
-  const DeviceIdentity({required this.deviceId, required this.seqEpoch, required this.bootId});
+class ModuleIdentity {
+  const ModuleIdentity({required this.deviceId, required this.seqEpoch, required this.bootId});
   final String deviceId;
   final int seqEpoch;
   final int bootId;
@@ -42,7 +42,7 @@ class Uploader {
   final void Function(int seqEpoch, int eventsUpTo, int summariesUpTo) onAcked;
   final int Function() now;
 
-  DeviceIdentity? identity;
+  ModuleIdentity? identity;
   String? driverId;
 
   int sent = 0;
