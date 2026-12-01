@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 
+	"fleetpulse/backend/internal/config"
 	"fleetpulse/backend/internal/notify"
 	"fleetpulse/backend/internal/store"
 )
@@ -26,6 +27,7 @@ type AlertsHandler struct {
 	AdminHash    string
 	RequireAdmin bool // alerts.ack_requires_admin
 	MaxRows      int32
+	Rules        map[string]config.AlertRule // texts of each rule by name
 	Notify       *notify.Dispatcher
 }
 
@@ -48,7 +50,8 @@ func (h *AlertsHandler) List(w http.ResponseWriter, r *http.Request) {
 	for _, a := range rows {
 		out = append(out, notify.Alert{ID: a.ID, CreatedAt: a.CreatedAt, VehicleID: a.VehicleID, DeviceID: a.DeviceID,
 			IsSimulated: a.IsSimulated, EventID: a.EventID, Rule: a.Rule, Severity: a.Severity, Message: a.Message,
-			AckedAt: a.AckedAt})
+			AckedAt: a.AckedAt, Title: h.Rules[a.Rule].Title, Description: h.Rules[a.Rule].Description,
+			Recommendation: h.Rules[a.Rule].Recommendation})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"alerts": out})
 }

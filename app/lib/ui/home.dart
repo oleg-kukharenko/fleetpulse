@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../session.dart';
+import 'alert_dialog.dart';
+import 'analytics_page.dart';
 import 'logo.dart';
 import 'map_page.dart';
 import 'monitor_page.dart';
@@ -33,12 +35,17 @@ class _HomePageState extends State<HomePage> {
           title: const FleetPulseLogo(size: 40),
           shape: Border(bottom: BorderSide(color: Palette.line)),
           actions: [
+            AlertBeacon(
+              count: session.fleet.alerts.length,
+              critical: session.fleet.alerts.any((a) => a.severity == 'CRITICAL'),
+              onTap: () => setState(() => _page = 2),
+            ),
             if (session.release != null)
               IconButton(
                 tooltip: 'Update available',
                 iconSize: 32,
                 icon: Badge(child: Icon(Icons.system_update, color: Palette.blue)),
-                onPressed: () => setState(() => _page = 2),
+                onPressed: () => setState(() => _page = 3),
               ),
             IconButton(
               tooltip: 'About',
@@ -54,6 +61,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             MonitorPage(session: session),
             MapPage(session: session),
+            AnalyticsPage(session: session),
             ServicePage(session: session, onSettings: () => _settings(context)),
           ],
         ),
@@ -63,6 +71,14 @@ class _HomePageState extends State<HomePage> {
           destinations: [
             const NavigationDestination(icon: Icon(Icons.speed), label: 'Monitor'),
             const NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: session.fleet.alerts.isNotEmpty,
+                label: Text('${session.fleet.alerts.length}'),
+                child: const Icon(Icons.insights),
+              ),
+              label: 'Analytics',
+            ),
             NavigationDestination(
               icon: Badge(isLabelVisible: session.release != null, child: const Icon(Icons.build_outlined)),
               label: 'Service',

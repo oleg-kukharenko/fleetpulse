@@ -14,7 +14,7 @@ in_container app sh -c '
     cd "$2"
     flutter pub get --enforce-lockfile
     flutter analyze --fatal-infos
-    dart format --line-length 120 --set-exit-if-changed lib/main.dart lib/session.dart lib/ui lib/ble lib/gateway lib/update test
+    dart format --line-length 120 --set-exit-if-changed lib/main.dart lib/session.dart lib/ui lib/ble lib/gateway lib/update lib/fleet lib/health test
     flutter test
     flutter build apk --debug
 ' _ "$want" "$dir"

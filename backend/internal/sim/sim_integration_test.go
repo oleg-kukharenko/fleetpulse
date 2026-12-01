@@ -28,7 +28,7 @@ func TestFleetThroughIngest(t *testing.T) {
 	if err := db.Migrate(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE insights, notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
 		t.Fatal(err)
 	}
 	h := &httpx.IngestHandler{Service: ingest.NewService(pool, true), Tokens: []string{"tok"}, MaxBytes: 1 << 20}

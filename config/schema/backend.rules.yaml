@@ -3,3 +3,5 @@
 rules:
   - lt: [storage.compress_after_days, storage.retain_days]
   - le: [scoring.trip_hours_floor, scoring.driver_hours_floor]
+  - lt: [insights.recent_window_ms, insights.baseline_window_ms]
+  - lt: [insights.burst_elevated, insights.burst_high]

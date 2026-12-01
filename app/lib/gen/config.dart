@@ -81,6 +81,7 @@ class GatewayApi {
   final String ingestPath = "/api/v1/ingest";
   final String driversPath = "/api/v1/drivers";
   final String appVersionPath = "/api/v1/app/version";
+  final String insightsPath = "/api/v1/insights";
 }
 
 class GatewayUploader {

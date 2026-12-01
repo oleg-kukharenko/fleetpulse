@@ -5,6 +5,7 @@ api:
   ingest_path: /api/v1/ingest
   drivers_path: /api/v1/drivers
   app_version_path: /api/v1/app/version   # self-update: version.json of the latest APK
+  insights_path: /api/v1/insights         # predictions of the VPS (analytics page)
 
 uploader:
   flush_interval_ms: 2000          # summaries; events are sent immediately

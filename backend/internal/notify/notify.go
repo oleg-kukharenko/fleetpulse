@@ -21,8 +21,12 @@ type Alert struct {
 	EventID     *uuid.UUID `json:"event_id,omitempty"`
 	Rule        string     `json:"rule"`
 	Severity    string     `json:"severity"`
-	Message     string     `json:"message"`
+	Message     string     `json:"message"` // the conclusion: what happened, with the numbers
 	AckedAt     *time.Time `json:"acked_at,omitempty"`
+	// From the rule (backend.yaml): shown when an alert is opened.
+	Title          string `json:"title,omitempty"`
+	Description    string `json:"description,omitempty"`
+	Recommendation string `json:"recommendation,omitempty"`
 }
 
 // Channel delivers alerts and their updates (an acknowledgement).

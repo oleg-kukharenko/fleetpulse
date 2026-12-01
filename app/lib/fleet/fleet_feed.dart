@@ -51,21 +51,78 @@ class FleetVehicle {
   String get label => isSimulated ? deviceId.toUpperCase() : 'Real module';
 }
 
-/// An open alert of the fleet (GET /api/v1/alerts?open=1).
+/// An open alert of the fleet (GET /api/v1/alerts?open=1), with the texts of
+/// its rule (backend.yaml).
 class FleetAlert {
-  const FleetAlert({required this.vehicleId, required this.severity, required this.message, this.createdAt});
+  const FleetAlert({
+    required this.id,
+    required this.vehicleId,
+    required this.deviceId,
+    required this.isSimulated,
+    required this.rule,
+    required this.severity,
+    required this.message,
+    this.title = '',
+    this.description = '',
+    this.recommendation = '',
+    this.createdAt,
+  });
 
   factory FleetAlert.fromJson(Map<String, dynamic> j) => FleetAlert(
+    id: j['id'] as String? ?? '',
     vehicleId: j['vehicle_id'] as String? ?? '',
+    deviceId: j['device_id'] as String? ?? '',
+    isSimulated: j['is_simulated'] as bool? ?? false,
+    rule: j['rule'] as String? ?? '',
     severity: j['severity'] as String? ?? '',
     message: j['message'] as String? ?? '',
+    title: j['title'] as String? ?? '',
+    description: j['description'] as String? ?? '',
+    recommendation: j['recommendation'] as String? ?? '',
     createdAt: j['created_at'] == null ? null : DateTime.tryParse(j['created_at'] as String),
   );
 
+  final String id;
   final String vehicleId;
+  final String deviceId;
+  final bool isSimulated;
+  final String rule;
+  final String severity;
+  final String message; // the conclusion, with the numbers
+  final String title;
+  final String description;
+  final String recommendation;
+  final DateTime? createdAt;
+
+  String get vehicleLabel => isSimulated ? deviceId.toUpperCase() : 'Real module';
+}
+
+/// A prediction of the VPS (GET /api/v1/insights, ТЗ §8.6.2).
+class FleetInsight {
+  const FleetInsight({
+    required this.vehicleId,
+    required this.kind,
+    required this.severity,
+    required this.message,
+    required this.value,
+    this.details = const {},
+  });
+
+  factory FleetInsight.fromJson(Map<String, dynamic> j) => FleetInsight(
+    vehicleId: j['vehicle_id'] as String? ?? '',
+    kind: j['kind'] as String? ?? '',
+    severity: j['severity'] as String? ?? '',
+    message: j['message'] as String? ?? '',
+    value: (j['value'] as num? ?? 0).toDouble(),
+    details: (j['details'] as Map<String, dynamic>?) ?? const {},
+  );
+
+  final String vehicleId;
+  final String kind; // risk_trend | incident_risk | anomaly
   final String severity;
   final String message;
-  final DateTime? createdAt;
+  final double value;
+  final Map<String, dynamic> details;
 }
 
 /// Polls the fleet and its open alerts (read-only API, no token).
@@ -76,6 +133,7 @@ class FleetFeed {
 
   List<FleetVehicle> vehicles = const [];
   List<FleetAlert> alerts = const [];
+  List<FleetInsight> insights = const [];
   String? error;
   Timer? _timer;
   String _base = '';
@@ -94,9 +152,15 @@ class FleetFeed {
     try {
       final v = await client.get(Uri.parse(_base + dashboard.api.vehiclesPath));
       final a = await client.get(Uri.parse('$_base${dashboard.api.alertsPath}?open=1'));
+      final i = await client.get(Uri.parse(_base + gateway.api.insightsPath));
       if (v.statusCode != 200 || a.statusCode != 200) {
         error = 'HTTP ${v.statusCode}/${a.statusCode}';
       } else {
+        if (i.statusCode == 200) {
+          insights = ((jsonDecode(i.body) as Map<String, dynamic>)['insights'] as List)
+              .map((e) => FleetInsight.fromJson(e as Map<String, dynamic>))
+              .toList();
+        }
         vehicles = ((jsonDecode(v.body) as Map<String, dynamic>)['vehicles'] as List)
             .map((e) => FleetVehicle.fromJson(e as Map<String, dynamic>))
             .toList();
@@ -110,6 +174,21 @@ class FleetFeed {
     }
     onChange();
   }
+
+  /// Acknowledge an alert; null on success, else the reason.
+  Future<String?> ack(String id) async {
+    try {
+      final r = await client.post(Uri.parse('$_base${dashboard.api.alertsPath}/$id/ack'));
+      if (r.statusCode != 200) return 'HTTP ${r.statusCode}';
+      alerts = alerts.where((a) => a.id != id).toList();
+      onChange();
+      return null;
+    } on Exception catch (e) {
+      return e.toString();
+    }
+  }
+
+  List<FleetInsight> insightsOf(String? vehicleId) => insights.where((i) => i.vehicleId == vehicleId).toList();
 
   FleetVehicle? byDevice(String? deviceId) {
     for (final v in vehicles) {

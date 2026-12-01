@@ -6,8 +6,9 @@ import 'theme.dart';
 
 /// Developer panel (ТЗ §7.2): commands to the module.
 class DevPanel extends StatelessWidget {
-  const DevPanel({super.key, required this.session});
+  const DevPanel({super.key, required this.session, this.expanded = false});
   final Session session;
+  final bool expanded;
 
   Future<void> _run(BuildContext context, Command c) async {
     final r = await session.send(c);
@@ -23,6 +24,7 @@ class DevPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(20)),
       child: ExpansionTile(
+        initiallyExpanded: expanded,
         shape: const Border(),
         title: Text('Developer panel', style: Theme.of(context).textTheme.titleMedium),
         childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),

@@ -64,25 +64,60 @@ alerts:
   list_max_rows: 200
   rules:
     - name: impact
+      title: "Impact detected"
+      description: "The module measured a short acceleration spike far above normal driving (above the impact threshold). This is typical of a collision, a pothole hit at speed or the module being knocked."
+      recommendation: "Contact the driver, confirm everyone is safe, check the vehicle for damage. If it was a road defect, report the location."
       kind: event
       event_types: [IMPACT]
       severity: CRITICAL
     - name: harsh_critical
+      title: "Severe harsh manoeuvre"
+      description: "A braking, acceleration or cornering manoeuvre well above the harsh threshold (critical level). It raises the risk of a collision and of cargo damage, and wears tyres and brakes."
+      recommendation: "Review the trip with the driver; coach on anticipation and smooth inputs. Repeated events: plan defensive-driving training."
       kind: event
       event_types: [HARSH_BRAKING, HARSH_ACCEL, HARSH_CORNERING]
       min_event_severity: CRITICAL
       severity: WARN
     - name: harsh_burst
+      title: "Series of harsh events"
+      description: "Several harsh events within a short window: the driving style has become aggressive or the driver is under time pressure."
+      recommendation: "Call the driver to check the situation (traffic, schedule pressure, fatigue). Consider a short break or re-planning the route."
       kind: burst
       event_types: [HARSH_BRAKING, HARSH_ACCEL, HARSH_CORNERING]
       count: 3
       window_ms: 600000
       severity: WARN
+    - name: predicted_incident     # predictive analytics (R15): the burst precursor reached HIGH
+      title: "High incident risk predicted"
+      description: "The predictive model sees a burst of harsh events in the last minutes; such bursts precede incidents. The forecast projects more events at the current rate."
+      recommendation: "Act before it happens: contact the driver now, suggest slowing down or a pause; check the route and the schedule."
+      kind: insight
+      insight_kinds: [incident_risk]
+      min_insight_severity: CRITICAL
+      severity: CRITICAL
     - name: offline_in_trip
+      title: "Vehicle silent during a trip"
+      description: "No data from the vehicle for minutes while it was in a trip: the phone may have lost the network or the app, or the module lost power."
+      recommendation: "Check the driver's phone (network, app running) and the module power. Data is buffered and arrives when the link is back."
       kind: offline
       trip_states: [IN_TRIP]
       timeout_ms: 120000
       severity: WARN
+
+insights:                          # predictive analytics (ТЗ §8.6.2, R15), rule engine on the VPS
+  period_ms: 10000                 # recompute every vehicle this often
+  event_types: [HARSH_BRAKING, HARSH_ACCEL, HARSH_CORNERING, IMPACT]
+  recent_window_ms: 900000         # risk trend: last 15 min ...
+  baseline_window_ms: 3600000      # ... against the last hour
+  rising_ratio: 1.5                # recent rate / baseline rate above this: risk rising (WARN)
+  falling_ratio: 0.67
+  min_events: 2                    # fewer recent events: too little data for a trend
+  burst_window_ms: 600000          # incident risk: harsh events in the last 10 min
+  burst_elevated: 2                # -> ELEVATED (WARN)
+  burst_high: 4                    # -> HIGH (CRITICAL)
+  forecast_horizon_ms: 1800000     # "expected N more in 30 min" from the recent rate
+  anomaly_ratio: 2.0               # vehicle rate / fleet median rate above this: anomaly (WARN)
+  active_window_ms: 300000         # vehicles silent longer are not evaluated
 
 storage:                           # TimescaleDB policies on summaries, applied at start-up
   chunk_interval_days: 1

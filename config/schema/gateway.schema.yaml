@@ -20,11 +20,12 @@ properties:
   api:
     type: object
     additionalProperties: false
-    required: [ingest_path, drivers_path, app_version_path]
+    required: [ingest_path, drivers_path, app_version_path, insights_path]
     properties:
       ingest_path: {$ref: "#/$defs/path"}
       drivers_path: {$ref: "#/$defs/path"}
       app_version_path: {$ref: "#/$defs/path"}
+      insights_path: {$ref: "#/$defs/path"}
   uploader:
     type: object
     additionalProperties: false

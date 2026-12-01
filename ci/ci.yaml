@@ -51,6 +51,10 @@ containers:
         # one signing key for every debug build: an update installs over the
         # previous version only with the same signature (the host's shared key)
         - "~/.android/debug.keystore:/cache/home/.android/debug.keystore"
+      # Host network: Gradle resolves lock contention on the shared ~/.gradle
+      # by pinging the lock owner on localhost; from an isolated network the
+      # ping never arrives and every contended lock waits for its timeout.
+      run_args: ["--network", "host"]
     proto:
       build:
         dockerfile: ci/images/proto.Dockerfile

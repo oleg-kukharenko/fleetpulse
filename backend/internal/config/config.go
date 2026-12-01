@@ -23,6 +23,7 @@ type Backend struct {
 	Trips    Trips    `yaml:"trips"`
 	Scoring  Scoring  `yaml:"scoring"`
 	Alerts   Alerts   `yaml:"alerts"`
+	Insights Insights `yaml:"insights"`
 	Storage  Storage  `yaml:"storage"`
 }
 
@@ -111,15 +112,20 @@ type Scoring struct {
 
 // AlertRule is one rule of ТЗ §8.6; the fields used depend on Kind.
 type AlertRule struct {
-	Name             string   `yaml:"name"`
-	Kind             string   `yaml:"kind"`
-	EventTypes       []string `yaml:"event_types"`
-	MinEventSeverity string   `yaml:"min_event_severity"`
-	Count            int      `yaml:"count"`
-	WindowMs         int      `yaml:"window_ms"`
-	TripStates       []string `yaml:"trip_states"`
-	TimeoutMs        int      `yaml:"timeout_ms"`
-	Severity         string   `yaml:"severity"`
+	Name               string   `yaml:"name"`
+	Title              string   `yaml:"title"`
+	Description        string   `yaml:"description"`
+	Recommendation     string   `yaml:"recommendation"`
+	Kind               string   `yaml:"kind"`
+	EventTypes         []string `yaml:"event_types"`
+	MinEventSeverity   string   `yaml:"min_event_severity"`
+	Count              int      `yaml:"count"`
+	WindowMs           int      `yaml:"window_ms"`
+	TripStates         []string `yaml:"trip_states"`
+	TimeoutMs          int      `yaml:"timeout_ms"`
+	InsightKinds       []string `yaml:"insight_kinds"`
+	MinInsightSeverity string   `yaml:"min_insight_severity"`
+	Severity           string   `yaml:"severity"`
 }
 
 // Alerts lists the alert rules.
@@ -128,6 +134,23 @@ type Alerts struct {
 	OfflineCheckMs   int         `yaml:"offline_check_ms"`
 	ListMaxRows      int         `yaml:"list_max_rows"`
 	Rules            []AlertRule `yaml:"rules"`
+}
+
+// Insights configures the predictive analytics (ТЗ §8.6.2, R15).
+type Insights struct {
+	PeriodMs          int      `yaml:"period_ms"`
+	EventTypes        []string `yaml:"event_types"`
+	RecentWindowMs    int      `yaml:"recent_window_ms"`
+	BaselineWindowMs  int      `yaml:"baseline_window_ms"`
+	RisingRatio       float64  `yaml:"rising_ratio"`
+	FallingRatio      float64  `yaml:"falling_ratio"`
+	MinEvents         int      `yaml:"min_events"`
+	BurstWindowMs     int      `yaml:"burst_window_ms"`
+	BurstElevated     int      `yaml:"burst_elevated"`
+	BurstHigh         int      `yaml:"burst_high"`
+	ForecastHorizonMs int      `yaml:"forecast_horizon_ms"`
+	AnomalyRatio      float64  `yaml:"anomaly_ratio"`
+	ActiveWindowMs    int      `yaml:"active_window_ms"`
 }
 
 // Storage holds the TimescaleDB policies of the summaries hypertable.

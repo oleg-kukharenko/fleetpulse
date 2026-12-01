@@ -66,6 +66,11 @@ in_container() {
         [ -e "$host" ] || { echo "host mount $host is missing (containers.images.$key.host_mounts)" >&2; return 1; }
         opts+=(-v "$host:${m#*:}")
     done
+    # run_args: docker run options of the image (ci.yaml).
+    cfg_list list "containers.images.$key.run_args" 2>/dev/null || list=()
+    for m in "${list[@]}"; do
+        [ -n "$m" ] && opts+=("$m")
+    done
     # CONTAINER_ARGS (array, optional): extra docker run options, e.g. a device.
     docker run --rm --init \
         ${CONTAINER_ARGS[@]+"${CONTAINER_ARGS[@]}"} \

@@ -42,7 +42,7 @@ func setup(t *testing.T) (*pgxpool.Pool, uuid.UUID) {
 	if err := db.Migrate(ctx, p); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := p.Exec(ctx, `TRUNCATE notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
+	if _, err := p.Exec(ctx, `TRUNCATE insights, notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
 		t.Fatal(err)
 	}
 	var v uuid.UUID

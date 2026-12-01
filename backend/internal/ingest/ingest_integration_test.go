@@ -39,7 +39,7 @@ func pool(t *testing.T) *pgxpool.Pool {
 	if err := db.ApplyPolicies(ctx, p, cfg.Storage); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := p.Exec(ctx, `TRUNCATE notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
+	if _, err := p.Exec(ctx, `TRUNCATE insights, notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
 		t.Fatal(err)
 	}
 	return p

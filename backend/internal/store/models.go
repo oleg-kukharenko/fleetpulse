@@ -60,6 +60,16 @@ type Event struct {
 	DemoMode   bool       `json:"demo_mode"`
 }
 
+type Insight struct {
+	VehicleID  uuid.UUID `json:"vehicle_id"`
+	Kind       string    `json:"kind"`
+	Severity   string    `json:"severity"`
+	Value      float64   `json:"value"`
+	Message    string    `json:"message"`
+	Details    []byte    `json:"details"`
+	ComputedAt time.Time `json:"computed_at"`
+}
+
 type Notification struct {
 	ID            uuid.UUID  `json:"id"`
 	AlertID       uuid.UUID  `json:"alert_id"`

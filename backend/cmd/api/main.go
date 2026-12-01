@@ -24,6 +24,7 @@ import (
 	"fleetpulse/backend/internal/db"
 	"fleetpulse/backend/internal/httpx"
 	"fleetpulse/backend/internal/ingest"
+	"fleetpulse/backend/internal/insights"
 	"fleetpulse/backend/internal/live"
 	"fleetpulse/backend/internal/notify"
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
@@ -69,8 +70,10 @@ func run(dir, env string) error {
 	dispatcher := &notify.Dispatcher{Channels: []notify.Channel{notify.WS{Hub: hub}}}
 	engine := &alerts.Engine{Pool: pool, Rules: cfg.Alerts.Rules, Notify: dispatcher, Now: time.Now}
 	go engine.RunOffline(ctx, time.Duration(cfg.Alerts.OfflineCheckMs)*time.Millisecond)
+	predictor := &insights.Runner{Pool: pool, Cfg: cfg.Insights, Hub: hub, Alerts: engine.OnInsight, Now: time.Now}
+	go predictor.Run(ctx)
 	alertsH := &httpx.AlertsHandler{Pool: pool, AdminHash: cfg.Auth.AdminPasswordHash, RequireAdmin: cfg.Alerts.AckRequiresAdmin,
-		MaxRows: int32(cfg.Alerts.ListMaxRows), Notify: dispatcher}
+		MaxRows: int32(cfg.Alerts.ListMaxRows), Notify: dispatcher, Rules: rulesByName(cfg.Alerts.Rules)}
 	ingestH := &httpx.IngestHandler{
 		Service: ingest.NewService(pool, cfg.Ingest.AutoRegister), Tokens: cfg.Auth.Tokens(),
 		MaxBytes: int64(cfg.Ingest.MaxBodyBytes),
@@ -92,6 +95,7 @@ func run(dir, env string) error {
 		r.Get("/vehicles/{id}/summaries", history.Summaries)
 		r.Get("/vehicles/{id}/events", history.Events)
 		r.Get("/alerts", alertsH.List)
+		r.Get("/insights", (&httpx.InsightsHandler{Pool: pool}).ServeHTTP)
 		r.Post("/alerts/{id}/ack", alertsH.Ack)
 		r.Get("/app/version", releases.Version)
 		r.Get("/app/apk/{file}", releases.APK)
@@ -156,4 +160,12 @@ func setupLog(c config.Log) error {
 	}
 	slog.SetDefault(slog.New(h))
 	return nil
+}
+
+func rulesByName(rules []config.AlertRule) map[string]config.AlertRule {
+	out := make(map[string]config.AlertRule, len(rules))
+	for _, r := range rules {
+		out[r.Name] = r
+	}
+	return out
 }

@@ -97,6 +97,25 @@ func (e *Engine) burst(ctx context.Context, r config.AlertRule, ev Event) error 
 		fmt.Sprintf("%d harsh events on %s within %d min", n, ev.DeviceID, r.WindowMs/60000))
 }
 
+// OnInsight evaluates the insight rules for a recomputed insight; one open
+// alert per vehicle and rule.
+func (e *Engine) OnInsight(ctx context.Context, vehicle uuid.UUID, device string, simulated bool, kind, severity,
+	message string) {
+	for _, r := range e.Rules {
+		if r.Kind != "insight" || !slices.Contains(r.InsightKinds, kind) ||
+			severityRank[severity] < severityRank[r.MinInsightSeverity] {
+			continue
+		}
+		open, err := store.New(e.Pool).OpenAlertExists(ctx, store.OpenAlertExistsParams{VehicleID: vehicle, Rule: r.Name})
+		if err != nil || open {
+			continue
+		}
+		if err := e.raise(ctx, r, vehicle, device, simulated, nil, "Predicted: "+message); err != nil {
+			slog.Error("insight rule", "rule", r.Name, "err", err)
+		}
+	}
+}
+
 // CheckOffline evaluates the offline rules (run periodically).
 func (e *Engine) CheckOffline(ctx context.Context) {
 	q := store.New(e.Pool)
@@ -150,7 +169,8 @@ func (e *Engine) raise(ctx context.Context, r config.AlertRule, vehicle uuid.UUI
 		return ignoreDuplicate(err)
 	}
 	a := notify.Alert{ID: row.ID, CreatedAt: row.CreatedAt, VehicleID: vehicle, DeviceID: device, EventID: event,
-		Rule: r.Name, Severity: r.Severity, Message: msg, IsSimulated: simulated}
+		Rule: r.Name, Severity: r.Severity, Message: msg, IsSimulated: simulated,
+		Title: r.Title, Description: r.Description, Recommendation: r.Recommendation}
 	slog.Info("alert", "rule", r.Name, "severity", r.Severity, "vehicle", device, "message", msg)
 	e.Notify.Send(ctx, a)
 	return nil
