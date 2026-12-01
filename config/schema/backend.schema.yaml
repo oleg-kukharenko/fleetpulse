@@ -24,10 +24,12 @@ properties:
   server:
     type: object
     additionalProperties: false
-    required: [listen, public_base_url]
+    required: [listen, public_base_url, read_header_timeout_ms, shutdown_timeout_ms]
     properties:
       listen: {type: string, pattern: "^[^:]*:[0-9]{1,5}$"}
       public_base_url: {$ref: "#/$defs/env_ref"}
+      read_header_timeout_ms: {$ref: "#/$defs/ms"}
+      shutdown_timeout_ms: {$ref: "#/$defs/ms"}
   log:
     type: object
     additionalProperties: false
@@ -53,9 +55,10 @@ properties:
   ingest:
     type: object
     additionalProperties: false
-    required: [auto_register]
+    required: [auto_register, max_body_bytes]
     properties:
       auto_register: {type: boolean}
+      max_body_bytes: {type: integer, minimum: 1024}
   fleet:
     type: object
     additionalProperties: false

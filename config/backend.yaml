@@ -5,6 +5,8 @@
 server:
   listen: ":8080"
   public_base_url: ${PUBLIC_BASE_URL}
+  read_header_timeout_ms: 5000
+  shutdown_timeout_ms: 10000       # in-flight requests finish on SIGTERM
 
 log:
   level: info                      # debug | info | warn | error
@@ -21,6 +23,7 @@ auth:
 
 ingest:
   auto_register: false             # unknown device_id: create the vehicle (true) or 404
+  max_body_bytes: 1048576          # one TelemetryBatch
 
 fleet:
   online_threshold_ms: 10000       # last_seen_at newer than this -> online

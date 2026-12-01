@@ -1,0 +1,142 @@
+// Package config is the typed configuration of the backend process
+// (config/backend.yaml + config/env/<env>/backend.yaml, ADR 0001).
+package config
+
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"fleetpulse/pkg/config"
+)
+
+// Backend is the whole backend.yaml.
+type Backend struct {
+	Server   Server   `yaml:"server"`
+	Log      Log      `yaml:"log"`
+	Database Database `yaml:"database"`
+	Auth     Auth     `yaml:"auth"`
+	Ingest   Ingest   `yaml:"ingest"`
+	Fleet    Fleet    `yaml:"fleet"`
+	Trips    Trips    `yaml:"trips"`
+	Scoring  Scoring  `yaml:"scoring"`
+	Alerts   Alerts   `yaml:"alerts"`
+	Storage  Storage  `yaml:"storage"`
+}
+
+// Server is the HTTP listener.
+type Server struct {
+	Listen              string `yaml:"listen"`
+	PublicBaseURL       string `yaml:"public_base_url"`
+	ReadHeaderTimeoutMs int    `yaml:"read_header_timeout_ms"`
+	ShutdownTimeoutMs   int    `yaml:"shutdown_timeout_ms"`
+}
+
+// Log selects the slog level and format.
+type Log struct {
+	Level  string `yaml:"level"`
+	Format string `yaml:"format"`
+}
+
+// Database is the PostgreSQL / TimescaleDB connection.
+type Database struct {
+	URL            string `yaml:"url"`
+	MigrateOnStart bool   `yaml:"migrate_on_start"`
+}
+
+// Auth holds the access secrets (from the environment).
+type Auth struct {
+	IngestTokens      string `yaml:"ingest_tokens"` // comma-separated
+	AdminPasswordHash string `yaml:"admin_password_hash"`
+	GuestReadOnly     bool   `yaml:"guest_read_only"`
+}
+
+// Tokens splits IngestTokens; empty entries are dropped.
+func (a Auth) Tokens() []string {
+	var out []string
+	for _, t := range strings.Split(a.IngestTokens, ",") {
+		if t = strings.TrimSpace(t); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// Ingest configures POST /api/v1/ingest.
+type Ingest struct {
+	AutoRegister bool `yaml:"auto_register"`
+	MaxBodyBytes int  `yaml:"max_body_bytes"`
+}
+
+// Fleet configures the vehicle status.
+type Fleet struct {
+	OnlineThresholdMs int `yaml:"online_threshold_ms"`
+}
+
+// Trips configures trip processing (ТЗ §8.4).
+type Trips struct {
+	Distance struct {
+		MinSpeedMps float64 `yaml:"min_speed_mps"`
+		MaxHdop     float64 `yaml:"max_hdop"`
+		MaxJumpMps  float64 `yaml:"max_jump_mps"`
+	} `yaml:"distance"`
+	BackfillIntervalMs int `yaml:"backfill_interval_ms"`
+	StaleAfterMs       int `yaml:"stale_after_ms"`
+}
+
+// Scoring configures the driver score (ТЗ §8.5).
+type Scoring struct {
+	PeriodDays       int                `yaml:"period_days"`
+	PenaltyScale     float64            `yaml:"penalty_scale"`
+	DriverHoursFloor float64            `yaml:"driver_hours_floor"`
+	TripHoursFloor   float64            `yaml:"trip_hours_floor"`
+	ExcludeInjected  bool               `yaml:"exclude_injected"`
+	Weights          map[string]float64 `yaml:"weights"`
+}
+
+// AlertRule is one rule of ТЗ §8.6; the fields used depend on Kind.
+type AlertRule struct {
+	Name             string   `yaml:"name"`
+	Kind             string   `yaml:"kind"`
+	EventTypes       []string `yaml:"event_types"`
+	MinEventSeverity string   `yaml:"min_event_severity"`
+	Count            int      `yaml:"count"`
+	WindowMs         int      `yaml:"window_ms"`
+	TripStates       []string `yaml:"trip_states"`
+	TimeoutMs        int      `yaml:"timeout_ms"`
+	Severity         string   `yaml:"severity"`
+}
+
+// Alerts lists the alert rules.
+type Alerts struct {
+	Rules []AlertRule `yaml:"rules"`
+}
+
+// Storage holds the TimescaleDB policies of the summaries hypertable.
+type Storage struct {
+	ChunkIntervalDays int `yaml:"chunk_interval_days"`
+	CompressAfterDays int `yaml:"compress_after_days"`
+	RetainDays        int `yaml:"retain_days"`
+}
+
+// Load reads and validates config/backend.yaml for env and resolves secrets
+// from the process environment.
+func Load(dir, env string) (*Backend, error) {
+	return LoadWith(dir, env, os.LookupEnv)
+}
+
+// LoadWith is Load with an explicit secret source (tests use placeholders).
+func LoadWith(dir, env string, lookup func(string) (string, bool)) (*Backend, error) {
+	doc, err := config.Load(dir, "backend", env)
+	if err != nil {
+		return nil, err
+	}
+	var b Backend
+	if err := doc.DecodeWith(&b, lookup); err != nil {
+		return nil, err
+	}
+	if len(b.Auth.Tokens()) == 0 {
+		return nil, fmt.Errorf("backend: auth.ingest_tokens resolves to no token")
+	}
+	return &b, nil
+}

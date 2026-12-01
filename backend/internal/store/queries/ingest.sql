@@ -1,0 +1,52 @@
+-- name: VehicleByDevice :one
+SELECT id, is_simulated FROM vehicles WHERE device_id = $1;
+
+-- name: CreateVehicle :one
+INSERT INTO vehicles (name, device_id, is_simulated)
+VALUES ($1, $2, $3)
+ON CONFLICT (device_id) DO UPDATE SET device_id = EXCLUDED.device_id
+RETURNING id, is_simulated;
+
+-- name: TouchVehicle :exec
+UPDATE vehicles SET last_seen_at = now() WHERE id = $1;
+
+-- name: DriverExists :one
+SELECT EXISTS (SELECT 1 FROM drivers WHERE id = $1);
+
+-- name: InsertClockAnchor :exec
+INSERT INTO clock_anchors (vehicle_id, seq_epoch, boot_id, offset_ms, source)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT DO NOTHING;
+
+-- name: ClockAnchors :many
+SELECT boot_id, offset_ms, source FROM clock_anchors
+WHERE vehicle_id = $1 AND seq_epoch = $2 AND boot_id = ANY(@boot_ids::bigint[]);
+
+-- name: InsertSummary :batchexec
+INSERT INTO summaries (
+    time, vehicle_id, seq_epoch, boot_id, summary_seq, driver_id, window_ms,
+    a_long_mean, a_long_min, a_long_max, a_lat_mean, a_lat_min, a_lat_max,
+    a_peak, yaw_rate_dps, samples,
+    lat, lon, alt_m, speed_mps, heading_deg, satellites, hdop, gps_simulated,
+    ignition, trip_state, trip_seq, calibrated, demo_mode, battery_mv, outbox_pending
+) VALUES (
+    $1, $2, $3, $4, $5, $6, $7,
+    $8, $9, $10, $11, $12, $13,
+    $14, $15, $16,
+    $17, $18, $19, $20, $21, $22, $23, $24,
+    $25, $26, $27, $28, $29, $30, $31
+)
+ON CONFLICT DO NOTHING;
+
+-- name: InsertEvent :batchone
+INSERT INTO events (
+    time, vehicle_id, seq_epoch, device_seq, boot_id, trip_seq, driver_id,
+    event_type, severity, peak_g, duration_ms, axis, reason,
+    lat, lon, speed_mps, injected, demo_mode
+) VALUES (
+    $1, $2, $3, $4, $5, $6, $7,
+    $8, $9, $10, $11, $12, $13,
+    $14, $15, $16, $17, $18
+)
+ON CONFLICT DO NOTHING
+RETURNING id, time, device_seq, event_type, severity;

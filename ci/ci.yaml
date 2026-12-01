@@ -25,6 +25,12 @@ containers:
       # the component manager keeps IDF's own managed components under
       # IDF_TOOLS_PATH (root-owned in the image)
       cache_mounts: ["idf-root-managed:/opt/esp/root_managed_components"]
+    sqlc:
+      image: sqlc/sqlc:1.31.1
+      cache_mounts: []
+    timescaledb:                      # integration tests (gate 45-integration)
+      image: timescale/timescaledb:2.32.1-pg16
+      cache_mounts: []
     proto:
       build:
         dockerfile: ci/images/proto.Dockerfile
@@ -65,6 +71,12 @@ proto:
   nanopb_runtime_dir: firmware/esp32s3/components/fp_proto/nanopb
   check_dir: .cache/ci/proto-check                     # fresh generation compared with the committed one
 
+integration:                               # gate 45-integration: a throwaway TimescaleDB
+  db_password: ci-only                     # ephemeral container, never a deployment secret
+  db_name: fleetpulse
+  ready_timeout_s: 60
+  go_test_tags: integration
+
 hil:                                       # gate 80-hil: the real module over this machine's Bluetooth
   dbus_socket: /run/dbus/system_bus_socket # BlueZ, passed into the container
   # docker-default AppArmor blocks D-Bus; lifted for this container only
@@ -93,6 +105,8 @@ hardcode:
     - ':!:*_gen.h'
     - ':!:pkg/proto/*'
     - ':!:*/fp_proto/*'
+    - ':!:backend/internal/store/*.go'
+    - ':!:backend/migrations/*'
     - ':!:tools/cfg.py'
   # Extended regular expressions (grep -E).
   patterns:
