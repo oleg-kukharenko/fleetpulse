@@ -166,6 +166,20 @@ func (d *Document) Decode(v any) error {
 	return d.DecodeWith(v, os.LookupEnv)
 }
 
+// DecodeSubset is Decode for a consumer of a part of the document: keys
+// absent from v are ignored. The schema check at Load still rejects unknown
+// or misspelt keys in the file itself.
+func (d *Document) DecodeSubset(v any) error {
+	root, err := resolveEnv(d.Root, os.LookupEnv)
+	if err != nil {
+		return fmt.Errorf("%s: %w", d.label(), err)
+	}
+	if err := root.Decode(v); err != nil {
+		return fmt.Errorf("%s: %w", d.label(), err)
+	}
+	return nil
+}
+
 // DecodeWith is Decode with an explicit environment lookup.
 func (d *Document) DecodeWith(v any, lookup func(string) (string, bool)) error {
 	root, err := resolveEnv(d.Root, lookup)

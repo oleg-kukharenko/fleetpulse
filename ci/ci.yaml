@@ -65,6 +65,16 @@ proto:
   nanopb_runtime_dir: firmware/esp32s3/components/fp_proto/nanopb
   check_dir: .cache/ci/proto-check                     # fresh generation compared with the committed one
 
+hil:                                       # gate 80-hil: the real module over this machine's Bluetooth
+  dbus_socket: /run/dbus/system_bus_socket # BlueZ, passed into the container
+  # docker-default AppArmor blocks D-Bus; lifted for this container only
+  container_args: ["--security-opt", "apparmor=unconfined"]
+  scan_timeout: 20s
+  listen: 12s
+  min_replay_summaries: 3
+  connect_attempts: 5
+  connect_retry: 2s
+
 sources:
   shell: [ci, tools, .githooks]   # shellcheck
 

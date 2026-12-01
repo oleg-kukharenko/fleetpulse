@@ -2,8 +2,11 @@
 # ci/run.sh — the local CI: runs every gate of ci/gates/ in the order of their
 # names and prints one verdict. Settings: ci/ci.yaml.
 #
-#   ci/run.sh [GATE...]
-#     GATE      run only the gates whose file name contains one of the words.
+#   ci/run.sh [--no-board] [GATE...]
+#     --no-board  skip the gates marked `# needs: board` (the module is not
+#                 connected). The verdict then says INCOMPLETE: such a run
+#                 does not close a task.
+#     GATE        run only the gates whose file name contains one of the words.
 #
 # A gate that uses the results of another one names it in a line
 # `# after: NAME`; when that gate has failed in this run, the dependent gate
@@ -16,9 +19,11 @@
 source "$(dirname "$0")/lib.sh"
 
 selection=()
+no_board=""
 for arg in "$@"; do
     case "$arg" in
-        -*) echo "usage: $0 [GATE...]" >&2; exit 2 ;;
+        --no-board) no_board=1 ;;
+        -*) echo "usage: $0 [--no-board] [GATE...]" >&2; exit 2 ;;
         *) selection+=("$arg") ;;
     esac
 done
@@ -44,6 +49,11 @@ started="$(date +%s)"
 for gate in ci/gates/*.sh; do
     name="$(basename "$gate" .sh)"
     if ! selected "$name"; then
+        skipped=$((skipped + 1))
+        continue
+    fi
+    if [ -n "$no_board" ] && grep -qx '# needs: board' "$gate"; then
+        printf '%-16s SKIPPED (--no-board)\n' "$name" | tee -a "$report"
         skipped=$((skipped + 1))
         continue
     fi
