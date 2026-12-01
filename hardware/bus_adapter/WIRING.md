@@ -62,3 +62,8 @@ or to C3 GPIO0/1 — never both (jumpers or the MCP2515 socket left empty).
 2. Crystal on pins 7/8 with both capacitors to GND; note its frequency (8 / 16 MHz) for the config.
 3. Transceiver VCC matches its type (3.3 V or 5 V) and pin 8 is grounded.
 4. CANH/CANL not swapped (CANH idles ≈ 2.5 V, both ≈ 2.5 V recessive).
+
+## Diagram
+
+[FleetPulse_bus_adapter_wiring.pdf](FleetPulse_bus_adapter_wiring.pdf) — sheet 1 variant A (MCP2515),
+sheet 2 variant B (TWAI). Source: `hardware/schematics/bus_adapter.html`, printed by `tools/schematics.sh`.

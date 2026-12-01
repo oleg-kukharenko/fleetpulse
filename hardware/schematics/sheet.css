@@ -1,0 +1,29 @@
+/* Shared style of the wiring sheets (A4 landscape, printed by tools/schematics.sh). */
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: #1f2d3d; font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+.sheet { width: 297mm; height: 210mm; padding: 11mm 14mm 9mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+.sheet:last-child { page-break-after: auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.4px solid #34495e; padding-bottom: 5px; }
+header h1 { margin: 0; font-size: 19px; font-weight: 700; color: #34495e; }
+header h1 .f { color: #2f4058; } header h1 .p { color: #e07a2f; }
+header .meta { font-size: 10px; color: #5b6b7c; }
+svg { width: 100%; flex: 1; min-height: 0; }
+svg text { font-family: Inter, Arial, sans-serif; fill: #1f2d3d; }
+svg .mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 11px; }
+svg .title { font-size: 17px; font-weight: 700; }
+svg .sub { font-size: 9.5px; fill: #5b6b7c; }
+svg .note { font-size: 9.5px; fill: #5b6b7c; font-style: italic; }
+svg .wl { font-size: 10px; font-weight: 600; }
+svg .rail { font-size: 10px; font-weight: 700; }
+.box { fill: #f2f5f9; stroke: #34495e; stroke-width: 1.6; }
+.box.dash { fill: none; stroke: #9aa6b2; stroke-dasharray: 5 4; }
+.w { fill: none; stroke-width: 2.2; }
+.w.opt { stroke-dasharray: 7 5; }
+.dot { stroke: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 10.5px; margin-top: 4px; }
+.legend span::before { content: ""; display: inline-block; width: 22px; height: 4px; margin-right: 7px; vertical-align: middle; background: var(--c); }
+.legend span.dash::before { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
+.notes { font-size: 9.8px; color: #46566a; margin-top: 6px; line-height: 1.45; columns: 2; column-gap: 26px; }
+.notes p { margin: 0 0 3px; break-inside: avoid; }
+.notes b { color: #1f2d3d; }
