@@ -9,11 +9,16 @@
 
 #include "esp_err.h"
 
-typedef enum {
-    FP_LED_OFF = 0,
-    FP_LED_ADVERTISING, /* blue, blinking */
-    FP_LED_CONNECTED,   /* blue, steady */
-} fp_led_mode_t;
+/*
+ * Status LED (ТЗ §6.7) — layers, highest first:
+ *   1. one-shot flash: event (red), calibration OK (white xN) / failed (red xN)
+ *   2. not calibrated: yellow
+ *   3. in trip: green, breathing
+ *   4. BLE: advertising (blue, blinking) / connected (blue, steady)
+ * DEMO mixes a purple tint into layers 2-4.
+ */
+typedef enum { FP_LED_BLE_ADVERTISING, FP_LED_BLE_CONNECTED } fp_led_ble_t;
+typedef enum { FP_LED_FLASH_EVENT, FP_LED_FLASH_CALIBRATED, FP_LED_FLASH_CALIBRATION_FAILED } fp_led_flash_t;
 
 typedef enum {
     FP_IO_IGNITION,       /* on = DIP-1 ON */
@@ -42,5 +47,8 @@ esp_err_t fp_io_start(fp_io_event_cb_t on_event, void *ctx);
 bool fp_io_ignition(void);
 bool fp_io_demo(void);
 
-/* Select the LED pattern; safe from any task. */
-void fp_io_led_set_mode(fp_led_mode_t mode);
+/* LED inputs; safe from any task. */
+void fp_io_led_set_ble(fp_led_ble_t state);
+void fp_io_led_set_calibrated(bool calibrated);
+void fp_io_led_set_in_trip(bool in_trip);
+void fp_io_led_flash(fp_led_flash_t flash);

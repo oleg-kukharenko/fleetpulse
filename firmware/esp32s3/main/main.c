@@ -7,16 +7,42 @@
 #include "nvs_flash.h"
 
 #include "fp_ble.h"
+#include "fp_config_gen.h"
 #include "fp_gps.h"
 #include "fp_imu.h"
 #include "fp_io.h"
+#include "fp_motion.h"
 
 static const char *TAG = "main";
+
+static const char *const EVENT_NAMES[] = {
+    [DET_HARSH_BRAKING] = "HARSH_BRAKING",
+    [DET_HARSH_ACCEL] = "HARSH_ACCEL",
+    [DET_HARSH_CORNERING] = "HARSH_CORNERING",
+    [DET_IMPACT] = "IMPACT",
+};
 
 static void on_ble_state(fp_ble_state_t state, void *ctx)
 {
     (void)ctx;
-    fp_io_led_set_mode(state == FP_BLE_STATE_CONNECTED ? FP_LED_CONNECTED : FP_LED_ADVERTISING);
+    fp_io_led_set_ble(state == FP_BLE_STATE_CONNECTED ? FP_LED_BLE_CONNECTED : FP_LED_BLE_ADVERTISING);
+}
+
+/* CAL button (ТЗ §6.7): hold 2..7 s -> level calibration, >= 8 s -> reset,
+ * short press -> show the calibration state. */
+static void on_button_release(uint32_t held_ms)
+{
+    if (held_ms >= FP_CFG_DEVICE_CALIBRATION_BUTTON_RESET_HOLD_MS) {
+        ESP_LOGI(TAG, "CAL held %lu ms: reset calibration", (unsigned long)held_ms);
+        fp_motion_reset_calibration();
+        fp_io_led_set_calibrated(false);
+    } else if (held_ms >= FP_CFG_DEVICE_CALIBRATION_BUTTON_LEVEL_HOLD_MS &&
+               held_ms <= FP_CFG_DEVICE_CALIBRATION_BUTTON_LEVEL_HOLD_MAX_MS) {
+        ESP_LOGI(TAG, "CAL held %lu ms: level calibration, keep the module still", (unsigned long)held_ms);
+        fp_motion_calibrate_level();
+    } else {
+        fp_io_led_flash(fp_motion_calibrated() ? FP_LED_FLASH_CALIBRATED : FP_LED_FLASH_CALIBRATION_FAILED);
+    }
 }
 
 static void on_io(const fp_io_event_t *e, void *ctx)
@@ -30,12 +56,26 @@ static void on_io(const fp_io_event_t *e, void *ctx)
         ESP_LOGI(TAG, "DEMO %s", e->on ? "ON" : "OFF");
         break;
     case FP_IO_BUTTON_PRESS:
-        ESP_LOGI(TAG, "CAL pressed");
         break;
     case FP_IO_BUTTON_RELEASE:
-        ESP_LOGI(TAG, "CAL released after %lu ms", (unsigned long)e->held_ms);
+        on_button_release(e->held_ms);
         break;
     }
+}
+
+static void on_motion_event(const det_event_t *e, void *ctx)
+{
+    (void)ctx;
+    ESP_LOGI(TAG, "EVENT %s %s peak %.2f g, %lu ms", EVENT_NAMES[e->type], e->severity == DET_CRITICAL ? "CRITICAL" : "WARN",
+             e->peak_g, (unsigned long)e->duration_ms);
+    fp_io_led_flash(FP_LED_FLASH_EVENT);
+}
+
+static void on_calibration(calib_result_t r, void *ctx)
+{
+    (void)ctx;
+    fp_io_led_set_calibrated(fp_motion_calibrated());
+    fp_io_led_flash(r == CALIB_OK ? FP_LED_FLASH_CALIBRATED : FP_LED_FLASH_CALIBRATION_FAILED);
 }
 
 static void nvs_init(void)
@@ -49,18 +89,25 @@ static void nvs_init(void)
     ESP_ERROR_CHECK(err);
 }
 
+/* Optional parts (IMU, GPS): without them the module stays reachable over
+ * BLE, so a failure is reported and the start goes on. */
+static void start_optional(const char *what, esp_err_t err)
+{
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "%s unavailable: %s", what, esp_err_to_name(err));
+    }
+}
+
 void app_main(void)
 {
     nvs_init();
     ESP_ERROR_CHECK(fp_io_start(on_io, NULL));
-    /* Without the IMU the module stays reachable over BLE: report, go on. */
-    esp_err_t err = fp_imu_start(NULL, NULL);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "IMU unavailable: %s", esp_err_to_name(err));
-    }
-    err = fp_gps_start();
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "GPS unavailable: %s", esp_err_to_name(err));
-    }
+
+    const fp_motion_callbacks_t motion = {.on_event = on_motion_event, .on_calibration = on_calibration};
+    ESP_ERROR_CHECK(fp_motion_start(&motion));
+    fp_io_led_set_calibrated(fp_motion_calibrated());
+    start_optional("IMU", fp_imu_start(fp_motion_imu_sink, NULL));
+    start_optional("GPS", fp_gps_start());
+
     ESP_ERROR_CHECK(fp_ble_start(on_ble_state, NULL));
 }

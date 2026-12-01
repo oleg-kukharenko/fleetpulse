@@ -25,6 +25,7 @@ $defs:
       core: {enum: [0, 1]}
       priority: {type: integer, minimum: 1, maximum: 24}
       stack_bytes: {type: integer, minimum: 2048, maximum: 65536}
+      queue_len: {type: integer, minimum: 1, maximum: 1024}
   rgb:
     type: array
     minItems: 3
@@ -221,13 +222,15 @@ properties:
   led:
     type: object
     additionalProperties: false
-    required: [pixels, rmt_resolution_hz, blink_period_ms, breathe_period_ms, flash_ms, colors]
+    required: [pixels, rmt_resolution_hz, blink_period_ms, breathe_period_ms, flash_ms, flash_repeats, demo_tint_pct, colors]
     properties:
       pixels: {type: integer, minimum: 1}
       rmt_resolution_hz: {type: integer, minimum: 1000000, maximum: 80000000}
       blink_period_ms: {$ref: "#/$defs/ms"}
       breathe_period_ms: {$ref: "#/$defs/ms"}
       flash_ms: {$ref: "#/$defs/ms"}
+      flash_repeats: {type: integer, minimum: 1, maximum: 10}
+      demo_tint_pct: {type: integer, minimum: 0, maximum: 100}
       colors:
         type: object
         additionalProperties: false

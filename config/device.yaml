@@ -19,7 +19,7 @@ gpio:
 
 tasks:                   # FreeRTOS placement: core, priority, stack
   imu:     {core: 1, priority: 20, stack_bytes: 4096}
-  motion:  {core: 1, priority: 15, stack_bytes: 6144}
+  motion:  {core: 1, priority: 15, stack_bytes: 6144, queue_len: 32}
   trip:    {core: 1, priority: 12, stack_bytes: 4096}
   gps:     {core: 1, priority: 10, stack_bytes: 4096}
   io:      {core: 1, priority: 10, stack_bytes: 3072}
@@ -127,6 +127,8 @@ led:                               # on-board WS2812 status (ТЗ §6.7)
     uncalibrated: [40, 30, 0]      # yellow
     demo:        [25, 0, 40]       # purple tint
     calibrated:  [40, 40, 40]      # white x3
+  flash_repeats: 3                 # calibration OK (white) / failed (red)
+  demo_tint_pct: 40                # share of the demo colour mixed into the pattern
 
 identity:
   device_id_prefix: "fp-"
