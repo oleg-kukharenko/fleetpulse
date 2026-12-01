@@ -1,18 +1,33 @@
 /*
- * fp_ble — BLE GATT peripheral (NimBLE). UUIDs, advertising and connection
- * parameters: config/protocol.yaml.
+ * fp_ble — BLE GATT peripheral (NimBLE), ТЗ §6.11: advertising, the
+ * FleetPulse service, streaming of fp_outbox to the phone (events by
+ * indication first, then summaries by notification; the same path replays
+ * after a reconnect and carries live records). UUIDs, timings, MTU:
+ * config/protocol.yaml. The transport knows nothing about commands' meaning:
+ * they go to the application through on_command.
  */
 #pragma once
 
 #include "esp_err.h"
+#include "fleetpulse/v1/fleetpulse.pb.h"
 
 typedef enum {
     FP_BLE_STATE_ADVERTISING = 0,
     FP_BLE_STATE_CONNECTED,
 } fp_ble_state_t;
 
-/* Called from the NimBLE host task or the esp_timer task: keep it short. */
-typedef void (*fp_ble_state_cb_t)(fp_ble_state_t state, void *ctx);
+typedef struct {
+    /* Connection state changes (NimBLE host or timer task). */
+    void (*on_state)(fp_ble_state_t state, void *ctx);
+    /* Fill DeviceInfo for a read (NimBLE host task; keep it short). */
+    void (*device_info)(fleetpulse_v1_DeviceInfo *out, void *ctx);
+    /* Execute a decoded command and fill its result (NimBLE host task). */
+    void (*on_command)(const fleetpulse_v1_Command *cmd, fleetpulse_v1_CommandResult *result, void *ctx);
+    void *ctx;
+} fp_ble_callbacks_t;
 
-/* Start the NimBLE host and advertising. Call once, after nvs_flash_init(). */
-esp_err_t fp_ble_start(fp_ble_state_cb_t on_state, void *ctx);
+/* Start NimBLE, the service and the stream task. After nvs_flash_init(). */
+esp_err_t fp_ble_start(const fp_ble_callbacks_t *callbacks);
+
+/* The outbox has new records or ACKs: wake the stream task (any task). */
+void fp_ble_outbox_changed(void);

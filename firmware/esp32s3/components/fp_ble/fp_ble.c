@@ -1,5 +1,7 @@
 #include "fp_ble.h"
 
+#include "ble_internal.h"
+
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -26,15 +28,16 @@ static const ble_uuid128_t SERVICE_UUID = BLE_UUID128_INIT(FP_CFG_PROTOCOL_BLE_U
 static char s_name[sizeof(FP_CFG_PROTOCOL_BLE_DEVICE_NAME_PREFIX) + 4];
 static uint8_t s_own_addr_type;
 static esp_timer_handle_t s_slow_timer;
-static fp_ble_state_cb_t s_on_state;
-static void *s_ctx;
+
+ble_link_t g_link = {.conn = BLE_HS_CONN_HANDLE_NONE, .mtu = BLE_ATT_MTU_DFLT};
+fp_ble_callbacks_t g_cb;
 
 static int gap_event(struct ble_gap_event *event, void *arg);
 
 static void report(fp_ble_state_t state)
 {
-    if (s_on_state) {
-        s_on_state(state, s_ctx);
+    if (g_cb.on_state) {
+        g_cb.on_state(state, g_cb.ctx);
     }
 }
 
@@ -121,7 +124,11 @@ static int gap_event(struct ble_gap_event *event, void *arg)
         }
         esp_timer_stop(s_slow_timer);
         ESP_LOGI(TAG, "connected: handle=%d", event->connect.conn_handle);
+        g_link.conn = event->connect.conn_handle;
+        g_link.mtu = BLE_ATT_MTU_DFLT;
+        g_link.sub_events = g_link.sub_summaries = g_link.sub_status = false;
         report(FP_BLE_STATE_CONNECTED);
+        stream_on_connect();
         int rc = ble_gattc_exchange_mtu(event->connect.conn_handle, NULL, NULL);
         if (rc != 0) {
             ESP_LOGW(TAG, "MTU exchange: rc=%d", rc);
@@ -131,10 +138,14 @@ static int gap_event(struct ble_gap_event *event, void *arg)
 
     case BLE_GAP_EVENT_DISCONNECT:
         ESP_LOGI(TAG, "disconnected: reason=0x%x", event->disconnect.reason);
+        g_link.conn = BLE_HS_CONN_HANDLE_NONE;
+        g_link.sub_events = g_link.sub_summaries = g_link.sub_status = false;
+        stream_on_disconnect();
         advertise(true);
         return 0;
 
     case BLE_GAP_EVENT_MTU:
+        g_link.mtu = event->mtu.value;
         if (event->mtu.value < FP_CFG_PROTOCOL_BLE_MTU_MIN) {
             ESP_LOGW(TAG, "MTU %d < %d: payloads will be fragmented", event->mtu.value, FP_CFG_PROTOCOL_BLE_MTU_MIN);
         } else {
@@ -150,6 +161,28 @@ static int gap_event(struct ble_gap_event *event, void *arg)
         }
         return 0;
     }
+
+    case BLE_GAP_EVENT_SUBSCRIBE: {
+        uint16_t h = event->subscribe.attr_handle;
+        if (h == g_h_events) {
+            g_link.sub_events = event->subscribe.cur_indicate;
+        } else if (h == g_h_summary) {
+            g_link.sub_summaries = event->subscribe.cur_notify;
+        } else if (h == g_h_status) {
+            g_link.sub_status = event->subscribe.cur_notify;
+        }
+        ESP_LOGI(TAG, "subscriptions: events %d, summaries %d, status %d", g_link.sub_events,
+                 g_link.sub_summaries, g_link.sub_status);
+        stream_on_subscribe();
+        return 0;
+    }
+
+    case BLE_GAP_EVENT_NOTIFY_TX:
+        if (event->notify_tx.indication && event->notify_tx.status != 0) {
+            /* BLE_HS_EDONE: confirmed; anything else: failed or timed out */
+            stream_on_indicate_done(event->notify_tx.status == BLE_HS_EDONE);
+        }
+        return 0;
 
     case BLE_GAP_EVENT_ADV_COMPLETE:
         advertise(true);
@@ -185,10 +218,9 @@ static void host_task(void *arg)
     nimble_port_freertos_deinit();
 }
 
-esp_err_t fp_ble_start(fp_ble_state_cb_t on_state, void *ctx)
+esp_err_t fp_ble_start(const fp_ble_callbacks_t *callbacks)
 {
-    s_on_state = on_state;
-    s_ctx = ctx;
+    g_cb = *callbacks;
 
     uint8_t mac[6];
     ESP_RETURN_ON_ERROR(esp_read_mac(mac, ESP_MAC_BT), TAG, "read MAC");
@@ -201,8 +233,9 @@ esp_err_t fp_ble_start(fp_ble_state_cb_t on_state, void *ctx)
     ble_hs_cfg.sync_cb = on_sync;
     ble_hs_cfg.reset_cb = on_reset;
     ble_svc_gap_init();
-    ble_svc_gatt_init();
+    ESP_RETURN_ON_ERROR(gatt_init(), TAG, "GATT");
     ESP_RETURN_ON_FALSE(ble_svc_gap_device_name_set(s_name) == 0, ESP_FAIL, TAG, "device name");
+    ESP_RETURN_ON_ERROR(stream_start(), TAG, "stream task");
 
     nimble_port_freertos_init(host_task);
     return ESP_OK;

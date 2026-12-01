@@ -66,7 +66,7 @@ properties:
   tasks:
     type: object
     additionalProperties: false
-    required: [imu, motion, trip, gps, io, summary]
+    required: [imu, motion, trip, gps, io, summary, ble_tx]
     properties:
       imu: {$ref: "#/$defs/task"}
       motion: {$ref: "#/$defs/task"}
@@ -74,6 +74,7 @@ properties:
       gps: {$ref: "#/$defs/task"}
       io: {$ref: "#/$defs/task"}
       summary: {$ref: "#/$defs/task"}
+      ble_tx: {$ref: "#/$defs/task"}
 
   i2c:
     type: object

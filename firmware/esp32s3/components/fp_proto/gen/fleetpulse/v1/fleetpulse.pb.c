@@ -38,6 +38,8 @@ PB_BIND(fleetpulse_v1_CommandResult, fleetpulse_v1_CommandResult, AUTO)
 
 
 
+
+
 #ifndef PB_CONVERT_DOUBLE_FLOAT
 /* On some platforms (such as AVR), double is really float.
  * To be able to encode/decode double on these platforms, you need.

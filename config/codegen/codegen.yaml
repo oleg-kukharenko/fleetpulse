@@ -9,7 +9,8 @@
 #   c_header   flat #define per scalar: PREFIX_SECTION_KEY. Lists of scalars
 #              become an initializer and a _COUNT. Options: prefix, guard,
 #              uuid_bytes (also emit each UUID as BLE_UUID128_INIT bytes).
-#   ts_module  one `export const <source> = {...} as const` per source.
+#   ts_module  one `export const <source> = {...} as const` per source;
+#              options.typescript: false writes plain JavaScript.
 #   template   Go text/template; data: {<source>: document, options: {...}}.
 #   kconfig    ESP-IDF sdkconfig defaults fragment. options.map:
 #              {CONFIG_NAME: <source>.<dotted.path>} — Kconfig options that

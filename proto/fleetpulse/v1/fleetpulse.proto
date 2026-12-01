@@ -149,10 +149,19 @@ message Command {
   string driver_ref = 8;
 }
 
+// Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).
+enum CommandError {
+  COMMAND_ERROR_UNSPECIFIED = 0; // no error
+  MALFORMED = 1; // the Command did not decode
+  UNSUPPORTED = 2; // not implemented in this firmware
+  INVALID_ARGUMENT = 3;
+  NOT_ALLOWED = 4; // refused in the current state (e.g. DIP has priority, demo only)
+}
+
 message CommandResult {
   CommandType type = 1;
   bool ok = 2;
-  uint32 error_code = 3;
+  CommandError error_code = 3;
   string message = 4;
 }
 

@@ -263,7 +263,21 @@ func kconfigMap(out output) ([]kconfigEntry, error) {
 
 // ---- TypeScript module ----------------------------------------------------
 
-func emitTSModule(_ string, _ output, sources []*config.Document) ([]byte, error) {
+// emitTSModule writes TypeScript (`as const`), or plain ES module JavaScript
+// with options.typescript: false (for pages without a build step).
+func emitTSModule(_ string, out output, sources []*config.Document) ([]byte, error) {
+	typescript := true
+	if v, present := out.Options["typescript"]; present {
+		b, ok := v.(bool)
+		if !ok {
+			return nil, fmt.Errorf("ts_module: options.typescript must be a boolean")
+		}
+		typescript = b
+	}
+	suffix := " as const;\n"
+	if !typescript {
+		suffix = ";\n"
+	}
 	var b strings.Builder
 	b.WriteString(banner("//", sources))
 	for _, doc := range sources {
@@ -274,7 +288,7 @@ func emitTSModule(_ string, _ output, sources []*config.Document) ([]byte, error
 		if err := tsNode(&b, doc.Root, ""); err != nil {
 			return nil, fmt.Errorf("%s: %w", doc.Name, err)
 		}
-		b.WriteString(" as const;\n")
+		b.WriteString(suffix)
 	}
 	return []byte(b.String()), nil
 }

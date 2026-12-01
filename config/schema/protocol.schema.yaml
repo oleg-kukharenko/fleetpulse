@@ -15,7 +15,7 @@ properties:
   ble:
     type: object
     additionalProperties: false
-    required: [device_name_prefix, max_connections, uuids, mtu, advertising, connection]
+    required: [device_name_prefix, max_connections, uuids, mtu, advertising, stream, connection]
     properties:
       device_name_prefix: {type: string, minLength: 1, maxLength: 20}
       max_connections: {type: integer, minimum: 1}
@@ -47,6 +47,14 @@ properties:
           fast_interval_ms: {type: integer, minimum: 20, maximum: 10240}
           fast_duration_ms: {$ref: "#/$defs/ms"}
           slow_interval_ms: {type: integer, minimum: 20, maximum: 10240}
+      stream:
+        type: object
+        additionalProperties: false
+        required: [indicate_timeout_ms, busy_retry_ms, status_period_ms]
+        properties:
+          indicate_timeout_ms: {$ref: "#/$defs/ms"}
+          busy_retry_ms: {$ref: "#/$defs/ms"}
+          status_period_ms: {$ref: "#/$defs/ms"}
       connection:
         type: object
         additionalProperties: false

@@ -23,6 +23,11 @@ export const protocol = {
       fast_duration_ms: 30000,
       slow_interval_ms: 500,
     },
+    stream: {
+      indicate_timeout_ms: 2000,
+      busy_retry_ms: 20,
+      status_period_ms: 5000,
+    },
     connection: {
       interval_min_ms: 30,
       interval_max_ms: 50,

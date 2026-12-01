@@ -25,6 +25,9 @@ static const char *TAG = "fp_telemetry";
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static trip_fsm_t s_trip;
 static volatile uint32_t s_period_ms = FP_CFG_DEVICE_SUMMARY_PERIOD_MS;
+static bool s_dip_ignition, s_cmd_ignition, s_ignition; /* guarded by s_lock */
+static volatile bool s_have_offset;
+static volatile int64_t s_offset_ms;
 
 static uint64_t uptime_ms(void)
 {
@@ -116,11 +119,92 @@ void fp_telemetry_detection(const det_event_t *d)
     report(&e, what);
 }
 
-void fp_telemetry_ignition(bool on)
+/* Recompute the effective ignition; report a change. */
+static void ignition_changed(void)
 {
-    fleetpulse_v1_Event e = event(on ? fleetpulse_v1_EventType_IGNITION_ON : fleetpulse_v1_EventType_IGNITION_OFF,
-                                  fleetpulse_v1_Severity_INFO);
-    report(&e, on ? "IGNITION_ON" : "IGNITION_OFF");
+    portENTER_CRITICAL(&s_lock);
+    bool now = s_dip_ignition || s_cmd_ignition;
+    bool changed = now != s_ignition;
+    s_ignition = now;
+    portEXIT_CRITICAL(&s_lock);
+    if (changed) {
+        fleetpulse_v1_Event e = event(now ? fleetpulse_v1_EventType_IGNITION_ON : fleetpulse_v1_EventType_IGNITION_OFF,
+                                      fleetpulse_v1_Severity_INFO);
+        report(&e, now ? "IGNITION_ON" : "IGNITION_OFF");
+    }
+}
+
+void fp_telemetry_dip_ignition(bool on)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_dip_ignition = on;
+    s_cmd_ignition = false; /* the switch takes over */
+    portEXIT_CRITICAL(&s_lock);
+    ignition_changed();
+}
+
+esp_err_t fp_telemetry_command_ignition(bool on)
+{
+    portENTER_CRITICAL(&s_lock);
+    bool dip = s_dip_ignition;
+    if (!dip) {
+        s_cmd_ignition = on;
+    }
+    portEXIT_CRITICAL(&s_lock);
+    if (dip) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    ignition_changed();
+    return ESP_OK;
+}
+
+bool fp_telemetry_ignition(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    bool on = s_ignition;
+    portEXIT_CRITICAL(&s_lock);
+    return on;
+}
+
+esp_err_t fp_telemetry_inject(fleetpulse_v1_EventType type)
+{
+    if (!fp_io_demo()) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    float peak;
+    fleetpulse_v1_Axis axis = fleetpulse_v1_Axis_LONGITUDINAL;
+    switch (type) {
+    case fleetpulse_v1_EventType_HARSH_BRAKING: peak = FP_CFG_DEVICE_DETECTOR_HARSH_BRAKING_ENTER_G; break;
+    case fleetpulse_v1_EventType_HARSH_ACCEL: peak = FP_CFG_DEVICE_DETECTOR_HARSH_ACCEL_ENTER_G; break;
+    case fleetpulse_v1_EventType_HARSH_CORNERING:
+        peak = FP_CFG_DEVICE_DETECTOR_HARSH_CORNERING_ENTER_G;
+        axis = fleetpulse_v1_Axis_LATERAL;
+        break;
+    case fleetpulse_v1_EventType_IMPACT:
+        peak = FP_CFG_DEVICE_DETECTOR_IMPACT_G;
+        axis = fleetpulse_v1_Axis_MAGNITUDE;
+        break;
+    default: return ESP_ERR_INVALID_ARG;
+    }
+    fleetpulse_v1_Event e = event(type, type == fleetpulse_v1_EventType_IMPACT ? fleetpulse_v1_Severity_CRITICAL
+                                                                              : fleetpulse_v1_Severity_WARN);
+    e.peak_g = peak;
+    e.axis = axis;
+    e.injected = true;
+    report(&e, "injected");
+    return ESP_OK;
+}
+
+void fp_telemetry_time_sync(uint64_t epoch_ms)
+{
+    s_offset_ms = (int64_t)epoch_ms - (int64_t)uptime_ms();
+    s_have_offset = true;
+}
+
+bool fp_telemetry_clock_offset(int64_t *offset_ms)
+{
+    *offset_ms = s_offset_ms;
+    return s_have_offset;
 }
 
 void fp_telemetry_calibration(calib_result_t result)
@@ -175,7 +259,7 @@ static void trip_task(void *arg)
         bool has_speed = fp_gps_get(&g) && g.fix;
         trip_motion_t m = trip_classify(&motion, fp_motion_rms_g(), has_speed, g.speed_mps);
         portENTER_CRITICAL(&s_lock);
-        trip_action_t a = trip_update(&s_trip, (uint32_t)uptime_ms(), fp_io_ignition(), m, fp_io_demo());
+        trip_action_t a = trip_update(&s_trip, (uint32_t)uptime_ms(), s_ignition, m, fp_io_demo());
         portEXIT_CRITICAL(&s_lock);
         fp_io_led_set_in_trip(trip_running(fp_telemetry_trip_state()));
 
@@ -223,7 +307,7 @@ static void summary_task(void *arg)
         s.yaw_rate_dps = w.yaw_rate_dps;
         s.samples = w.samples;
         s.has_gps = fresh_fix(&s.gps);
-        s.ignition = fp_io_ignition();
+        s.ignition = fp_telemetry_ignition();
         s.trip_state = st;
         s.trip_seq = trip_running(st) ? fp_telemetry_trip_seq() : 0;
         s.calibrated = fp_motion_calibrated();

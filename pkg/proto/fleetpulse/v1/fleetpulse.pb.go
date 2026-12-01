@@ -346,6 +346,62 @@ func (CommandType) EnumDescriptor() ([]byte, []int) {
 	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{4}
 }
 
+// Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).
+type CommandError int32
+
+const (
+	CommandError_COMMAND_ERROR_UNSPECIFIED CommandError = 0 // no error
+	CommandError_MALFORMED                 CommandError = 1 // the Command did not decode
+	CommandError_UNSUPPORTED               CommandError = 2 // not implemented in this firmware
+	CommandError_INVALID_ARGUMENT          CommandError = 3
+	CommandError_NOT_ALLOWED               CommandError = 4 // refused in the current state (e.g. DIP has priority, demo only)
+)
+
+// Enum value maps for CommandError.
+var (
+	CommandError_name = map[int32]string{
+		0: "COMMAND_ERROR_UNSPECIFIED",
+		1: "MALFORMED",
+		2: "UNSUPPORTED",
+		3: "INVALID_ARGUMENT",
+		4: "NOT_ALLOWED",
+	}
+	CommandError_value = map[string]int32{
+		"COMMAND_ERROR_UNSPECIFIED": 0,
+		"MALFORMED":                 1,
+		"UNSUPPORTED":               2,
+		"INVALID_ARGUMENT":          3,
+		"NOT_ALLOWED":               4,
+	}
+)
+
+func (x CommandError) Enum() *CommandError {
+	p := new(CommandError)
+	*p = x
+	return p
+}
+
+func (x CommandError) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CommandError) Descriptor() protoreflect.EnumDescriptor {
+	return file_fleetpulse_v1_fleetpulse_proto_enumTypes[5].Descriptor()
+}
+
+func (CommandError) Type() protoreflect.EnumType {
+	return &file_fleetpulse_v1_fleetpulse_proto_enumTypes[5]
+}
+
+func (x CommandError) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CommandError.Descriptor instead.
+func (CommandError) EnumDescriptor() ([]byte, []int) {
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{5}
+}
+
 type GpsFix struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Lat           float64                `protobuf:"fixed64,1,opt,name=lat,proto3" json:"lat,omitempty"`
@@ -1087,7 +1143,7 @@ type CommandResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Type          CommandType            `protobuf:"varint,1,opt,name=type,proto3,enum=fleetpulse.v1.CommandType" json:"type,omitempty"`
 	Ok            bool                   `protobuf:"varint,2,opt,name=ok,proto3" json:"ok,omitempty"`
-	ErrorCode     uint32                 `protobuf:"varint,3,opt,name=error_code,json=errorCode,proto3" json:"error_code,omitempty"`
+	ErrorCode     CommandError           `protobuf:"varint,3,opt,name=error_code,json=errorCode,proto3,enum=fleetpulse.v1.CommandError" json:"error_code,omitempty"`
 	Message       string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1137,11 +1193,11 @@ func (x *CommandResult) GetOk() bool {
 	return false
 }
 
-func (x *CommandResult) GetErrorCode() uint32 {
+func (x *CommandResult) GetErrorCode() CommandError {
 	if x != nil {
 		return x.ErrorCode
 	}
-	return 0
+	return CommandError_COMMAND_ERROR_UNSPECIFIED
 }
 
 func (x *CommandResult) GetMessage() string {
@@ -1400,12 +1456,12 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"event_type\x18\x06 \x01(\x0e2\x18.fleetpulse.v1.EventTypeR\teventType\x12\x1b\n" +
 	"\tperiod_ms\x18\a \x01(\rR\bperiodMs\x12\x1d\n" +
 	"\n" +
-	"driver_ref\x18\b \x01(\tR\tdriverRef\"\x88\x01\n" +
+	"driver_ref\x18\b \x01(\tR\tdriverRef\"\xa5\x01\n" +
 	"\rCommandResult\x12.\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1a.fleetpulse.v1.CommandTypeR\x04type\x12\x0e\n" +
-	"\x02ok\x18\x02 \x01(\bR\x02ok\x12\x1d\n" +
+	"\x02ok\x18\x02 \x01(\bR\x02ok\x12:\n" +
 	"\n" +
-	"error_code\x18\x03 \x01(\rR\terrorCode\x12\x18\n" +
+	"error_code\x18\x03 \x01(\x0e2\x1b.fleetpulse.v1.CommandErrorR\terrorCode\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\"\xa6\x02\n" +
 	"\x0eTelemetryBatch\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x1b\n" +
@@ -1466,7 +1522,13 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\x0eCMD_SET_DRIVER\x10\t\x12\x16\n" +
 	"\x12CMD_SET_THRESHOLDS\x10\n" +
 	"\x12\x14\n" +
-	"\x10CMD_SET_GPS_RATE\x10\vB\xaa\x01\n" +
+	"\x10CMD_SET_GPS_RATE\x10\v*t\n" +
+	"\fCommandError\x12\x1d\n" +
+	"\x19COMMAND_ERROR_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tMALFORMED\x10\x01\x12\x0f\n" +
+	"\vUNSUPPORTED\x10\x02\x12\x14\n" +
+	"\x10INVALID_ARGUMENT\x10\x03\x12\x0f\n" +
+	"\vNOT_ALLOWED\x10\x04B\xaa\x01\n" +
 	"\x11com.fleetpulse.v1B\x0fFleetpulseProtoP\x01Z/fleetpulse/pkg/proto/fleetpulse/v1;fleetpulsev1\xa2\x02\x03FXX\xaa\x02\rFleetpulse.V1\xca\x02\rFleetpulse\\V1\xe2\x02\x19Fleetpulse\\V1\\GPBMetadata\xea\x02\x0eFleetpulse::V1b\x06proto3"
 
 var (
@@ -1481,7 +1543,7 @@ func file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP() []byte {
 	return file_fleetpulse_v1_fleetpulse_proto_rawDescData
 }
 
-var file_fleetpulse_v1_fleetpulse_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_fleetpulse_v1_fleetpulse_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_fleetpulse_v1_fleetpulse_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_fleetpulse_v1_fleetpulse_proto_goTypes = []any{
 	(EventType)(0),         // 0: fleetpulse.v1.EventType
@@ -1489,33 +1551,35 @@ var file_fleetpulse_v1_fleetpulse_proto_goTypes = []any{
 	(Axis)(0),              // 2: fleetpulse.v1.Axis
 	(TripState)(0),         // 3: fleetpulse.v1.TripState
 	(CommandType)(0),       // 4: fleetpulse.v1.CommandType
-	(*GpsFix)(nil),         // 5: fleetpulse.v1.GpsFix
-	(*Summary)(nil),        // 6: fleetpulse.v1.Summary
-	(*Event)(nil),          // 7: fleetpulse.v1.Event
-	(*DeviceInfo)(nil),     // 8: fleetpulse.v1.DeviceInfo
-	(*OutboxStatus)(nil),   // 9: fleetpulse.v1.OutboxStatus
-	(*Command)(nil),        // 10: fleetpulse.v1.Command
-	(*CommandResult)(nil),  // 11: fleetpulse.v1.CommandResult
-	(*TelemetryBatch)(nil), // 12: fleetpulse.v1.TelemetryBatch
-	(*IngestAck)(nil),      // 13: fleetpulse.v1.IngestAck
+	(CommandError)(0),      // 5: fleetpulse.v1.CommandError
+	(*GpsFix)(nil),         // 6: fleetpulse.v1.GpsFix
+	(*Summary)(nil),        // 7: fleetpulse.v1.Summary
+	(*Event)(nil),          // 8: fleetpulse.v1.Event
+	(*DeviceInfo)(nil),     // 9: fleetpulse.v1.DeviceInfo
+	(*OutboxStatus)(nil),   // 10: fleetpulse.v1.OutboxStatus
+	(*Command)(nil),        // 11: fleetpulse.v1.Command
+	(*CommandResult)(nil),  // 12: fleetpulse.v1.CommandResult
+	(*TelemetryBatch)(nil), // 13: fleetpulse.v1.TelemetryBatch
+	(*IngestAck)(nil),      // 14: fleetpulse.v1.IngestAck
 }
 var file_fleetpulse_v1_fleetpulse_proto_depIdxs = []int32{
-	5,  // 0: fleetpulse.v1.Summary.gps:type_name -> fleetpulse.v1.GpsFix
+	6,  // 0: fleetpulse.v1.Summary.gps:type_name -> fleetpulse.v1.GpsFix
 	3,  // 1: fleetpulse.v1.Summary.trip_state:type_name -> fleetpulse.v1.TripState
 	0,  // 2: fleetpulse.v1.Event.type:type_name -> fleetpulse.v1.EventType
 	1,  // 3: fleetpulse.v1.Event.severity:type_name -> fleetpulse.v1.Severity
 	2,  // 4: fleetpulse.v1.Event.axis:type_name -> fleetpulse.v1.Axis
-	5,  // 5: fleetpulse.v1.Event.gps:type_name -> fleetpulse.v1.GpsFix
+	6,  // 5: fleetpulse.v1.Event.gps:type_name -> fleetpulse.v1.GpsFix
 	4,  // 6: fleetpulse.v1.Command.type:type_name -> fleetpulse.v1.CommandType
 	0,  // 7: fleetpulse.v1.Command.event_type:type_name -> fleetpulse.v1.EventType
 	4,  // 8: fleetpulse.v1.CommandResult.type:type_name -> fleetpulse.v1.CommandType
-	6,  // 9: fleetpulse.v1.TelemetryBatch.summaries:type_name -> fleetpulse.v1.Summary
-	7,  // 10: fleetpulse.v1.TelemetryBatch.events:type_name -> fleetpulse.v1.Event
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	5,  // 9: fleetpulse.v1.CommandResult.error_code:type_name -> fleetpulse.v1.CommandError
+	7,  // 10: fleetpulse.v1.TelemetryBatch.summaries:type_name -> fleetpulse.v1.Summary
+	8,  // 11: fleetpulse.v1.TelemetryBatch.events:type_name -> fleetpulse.v1.Event
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_fleetpulse_v1_fleetpulse_proto_init() }
@@ -1528,7 +1592,7 @@ func file_fleetpulse_v1_fleetpulse_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_fleetpulse_v1_fleetpulse_proto_rawDesc), len(file_fleetpulse_v1_fleetpulse_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,

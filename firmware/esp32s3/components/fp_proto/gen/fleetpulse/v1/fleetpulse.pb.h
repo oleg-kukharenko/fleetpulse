@@ -63,6 +63,15 @@ typedef enum _fleetpulse_v1_CommandType {
     fleetpulse_v1_CommandType_CMD_SET_GPS_RATE = 11
 } fleetpulse_v1_CommandType;
 
+/* Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12). */
+typedef enum _fleetpulse_v1_CommandError {
+    fleetpulse_v1_CommandError_COMMAND_ERROR_UNSPECIFIED = 0, /* no error */
+    fleetpulse_v1_CommandError_MALFORMED = 1, /* the Command did not decode */
+    fleetpulse_v1_CommandError_UNSUPPORTED = 2, /* not implemented in this firmware */
+    fleetpulse_v1_CommandError_INVALID_ARGUMENT = 3,
+    fleetpulse_v1_CommandError_NOT_ALLOWED = 4 /* refused in the current state (e.g. DIP has priority, demo only) */
+} fleetpulse_v1_CommandError;
+
 /* Struct definitions */
 typedef struct _fleetpulse_v1_GpsFix {
     double lat;
@@ -153,7 +162,7 @@ typedef struct _fleetpulse_v1_Command {
 typedef struct _fleetpulse_v1_CommandResult {
     fleetpulse_v1_CommandType type;
     bool ok;
-    uint32_t error_code;
+    fleetpulse_v1_CommandError error_code;
     char message[48];
 } fleetpulse_v1_CommandResult;
 
@@ -183,6 +192,10 @@ extern "C" {
 #define _fleetpulse_v1_CommandType_MAX fleetpulse_v1_CommandType_CMD_SET_GPS_RATE
 #define _fleetpulse_v1_CommandType_ARRAYSIZE ((fleetpulse_v1_CommandType)(fleetpulse_v1_CommandType_CMD_SET_GPS_RATE+1))
 
+#define _fleetpulse_v1_CommandError_MIN fleetpulse_v1_CommandError_COMMAND_ERROR_UNSPECIFIED
+#define _fleetpulse_v1_CommandError_MAX fleetpulse_v1_CommandError_NOT_ALLOWED
+#define _fleetpulse_v1_CommandError_ARRAYSIZE ((fleetpulse_v1_CommandError)(fleetpulse_v1_CommandError_NOT_ALLOWED+1))
+
 
 #define fleetpulse_v1_Summary_trip_state_ENUMTYPE fleetpulse_v1_TripState
 
@@ -196,6 +209,7 @@ extern "C" {
 #define fleetpulse_v1_Command_event_type_ENUMTYPE fleetpulse_v1_EventType
 
 #define fleetpulse_v1_CommandResult_type_ENUMTYPE fleetpulse_v1_CommandType
+#define fleetpulse_v1_CommandResult_error_code_ENUMTYPE fleetpulse_v1_CommandError
 
 
 /* Initializer values for message structs */
@@ -205,14 +219,14 @@ extern "C" {
 #define fleetpulse_v1_DeviceInfo_init_default    {"", "", "", 0, "", 0, 0, 0, 0}
 #define fleetpulse_v1_OutboxStatus_init_default  {0, 0, 0, 0, 0}
 #define fleetpulse_v1_Command_init_default       {_fleetpulse_v1_CommandType_MIN, 0, 0, 0, "", _fleetpulse_v1_EventType_MIN, 0, ""}
-#define fleetpulse_v1_CommandResult_init_default {_fleetpulse_v1_CommandType_MIN, 0, 0, ""}
+#define fleetpulse_v1_CommandResult_init_default {_fleetpulse_v1_CommandType_MIN, 0, _fleetpulse_v1_CommandError_MIN, ""}
 #define fleetpulse_v1_GpsFix_init_zero           {0, 0, 0, 0, 0, 0, 0, 0}
 #define fleetpulse_v1_Summary_init_zero          {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0}
 #define fleetpulse_v1_Event_init_zero            {0, 0, 0, _fleetpulse_v1_EventType_MIN, _fleetpulse_v1_Severity_MIN, 0, 0, _fleetpulse_v1_Axis_MIN, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, "", 0}
 #define fleetpulse_v1_DeviceInfo_init_zero       {"", "", "", 0, "", 0, 0, 0, 0}
 #define fleetpulse_v1_OutboxStatus_init_zero     {0, 0, 0, 0, 0}
 #define fleetpulse_v1_Command_init_zero          {_fleetpulse_v1_CommandType_MIN, 0, 0, 0, "", _fleetpulse_v1_EventType_MIN, 0, ""}
-#define fleetpulse_v1_CommandResult_init_zero    {_fleetpulse_v1_CommandType_MIN, 0, 0, ""}
+#define fleetpulse_v1_CommandResult_init_zero    {_fleetpulse_v1_CommandType_MIN, 0, _fleetpulse_v1_CommandError_MIN, ""}
 
 /* Field tags (for use in manual encoding/decoding) */
 #define fleetpulse_v1_GpsFix_lat_tag             1
@@ -380,7 +394,7 @@ X(a, STATIC,   SINGULAR, STRING,   driver_ref,        8)
 #define fleetpulse_v1_CommandResult_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    type,              1) \
 X(a, STATIC,   SINGULAR, BOOL,     ok,                2) \
-X(a, STATIC,   SINGULAR, UINT32,   error_code,        3) \
+X(a, STATIC,   SINGULAR, UENUM,    error_code,        3) \
 X(a, STATIC,   SINGULAR, STRING,   message,           4)
 #define fleetpulse_v1_CommandResult_CALLBACK NULL
 #define fleetpulse_v1_CommandResult_DEFAULT NULL
@@ -404,7 +418,7 @@ extern const pb_msgdesc_t fleetpulse_v1_CommandResult_msg;
 
 /* Maximum encoded size of messages (where known) */
 #define FLEETPULSE_V1_FLEETPULSE_V1_FLEETPULSE_PB_H_MAX_SIZE fleetpulse_v1_Summary_size
-#define fleetpulse_v1_CommandResult_size         59
+#define fleetpulse_v1_CommandResult_size         55
 #define fleetpulse_v1_Command_size               56
 #define fleetpulse_v1_DeviceInfo_size            90
 #define fleetpulse_v1_Event_size                 121

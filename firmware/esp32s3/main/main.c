@@ -8,6 +8,7 @@
 
 #include "fp_ble.h"
 #include "fp_config_gen.h"
+#include "fp_control.h"
 #include "fp_gps.h"
 #include "fp_imu.h"
 #include "fp_io.h"
@@ -52,7 +53,7 @@ static void on_io(const fp_io_event_t *e, void *ctx)
     (void)ctx;
     switch (e->type) {
     case FP_IO_IGNITION:
-        fp_telemetry_ignition(e->on);
+        fp_telemetry_dip_ignition(e->on);
         break;
     case FP_IO_DEMO:
         ESP_LOGI(TAG, "DEMO %s", e->on ? "ON" : "OFF");
@@ -81,6 +82,16 @@ static void on_calibration(calib_result_t r, void *ctx)
     fp_io_led_flash(r == CALIB_OK ? FP_LED_FLASH_CALIBRATED : FP_LED_FLASH_CALIBRATION_FAILED);
 }
 
+static void on_outbox(fp_outbox_kind_t kind, uint32_t seq, const uint8_t *data, uint16_t len, void *ctx)
+{
+    (void)kind;
+    (void)seq;
+    (void)data;
+    (void)len;
+    (void)ctx;
+    fp_ble_outbox_changed();
+}
+
 static void nvs_init(void)
 {
     esp_err_t err = nvs_flash_init();
@@ -107,6 +118,7 @@ void app_main(void)
     /* Order: storage first, so that DEVICE_BOOT is the first event of the
      * boot and no report (e.g. the switch positions at start) is lost. */
     ESP_ERROR_CHECK(fp_outbox_start());
+    fp_outbox_set_listener(on_outbox, NULL);
     const fp_motion_callbacks_t motion = {.on_event = on_motion_event, .on_calibration = on_calibration};
     ESP_ERROR_CHECK(fp_motion_start(&motion));
     ESP_ERROR_CHECK(fp_telemetry_start());
@@ -115,5 +127,10 @@ void app_main(void)
     start_optional("IMU", fp_imu_start(fp_motion_imu_sink, NULL));
     start_optional("GPS", fp_gps_start());
 
-    ESP_ERROR_CHECK(fp_ble_start(on_ble_state, NULL));
+    const fp_ble_callbacks_t ble = {
+        .on_state = on_ble_state,
+        .device_info = fp_control_device_info,
+        .on_command = fp_control_command,
+    };
+    ESP_ERROR_CHECK(fp_ble_start(&ble));
 }

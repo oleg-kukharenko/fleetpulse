@@ -24,6 +24,7 @@ tasks:                   # FreeRTOS placement: core, priority, stack
   gps:     {core: 1, priority: 10, stack_bytes: 4096}
   io:      {core: 1, priority: 10, stack_bytes: 3072}
   summary: {core: 1, priority: 8,  stack_bytes: 6144}
+  ble_tx:  {core: 0, priority: 9,  stack_bytes: 4096}   # next to the NimBLE host
 
 i2c:
   port: 0

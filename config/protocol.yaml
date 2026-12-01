@@ -17,11 +17,15 @@ ble:
     debug_stream:   45730008-9a70-41dd-81d8-ae393c8b5e0b   # P2
   mtu:
     preferred: 247
-    min: 128                          # below this the device fragments payloads
+    min: 128                          # ТЗ minimum; the firmware checks message sizes against preferred at build time
   advertising:
     fast_interval_ms: 100
     fast_duration_ms: 30000
     slow_interval_ms: 500
+  stream:                             # outbox -> phone (events indicate, summaries notify)
+    indicate_timeout_ms: 2000         # no confirmation: the link is gone, resend after reconnect
+    busy_retry_ms: 20                 # controller out of buffers: try the notification again
+    status_period_ms: 5000            # OutboxStatus notify while subscribed
   connection:
     interval_min_ms: 30
     interval_max_ms: 50
