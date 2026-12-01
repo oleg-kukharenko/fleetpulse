@@ -93,6 +93,16 @@
     for (const [id, g] of glides) g.marker.setIcon(icon(id));
   });
 
+  // A selected vehicle outside the view: the map flies to it.
+  $effect(() => {
+    const id = fleet.selected;
+    if (!map || !id) return;
+    const s = fleet.last[id];
+    if (s?.lat === undefined || s.lon === undefined) return;
+    const here = L.latLng(s.lat, s.lon);
+    if (!map.getBounds().contains(here)) map.flyTo(here, map.getZoom());
+  });
+
   // Trail of the selected vehicle.
   $effect(() => {
     if (!map) return;

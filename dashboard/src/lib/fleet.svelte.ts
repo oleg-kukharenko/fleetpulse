@@ -69,12 +69,12 @@ export class Fleet {
   }
 
   /** Acknowledge (admin); returns an error text or null. */
-  async ack(id: string, password: string): Promise<string | null> {
+  async ack(id: string, password?: string): Promise<string | null> {
     const r = await fetch(`${dashboard.api.alerts_path}/${id}/ack`, {
       method: 'POST',
-      headers: { 'X-Admin-Password': password },
+      headers: password ? { 'X-Admin-Password': password } : {},
     });
-    if (r.status === 401) return 'Wrong admin password';
+    if (r.status === 401) return 'unauthorized';
     if (!r.ok) return `Acknowledge failed: HTTP ${r.status}`;
     this.alerts = this.alerts.filter((a) => a.id !== id);
     return null;

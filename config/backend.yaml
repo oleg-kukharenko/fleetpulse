@@ -59,6 +59,7 @@ scoring:                           # score = clamp(100 - scale * penalty / max(h
     OVERREV: 3
 
 alerts:
+  ack_requires_admin: false        # true: Ack asks for the admin password (production)
   offline_check_ms: 10000          # how often the offline rules run
   list_max_rows: 200
   rules:

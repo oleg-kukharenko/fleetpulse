@@ -69,7 +69,7 @@ func run(dir, env string) error {
 	dispatcher := &notify.Dispatcher{Channels: []notify.Channel{notify.WS{Hub: hub}}}
 	engine := &alerts.Engine{Pool: pool, Rules: cfg.Alerts.Rules, Notify: dispatcher, Now: time.Now}
 	go engine.RunOffline(ctx, time.Duration(cfg.Alerts.OfflineCheckMs)*time.Millisecond)
-	alertsH := &httpx.AlertsHandler{Pool: pool, AdminHash: cfg.Auth.AdminPasswordHash,
+	alertsH := &httpx.AlertsHandler{Pool: pool, AdminHash: cfg.Auth.AdminPasswordHash, RequireAdmin: cfg.Alerts.AckRequiresAdmin,
 		MaxRows: int32(cfg.Alerts.ListMaxRows), Notify: dispatcher}
 	ingestH := &httpx.IngestHandler{
 		Service: ingest.NewService(pool, cfg.Ingest.AutoRegister), Tokens: cfg.Auth.Tokens(),

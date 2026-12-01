@@ -43,7 +43,6 @@
       {#if fleet.selected}
         <VehiclePanel {fleet} id={fleet.selected} />
       {/if}
-      <AlertsPanel {fleet} />
       <section>
         <h2 class="mb-1 text-xs font-semibold tracking-wide text-hint">FLEET</h2>
         <ul>
@@ -64,6 +63,7 @@
           {/each}
         </ul>
       </section>
+      <AlertsPanel {fleet} />
       <section>
         <h2 class="mb-1 text-xs font-semibold tracking-wide text-hint">LIVE EVENTS</h2>
         <ul class="text-sm">

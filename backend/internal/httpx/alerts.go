@@ -22,10 +22,11 @@ const AdminHeader = "X-Admin-Password"
 
 // AlertsHandler serves the alert list and acknowledgements.
 type AlertsHandler struct {
-	Pool      *pgxpool.Pool
-	AdminHash string
-	MaxRows   int32
-	Notify    *notify.Dispatcher
+	Pool         *pgxpool.Pool
+	AdminHash    string
+	RequireAdmin bool // alerts.ack_requires_admin
+	MaxRows      int32
+	Notify       *notify.Dispatcher
 }
 
 // admin checks the admin password against the bcrypt hash from the environment.
@@ -54,7 +55,7 @@ func (h *AlertsHandler) List(w http.ResponseWriter, r *http.Request) {
 
 // Ack serves POST /api/v1/alerts/{id}/ack (admin); repeating it is harmless.
 func (h *AlertsHandler) Ack(w http.ResponseWriter, r *http.Request) {
-	if !h.admin(r) {
+	if h.RequireAdmin && !h.admin(r) {
 		writeProblem(w, http.StatusUnauthorized, "admin password required")
 		return
 	}
