@@ -41,6 +41,7 @@ imu:
   accel_dlpf_cfg: 3            # on-chip DLPF ≈ 50 Hz: anti-alias, keeps impact peaks
   gyro_dlpf_cfg: 3             # ≈ 51 Hz
   reset_delay_ms: 100
+  data_ready_timeout_ms: 200     # after configuration: first valid sample (accel/gyro start-up)
   error_reinit_count: 3        # consecutive I2C errors before a bus re-init
   ring_s: 60                   # raw sample ring in PSRAM
   rate_log_period_ms: 5000
@@ -54,6 +55,7 @@ gps:
   silence_timeout_ms: 5000         # no valid sentence this long -> autobaud again
   status_log_period_ms: 5000
   log_first_lines: 10              # after each autobaud lock: bring-up diagnostics
+  fix_max_age_ms: 3000             # an older fix is not attached to events and summaries
   demo_track:                      # DIP-2 ON and no fix: synthetic circle
     no_fix_timeout_ms: 10000
     radius_m: 300
@@ -91,22 +93,22 @@ motion:                            # input of the trip state machine
   stationary_speed_mps: 0.5
 
 trip:
+  tick_ms: 100                     # trip_task evaluation period
   stop_timeout_ms: 60000
   stop_timeout_demo_ms: 10000
   stationary_timeout_ms: 1800000   # IN_TRIP and stationary this long -> TRIP_END(TIMEOUT)
   stationary_timeout_demo_ms: 120000
 
 summary:
+  log_every: 10                    # console line every N summaries (bench)
   period_ms: 1000
   period_min_ms: 1000
   period_max_ms: 5000
   idle_period_ms: 5000
 
-outbox:
+outbox:                            # slot sizes follow the nanopb maximum message sizes
   event_capacity: 1000
-  event_record_bytes: 64
   summary_capacity: 7200           # 2 h at 1 s
-  summary_record_bytes: 128
   seq_persist_every: 32            # NVS write period; after reboot start at saved + this
 
 io:

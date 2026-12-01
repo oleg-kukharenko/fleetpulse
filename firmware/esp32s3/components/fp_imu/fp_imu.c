@@ -159,6 +159,7 @@ esp_err_t fp_imu_start(fp_imu_sink_t sink, void *ctx)
     s_cfg.accel_dlpf_cfg = FP_CFG_DEVICE_IMU_ACCEL_DLPF_CFG;
     s_cfg.gyro_dlpf_cfg = FP_CFG_DEVICE_IMU_GYRO_DLPF_CFG;
     s_cfg.reset_delay_ms = FP_CFG_DEVICE_IMU_RESET_DELAY_MS;
+    s_cfg.data_ready_timeout_ms = FP_CFG_DEVICE_IMU_DATA_READY_TIMEOUT_MS;
 
     s_ring = heap_caps_calloc(RING_LEN, sizeof *s_ring, MALLOC_CAP_SPIRAM);
     ESP_RETURN_ON_FALSE(s_ring, ESP_ERR_NO_MEM, TAG, "PSRAM ring of %d samples", RING_LEN);

@@ -1,6 +1,9 @@
 #include "icm20948.h"
 
+#include <inttypes.h>
+
 #include "esp_check.h"
+#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -14,6 +17,7 @@ static const char *TAG = "icm20948";
 #define B0_WHO_AM_I 0x00
 #define B0_PWR_MGMT_1 0x06
 #define B0_PWR_MGMT_2 0x07
+#define B0_INT_STATUS_1 0x1A /* bit 0: RAW_DATA_0_RDY_INT */
 #define B0_ACCEL_XOUT_H 0x2D /* ..TEMP_OUT_L 0x3A: 14 bytes */
 /* bank 2 */
 #define B2_GYRO_SMPLRT_DIV 0x00
@@ -103,7 +107,20 @@ esp_err_t icm20948_configure(icm20948_t *imu, const icm20948_config_t *cfg)
     ESP_RETURN_ON_ERROR(write_reg(imu, 2, B2_ACCEL_CONFIG,
                                   (uint8_t)(cfg->accel_dlpf_cfg << 3 | cfg->accel_fs_sel << 1 | CONFIG_FCHOICE_DLPF)),
                         TAG, "accel config");
-    return select_bank(imu, 0); /* reads happen in bank 0 */
+    ESP_RETURN_ON_ERROR(select_bank(imu, 0), TAG, "bank 0"); /* reads happen in bank 0 */
+
+    for (uint32_t waited = 0;; waited++) {
+        uint8_t status = 0;
+        ESP_RETURN_ON_ERROR(read_regs(imu, 0, B0_INT_STATUS_1, &status, 1), TAG, "status");
+        if (status & 0x01) {
+            return ESP_OK;
+        }
+        if (waited >= cfg->data_ready_timeout_ms) {
+            ESP_LOGE(TAG, "no data ready within %" PRIu32 " ms", cfg->data_ready_timeout_ms);
+            return ESP_ERR_TIMEOUT;
+        }
+        vTaskDelay(pdMS_TO_TICKS(1));
+    }
 }
 
 static inline int16_t be16(const uint8_t *p)

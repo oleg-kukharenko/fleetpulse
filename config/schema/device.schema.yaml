@@ -87,7 +87,7 @@ properties:
   imu:
     type: object
     additionalProperties: false
-    required: [addresses, who_am_i, accel_range_g, gyro_range_dps, sample_rate_hz, accel_smplrt_div, gyro_smplrt_div, accel_dlpf_cfg, gyro_dlpf_cfg, reset_delay_ms, error_reinit_count, ring_s, rate_log_period_ms]
+    required: [addresses, who_am_i, accel_range_g, gyro_range_dps, sample_rate_hz, accel_smplrt_div, gyro_smplrt_div, accel_dlpf_cfg, gyro_dlpf_cfg, reset_delay_ms, data_ready_timeout_ms, error_reinit_count, ring_s, rate_log_period_ms]
     properties:
       addresses:
         type: array
@@ -103,6 +103,7 @@ properties:
       accel_dlpf_cfg: {type: integer, minimum: 0, maximum: 7}
       gyro_dlpf_cfg: {type: integer, minimum: 0, maximum: 7}
       reset_delay_ms: {$ref: "#/$defs/ms"}
+      data_ready_timeout_ms: {$ref: "#/$defs/ms"}
       error_reinit_count: {$ref: "#/$defs/count"}
       ring_s: {$ref: "#/$defs/count"}
       rate_log_period_ms: {$ref: "#/$defs/ms"}
@@ -110,7 +111,7 @@ properties:
   gps:
     type: object
     additionalProperties: false
-    required: [uart_port, baud_candidates, autobaud_probe_ms, rx_buffer_bytes, line_max_bytes, silence_timeout_ms, status_log_period_ms, log_first_lines, demo_track]
+    required: [uart_port, baud_candidates, autobaud_probe_ms, rx_buffer_bytes, line_max_bytes, silence_timeout_ms, status_log_period_ms, log_first_lines, fix_max_age_ms, demo_track]
     properties:
       uart_port: {enum: [1, 2]}
       baud_candidates:
@@ -124,6 +125,7 @@ properties:
       silence_timeout_ms: {$ref: "#/$defs/ms"}
       status_log_period_ms: {$ref: "#/$defs/ms"}
       log_first_lines: {type: integer, minimum: 0}
+      fix_max_age_ms: {$ref: "#/$defs/ms"}
       demo_track:
         type: object
         additionalProperties: false
@@ -183,8 +185,9 @@ properties:
   trip:
     type: object
     additionalProperties: false
-    required: [stop_timeout_ms, stop_timeout_demo_ms, stationary_timeout_ms, stationary_timeout_demo_ms]
+    required: [tick_ms, stop_timeout_ms, stop_timeout_demo_ms, stationary_timeout_ms, stationary_timeout_demo_ms]
     properties:
+      tick_ms: {$ref: "#/$defs/ms"}
       stop_timeout_ms: {$ref: "#/$defs/ms"}
       stop_timeout_demo_ms: {$ref: "#/$defs/ms"}
       stationary_timeout_ms: {$ref: "#/$defs/ms"}
@@ -193,8 +196,9 @@ properties:
   summary:
     type: object
     additionalProperties: false
-    required: [period_ms, period_min_ms, period_max_ms, idle_period_ms]
+    required: [log_every, period_ms, period_min_ms, period_max_ms, idle_period_ms]
     properties:
+      log_every: {$ref: "#/$defs/count"}
       period_ms: {$ref: "#/$defs/ms"}
       period_min_ms: {$ref: "#/$defs/ms"}
       period_max_ms: {$ref: "#/$defs/ms"}
@@ -203,12 +207,10 @@ properties:
   outbox:
     type: object
     additionalProperties: false
-    required: [event_capacity, event_record_bytes, summary_capacity, summary_record_bytes, seq_persist_every]
+    required: [event_capacity, summary_capacity, seq_persist_every]
     properties:
       event_capacity: {$ref: "#/$defs/count"}
-      event_record_bytes: {$ref: "#/$defs/count"}
       summary_capacity: {$ref: "#/$defs/count"}
-      summary_record_bytes: {$ref: "#/$defs/count"}
       seq_persist_every: {$ref: "#/$defs/count"}
 
   io:

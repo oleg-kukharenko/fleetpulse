@@ -12,6 +12,8 @@
 #include "fp_imu.h"
 #include "fp_io.h"
 #include "fp_motion.h"
+#include "fp_outbox.h"
+#include "fp_telemetry.h"
 
 static const char *TAG = "main";
 
@@ -50,7 +52,7 @@ static void on_io(const fp_io_event_t *e, void *ctx)
     (void)ctx;
     switch (e->type) {
     case FP_IO_IGNITION:
-        ESP_LOGI(TAG, "IGNITION %s", e->on ? "ON" : "OFF");
+        fp_telemetry_ignition(e->on);
         break;
     case FP_IO_DEMO:
         ESP_LOGI(TAG, "DEMO %s", e->on ? "ON" : "OFF");
@@ -66,14 +68,15 @@ static void on_io(const fp_io_event_t *e, void *ctx)
 static void on_motion_event(const det_event_t *e, void *ctx)
 {
     (void)ctx;
-    ESP_LOGI(TAG, "EVENT %s %s peak %.2f g, %lu ms", EVENT_NAMES[e->type], e->severity == DET_CRITICAL ? "CRITICAL" : "WARN",
-             e->peak_g, (unsigned long)e->duration_ms);
+    ESP_LOGI(TAG, "%s %s", EVENT_NAMES[e->type], e->severity == DET_CRITICAL ? "CRITICAL" : "WARN");
+    fp_telemetry_detection(e);
     fp_io_led_flash(FP_LED_FLASH_EVENT);
 }
 
 static void on_calibration(calib_result_t r, void *ctx)
 {
     (void)ctx;
+    fp_telemetry_calibration(r);
     fp_io_led_set_calibrated(fp_motion_calibrated());
     fp_io_led_flash(r == CALIB_OK ? FP_LED_FLASH_CALIBRATED : FP_LED_FLASH_CALIBRATION_FAILED);
 }
@@ -101,10 +104,13 @@ static void start_optional(const char *what, esp_err_t err)
 void app_main(void)
 {
     nvs_init();
-    ESP_ERROR_CHECK(fp_io_start(on_io, NULL));
-
+    /* Order: storage first, so that DEVICE_BOOT is the first event of the
+     * boot and no report (e.g. the switch positions at start) is lost. */
+    ESP_ERROR_CHECK(fp_outbox_start());
     const fp_motion_callbacks_t motion = {.on_event = on_motion_event, .on_calibration = on_calibration};
     ESP_ERROR_CHECK(fp_motion_start(&motion));
+    ESP_ERROR_CHECK(fp_telemetry_start());
+    ESP_ERROR_CHECK(fp_io_start(on_io, NULL));
     fp_io_led_set_calibrated(fp_motion_calibrated());
     start_optional("IMU", fp_imu_start(fp_motion_imu_sink, NULL));
     start_optional("GPS", fp_gps_start());

@@ -44,3 +44,11 @@ fp_host_test(test_proto
             ${PROTO}/nanopb/pb_common.c ${PROTO}/nanopb/pb_encode.c ${PROTO}/nanopb/pb_decode.c
     INCLUDES ${PROTO}/gen ${PROTO}/nanopb)
 target_compile_definitions(test_proto PRIVATE GOLDEN="${CMAKE_CURRENT_LIST_DIR}/../../../proto/testdata/golden")
+
+fp_host_test(test_trip
+    SOURCES test_trip.c ${COMPONENTS}/fp_motion/trip_fsm.c
+    INCLUDES ${COMPONENTS}/fp_motion/include ${COMPONENTS}/fp_config/include)
+
+fp_host_test(test_ring
+    SOURCES test_ring.c ${COMPONENTS}/fp_outbox/ring.c
+    INCLUDES ${COMPONENTS}/fp_outbox/include)
