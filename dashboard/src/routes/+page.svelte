@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import AlertsPanel from '#lib/AlertsPanel.svelte';
   import FleetMap from '#lib/FleetMap.svelte';
+  import Toasts from '#lib/Toasts.svelte';
   import VehiclePanel from '#lib/VehiclePanel.svelte';
   import { severityColor, statusColor } from '#lib/colors.ts';
   import { Fleet } from '#lib/fleet.svelte.ts';
@@ -12,13 +14,15 @@
   const statuses = $derived(fleet.list.map((v) => fleet.statusOf(v.id)));
   const online = $derived(statuses.filter((s) => s !== 'offline').length);
   const inTrip = $derived(statuses.filter((s) => s === 'trip' || s === 'alarm').length);
-  const critical = $derived(fleet.recent.filter((e) => e.severity === 'CRITICAL').length);
+  const openAlerts = $derived(fleet.alerts.length);
+  const critical = $derived(fleet.alerts.filter((a) => a.severity === 'CRITICAL').length);
   const nameOf = (id: string) => {
     const v = fleet.vehicles[id];
     return v ? (v.is_simulated ? v.device_id : 'Real module') : '…';
   };
 </script>
 
+<Toasts {fleet} />
 <div class="flex h-screen flex-col">
   <header class="flex items-center gap-4 border-b border-line px-4 py-2">
     <img src="/favicon.svg" alt="" class="h-7 w-7" />
@@ -26,7 +30,7 @@
     <div class="ml-4 flex gap-3 text-sm">
       <span class="rounded bg-tile px-3 py-1">Online <b>{online}</b>/{fleet.list.length}</span>
       <span class="rounded bg-tile px-3 py-1">In trip <b>{inTrip}</b></span>
-      <span class="rounded bg-tile px-3 py-1" style={critical ? 'color:var(--fp-alarm)' : ''}>Critical <b>{critical}</b></span>
+      <span class="rounded bg-tile px-3 py-1" style={critical ? 'color:var(--fp-alarm)' : ''}>Alerts <b>{openAlerts}</b>{#if critical} · critical <b>{critical}</b>{/if}</span>
     </div>
     <span class="ml-auto text-xs" style="color:{fleet.connected ? 'var(--fp-primary)' : 'var(--fp-alarm)'}">
       {fleet.connected ? '● live' : '○ reconnecting'}
@@ -39,6 +43,7 @@
       {#if fleet.selected}
         <VehiclePanel {fleet} id={fleet.selected} />
       {/if}
+      <AlertsPanel {fleet} />
       <section>
         <h2 class="mb-1 text-xs font-semibold tracking-wide text-hint">FLEET</h2>
         <ul>

@@ -1,6 +1,6 @@
 import { dashboard } from './gen/config';
 import { insertSummary, status, trimWindow, type Status } from './fleet';
-import type { FleetEvent, Summary, Vehicle, WsMessage } from './types';
+import type { Alert, FleetEvent, Summary, Vehicle, WsMessage } from './types';
 
 /**
  * Live state of the fleet: vehicles from the REST API, then summaries and
@@ -15,6 +15,8 @@ export class Fleet {
   recent = $state<FleetEvent[]>([]);
   selected = $state<string | null>(null);
   connected = $state(false);
+  alerts = $state<Alert[]>([]); // open alerts, newest first
+  toasts = $state<Alert[]>([]);
   now = $state(Date.now());
 
   #ws: WebSocket | null = null;
@@ -38,6 +40,7 @@ export class Fleet {
 
   async start(): Promise<void> {
     await this.loadVehicles();
+    await this.loadAlerts();
     this.#connect();
     this.#timer = setInterval(() => (this.now = Date.now()), 1000);
   }
@@ -58,6 +61,27 @@ export class Fleet {
       if (!this.last[v.id] && v.last_seen_at && v.position) this.last[v.id] = seed(v);
     }
     this.vehicles = next;
+  }
+
+  async loadAlerts(): Promise<void> {
+    const r = await fetch(`${dashboard.api.alerts_path}?open=1`);
+    if (r.ok) this.alerts = ((await r.json()) as { alerts: Alert[] }).alerts;
+  }
+
+  /** Acknowledge (admin); returns an error text or null. */
+  async ack(id: string, password: string): Promise<string | null> {
+    const r = await fetch(`${dashboard.api.alerts_path}/${id}/ack`, {
+      method: 'POST',
+      headers: { 'X-Admin-Password': password },
+    });
+    if (r.status === 401) return 'Wrong admin password';
+    if (!r.ok) return `Acknowledge failed: HTTP ${r.status}`;
+    this.alerts = this.alerts.filter((a) => a.id !== id);
+    return null;
+  }
+
+  dismissToast(id: string): void {
+    this.toasts = this.toasts.filter((t) => t.id !== id);
   }
 
   async select(id: string | null): Promise<void> {
@@ -92,6 +116,17 @@ export class Fleet {
   }
 
   #onMessage(m: WsMessage): void {
+    if (m.type === 'alert') {
+      const a = m.data;
+      this.alerts = [a, ...this.alerts];
+      this.toasts = [a, ...this.toasts].slice(0, dashboard.alerts.max_toasts);
+      setTimeout(() => this.dismissToast(a.id), dashboard.alerts.toast_ms);
+      return;
+    }
+    if (m.type === 'alert_update') {
+      if (m.data.acked_at) this.alerts = this.alerts.filter((a) => a.id !== m.data.id);
+      return;
+    }
     if (m.type === 'summary') {
       const s = m.data;
       if (!this.vehicles[s.vehicle_id]) void this.loadVehicles(); // a new vehicle registered

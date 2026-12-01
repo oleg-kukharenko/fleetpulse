@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse owner dashboard
 type: object
 additionalProperties: false
-required: [api, map, chart, fleet]
+required: [api, map, chart, alerts, fleet]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -12,10 +12,11 @@ properties:
   api:
     type: object
     additionalProperties: false
-    required: [vehicles_path, ws_path, ws_reconnect_ms]
+    required: [vehicles_path, ws_path, alerts_path, ws_reconnect_ms]
     properties:
       vehicles_path: {$ref: "#/$defs/path"}
       ws_path: {$ref: "#/$defs/path"}
+      alerts_path: {$ref: "#/$defs/path"}
       ws_reconnect_ms: {$ref: "#/$defs/ms"}
   map:
     type: object
@@ -42,6 +43,13 @@ properties:
     properties:
       window_ms: {$ref: "#/$defs/ms"}
       g_limit: {type: number, exclusiveMinimum: 0}
+  alerts:
+    type: object
+    additionalProperties: false
+    required: [toast_ms, max_toasts]
+    properties:
+      toast_ms: {$ref: "#/$defs/ms"}
+      max_toasts: {type: integer, minimum: 1}
   fleet:
     type: object
     additionalProperties: false

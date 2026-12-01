@@ -30,13 +30,15 @@
       color: { legend: true, domain: ['longitudinal', 'lateral'], range: [brand.chart.series_primary, brand.chart.series_secondary] },
       marks: [
         Plot.ruleY([0], { stroke: brand.chart.grid }),
+        // event markers under the data: a thin dashed line and the label on top
+        Plot.ruleX(detections, { x: 't', stroke: 'color', strokeWidth: 1, strokeOpacity: 0.6, strokeDasharray: '3,3' }),
+        Plot.text(detections, { x: 't', y: lim, text: 'label', fill: 'color', dy: -4, fontSize: 10, textAnchor: 'start', dx: 3 }),
         // one vertical min–max segment per 1 s window: a short peak stays visible at any zoom
         Plot.ruleX(rows, { x: 't', y1: 'lonMin', y2: 'lonMax', stroke: brand.chart.series_primary, strokeOpacity: 0.55, strokeWidth: 2 }),
         Plot.ruleX(rows, { x: 't', y1: 'latMin', y2: 'latMax', stroke: brand.chart.series_secondary, strokeOpacity: 0.7, strokeWidth: 2 }),
         Plot.lineY(rows, { x: 't', y: 'lonMean', stroke: brand.chart.series_primary, strokeWidth: 1.5 }),
         Plot.lineY(rows, { x: 't', y: 'latMean', stroke: brand.chart.series_secondary, strokeWidth: 1.5 }),
-        Plot.ruleX(detections, { x: 't', stroke: 'color', strokeWidth: 2 }),
-        Plot.text(detections, { x: 't', y: lim, text: 'label', fill: 'color', dy: -4, fontSize: 10, textAnchor: 'start', dx: 3 }),
+
         Plot.dot(rows.filter((r) => r.peak > lim), { x: 't', y: lim, fill: brand.chart.danger, r: 3 }),
       ],
     });

@@ -19,11 +19,13 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"fleetpulse/backend/internal/alerts"
 	"fleetpulse/backend/internal/config"
 	"fleetpulse/backend/internal/db"
 	"fleetpulse/backend/internal/httpx"
 	"fleetpulse/backend/internal/ingest"
 	"fleetpulse/backend/internal/live"
+	"fleetpulse/backend/internal/notify"
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
 
@@ -64,10 +66,19 @@ func run(dir, env string) error {
 	}
 	releases := &httpx.ReleasesHandler{Dir: cfg.Releases.Dir}
 	hub := live.NewHub(cfg.Live.ClientQueueLen, time.Duration(cfg.Live.WriteTimeoutMs)*time.Millisecond)
+	dispatcher := &notify.Dispatcher{Channels: []notify.Channel{notify.WS{Hub: hub}}}
+	engine := &alerts.Engine{Pool: pool, Rules: cfg.Alerts.Rules, Notify: dispatcher, Now: time.Now}
+	go engine.RunOffline(ctx, time.Duration(cfg.Alerts.OfflineCheckMs)*time.Millisecond)
+	alertsH := &httpx.AlertsHandler{Pool: pool, AdminHash: cfg.Auth.AdminPasswordHash,
+		MaxRows: int32(cfg.Alerts.ListMaxRows), Notify: dispatcher}
 	ingestH := &httpx.IngestHandler{
 		Service: ingest.NewService(pool, cfg.Ingest.AutoRegister), Tokens: cfg.Auth.Tokens(),
 		MaxBytes: int64(cfg.Ingest.MaxBodyBytes),
-		OnStored: func(res *ingest.Result, b *fpv1.TelemetryBatch) { publish(hub, res, b) },
+		OnStored: func(res *ingest.Result, b *fpv1.TelemetryBatch) {
+			events := publish(hub, res, b)
+			// after the response path: the gateway does not wait for the rules
+			go engine.OnEvents(context.WithoutCancel(ctx), events)
+		},
 	}
 
 	r := chi.NewRouter()
@@ -80,6 +91,8 @@ func run(dir, env string) error {
 		r.Get("/ws", hub.ServeHTTP)
 		r.Get("/vehicles/{id}/summaries", history.Summaries)
 		r.Get("/vehicles/{id}/events", history.Events)
+		r.Get("/alerts", alertsH.List)
+		r.Post("/alerts/{id}/ack", alertsH.Ack)
 		r.Get("/app/version", releases.Version)
 		r.Get("/app/apk/{file}", releases.APK)
 	})
@@ -109,7 +122,7 @@ func run(dir, env string) error {
 
 // publish sends what a batch added to the dashboards: new summaries (map,
 // IMU chart) and new events; replays are not re-broadcast.
-func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) {
+func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) []alerts.Event {
 	for _, s := range res.NewSummaries {
 		hub.Publish(live.Message{Type: "summary", Data: live.NewSummary(res.VehicleID, s.Time, s.Summary)})
 	}
@@ -117,13 +130,18 @@ func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) {
 	for _, e := range b.Events {
 		bySeq[int64(e.Seq)] = e
 	}
+	out := make([]alerts.Event, 0, len(res.NewEvents))
 	for _, row := range res.NewEvents {
 		ev := live.Event{ID: row.ID, VehicleID: res.VehicleID, Time: row.Time, Type: row.EventType, Severity: row.Severity}
 		if e := bySeq[row.DeviceSeq]; e != nil {
 			ev.PeakG, ev.Injected = e.PeakG, e.Injected
 		}
 		hub.Publish(live.Message{Type: "event", Data: ev})
+		out = append(out, alerts.Event{ID: ev.ID, VehicleID: ev.VehicleID, DeviceID: b.DeviceId, Time: ev.Time,
+			Type: ev.Type, Severity: ev.Severity, PeakG: ev.PeakG, Injected: ev.Injected,
+			Simulated: b.Gateway == ingest.GatewaySimulator})
 	}
+	return out
 }
 
 func setupLog(c config.Log) error {

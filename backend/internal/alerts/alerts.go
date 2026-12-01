@@ -1,0 +1,166 @@
+// Package alerts turns stored events into alerts by the rules of
+// config/backend.yaml (ТЗ §8.6): event, burst, offline. Detection stays on
+// the device; here only the fleet-level rules run.
+package alerts
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"fleetpulse/backend/internal/config"
+	"fleetpulse/backend/internal/notify"
+	"fleetpulse/backend/internal/store"
+	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
+)
+
+// Event is a new stored event to evaluate.
+type Event struct {
+	ID        uuid.UUID
+	VehicleID uuid.UUID
+	DeviceID  string
+	Time      time.Time
+	Type      string
+	Severity  string
+	PeakG     float32
+	Injected  bool
+	Simulated bool
+}
+
+var severityRank = map[string]int{"INFO": 1, "WARN": 2, "CRITICAL": 3}
+
+// Engine evaluates the rules and hands new alerts to the dispatcher.
+type Engine struct {
+	Pool      *pgxpool.Pool
+	Rules     []config.AlertRule
+	Notify    *notify.Dispatcher
+	Simulated func(vehicle uuid.UUID) bool
+	Now       func() time.Time
+}
+
+// OnEvents evaluates the event and burst rules for new events of one batch.
+func (e *Engine) OnEvents(ctx context.Context, events []Event) {
+	for _, ev := range events {
+		for _, r := range e.Rules {
+			if !slices.Contains(r.EventTypes, ev.Type) {
+				continue
+			}
+			var err error
+			switch r.Kind {
+			case "event":
+				if severityRank[ev.Severity] >= severityRank[r.MinEventSeverity] {
+					err = e.raise(ctx, r, ev.VehicleID, ev.DeviceID, ev.Simulated, &ev.ID, message(r, ev))
+				}
+			case "burst":
+				err = e.burst(ctx, r, ev)
+			}
+			if err != nil {
+				slog.Error("alert rule", "rule", r.Name, "event", ev.ID, "err", err)
+			}
+		}
+	}
+}
+
+func message(r config.AlertRule, ev Event) string {
+	m := fmt.Sprintf("%s on %s", ev.Type, ev.DeviceID)
+	if ev.PeakG > 0 {
+		m += fmt.Sprintf(", peak %.2f g", ev.PeakG)
+	}
+	if ev.Injected {
+		m += " (demo injection)"
+	}
+	_ = r
+	return m
+}
+
+// burst: count events of the rule's types in its window; at most one alert
+// per vehicle and rule per window.
+func (e *Engine) burst(ctx context.Context, r config.AlertRule, ev Event) error {
+	q := store.New(e.Pool)
+	since := e.Now().Add(-time.Duration(r.WindowMs) * time.Millisecond)
+	n, err := q.CountEventsSince(ctx, store.CountEventsSinceParams{VehicleID: ev.VehicleID, Types: r.EventTypes, Since: since})
+	if err != nil || n < int64(r.Count) {
+		return err
+	}
+	recent, err := q.AlertSince(ctx, store.AlertSinceParams{VehicleID: ev.VehicleID, Rule: r.Name, Since: since})
+	if err != nil || recent {
+		return err
+	}
+	return e.raise(ctx, r, ev.VehicleID, ev.DeviceID, ev.Simulated, &ev.ID,
+		fmt.Sprintf("%d harsh events on %s within %d min", n, ev.DeviceID, r.WindowMs/60000))
+}
+
+// CheckOffline evaluates the offline rules (run periodically).
+func (e *Engine) CheckOffline(ctx context.Context) {
+	q := store.New(e.Pool)
+	for _, r := range e.Rules {
+		if r.Kind != "offline" {
+			continue
+		}
+		states := make([]int16, 0, len(r.TripStates))
+		for _, s := range r.TripStates {
+			states = append(states, int16(fpv1.TripState_value[s]))
+		}
+		before := e.Now().Add(-time.Duration(r.TimeoutMs) * time.Millisecond)
+		rows, err := q.SilentInStates(ctx, store.SilentInStatesParams{Before: before, States: states})
+		if err != nil {
+			slog.Error("offline rule", "err", err)
+			continue
+		}
+		for _, v := range rows {
+			open, err := q.OpenAlertExists(ctx, store.OpenAlertExistsParams{VehicleID: v.ID, Rule: r.Name})
+			if err != nil || open {
+				continue
+			}
+			msg := fmt.Sprintf("%s silent for %d min while in a trip", v.DeviceID, r.TimeoutMs/60000)
+			if err := e.raise(ctx, r, v.ID, v.DeviceID, v.IsSimulated, nil, msg); err != nil {
+				slog.Error("offline rule", "vehicle", v.DeviceID, "err", err)
+			}
+		}
+	}
+}
+
+// RunOffline checks the offline rules every period until ctx ends.
+func (e *Engine) RunOffline(ctx context.Context, period time.Duration) {
+	t := time.NewTicker(period)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			e.CheckOffline(ctx)
+		}
+	}
+}
+
+func (e *Engine) raise(ctx context.Context, r config.AlertRule, vehicle uuid.UUID, device string, simulated bool,
+	event *uuid.UUID, msg string) error {
+	row, err := store.New(e.Pool).InsertAlert(ctx, store.InsertAlertParams{
+		VehicleID: vehicle, EventID: event, Rule: r.Name, Severity: r.Severity, Message: msg,
+	})
+	if err != nil {
+		return ignoreDuplicate(err)
+	}
+	a := notify.Alert{ID: row.ID, CreatedAt: row.CreatedAt, VehicleID: vehicle, DeviceID: device, EventID: event,
+		Rule: r.Name, Severity: r.Severity, Message: msg, IsSimulated: simulated}
+	slog.Info("alert", "rule", r.Name, "severity", r.Severity, "vehicle", device, "message", msg)
+	e.Notify.Send(ctx, a)
+	return nil
+}
+
+// ignoreDuplicate: ON CONFLICT DO NOTHING returns no row for an alert that
+// already exists (the same event re-evaluated after a replay).
+func ignoreDuplicate(err error) error {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	return err
+}

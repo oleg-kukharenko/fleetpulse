@@ -59,6 +59,8 @@ scoring:                           # score = clamp(100 - scale * penalty / max(h
     OVERREV: 3
 
 alerts:
+  offline_check_ms: 10000          # how often the offline rules run
+  list_max_rows: 200
   rules:
     - name: impact
       kind: event

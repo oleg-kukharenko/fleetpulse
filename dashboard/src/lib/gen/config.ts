@@ -100,6 +100,7 @@ export const dashboard = {
   api: {
     vehicles_path: "/api/v1/vehicles",
     ws_path: "/api/v1/ws",
+    alerts_path: "/api/v1/alerts",
     ws_reconnect_ms: 2000,
   },
   map: {
@@ -117,6 +118,10 @@ export const dashboard = {
   chart: {
     window_ms: 300000,
     g_limit: 1,
+  },
+  alerts: {
+    toast_ms: 8000,
+    max_toasts: 3,
   },
   fleet: {
     offline_after_ms: 10000,

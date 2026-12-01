@@ -124,7 +124,9 @@ type AlertRule struct {
 
 // Alerts lists the alert rules.
 type Alerts struct {
-	Rules []AlertRule `yaml:"rules"`
+	OfflineCheckMs int         `yaml:"offline_check_ms"`
+	ListMaxRows    int         `yaml:"list_max_rows"`
+	Rules          []AlertRule `yaml:"rules"`
 }
 
 // Storage holds the TimescaleDB policies of the summaries hypertable.

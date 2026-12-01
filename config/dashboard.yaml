@@ -3,6 +3,7 @@
 api:
   vehicles_path: /api/v1/vehicles
   ws_path: /api/v1/ws
+  alerts_path: /api/v1/alerts
   ws_reconnect_ms: 2000
 
 map:
@@ -17,6 +18,10 @@ map:
 chart:
   window_ms: 300000                      # IMU chart of the selected vehicle: last 5 min
   g_limit: 1.0                           # y axis ±g (impacts beyond it are clipped and marked)
+
+alerts:
+  toast_ms: 8000                         # a new alert pops up for this long
+  max_toasts: 3
 
 fleet:
   offline_after_ms: 10000                # no summary for this long -> offline colour

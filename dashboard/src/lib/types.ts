@@ -42,4 +42,21 @@ export interface Vehicle {
   position?: { lat: number; lon: number; speed_mps?: number; simulated: boolean };
 }
 
-export type WsMessage = { type: 'summary'; data: Summary } | { type: 'event'; data: FleetEvent };
+export interface Alert {
+  id: string;
+  created_at?: string;
+  vehicle_id?: string;
+  device_id?: string;
+  is_simulated?: boolean;
+  event_id?: string;
+  rule?: string;
+  severity?: string;
+  message?: string;
+  acked_at?: string;
+}
+
+export type WsMessage =
+  | { type: 'summary'; data: Summary }
+  | { type: 'event'; data: FleetEvent }
+  | { type: 'alert'; data: Alert }
+  | { type: 'alert_update'; data: Alert };
