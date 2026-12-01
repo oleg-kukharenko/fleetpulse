@@ -1,0 +1,37 @@
+# Virtual fleet (ТЗ §8.7): nodes that behave like a module + gateway and send
+# real TelemetryBatches to the same ingest. Summary periods come from
+# device.yaml (summary.*), the ingest path from gateway.yaml (api.*).
+
+api:
+  base_url: ${SIMULATOR_API_URL}
+  token: ${SIMULATOR_INGEST_TOKEN}
+  request_timeout_ms: 5000
+  retry: {initial_backoff_ms: 1000, max_backoff_ms: 30000, multiplier: 2}
+
+fleet:
+  vehicles: 4
+  device_id_prefix: sim-
+  seed: 20261201                   # same seed -> same fleet, routes, events
+
+batch_period_ms: 2000              # upload cadence of a node's gateway
+max_pending_records: 20000         # API down: the oldest summaries go first, never events
+
+area:                              # each node drives a circle around the centre
+  center: {lat: 51.5072, lon: -0.1276}
+  radius_m: {min: 300, max: 1500}
+
+motion:
+  speed_mps: {min: 8, max: 14}
+  noise_g: 0.05                    # std of a_long / a_lat in summaries
+  gps: {satellites: 9, hdop: 0.9, alt_m: 35}
+
+cycle:                             # ignition on -> trip -> ignition off -> parked
+  trip_s: {min: 600, max: 1500}
+  parked_s: {min: 180, max: 600}
+
+events:                            # Poisson rates while in a trip
+  harsh_per_hour: 2
+  impact_per_hour: 0.2
+  harsh_peak_ratio: {min: 1.05, max: 2.0}  # x the device's enter_g; severity by detector.critical_ratio
+  harsh_duration_ms: {min: 250, max: 1200}
+  impact_peak_ratio: {min: 1.5, max: 3.0}  # x the device's impact_g

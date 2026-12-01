@@ -1,0 +1,97 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: FleetPulse virtual fleet simulator
+type: object
+additionalProperties: false
+required: [api, fleet, batch_period_ms, max_pending_records, area, motion, cycle, events]
+
+$defs:
+  ms: {type: integer, minimum: 1}
+  env_ref: {type: string, pattern: "^\\$\\{[A-Z][A-Z0-9_]*\\}$"}
+  range:
+    type: object
+    additionalProperties: false
+    required: [min, max]
+    properties:
+      min: {type: number, minimum: 0}
+      max: {type: number, minimum: 0}
+
+  ratio:                           # >= 1: a simulated event must pass the device threshold
+    type: object
+    additionalProperties: false
+    required: [min, max]
+    properties:
+      min: {type: number, minimum: 1}
+      max: {type: number, minimum: 1}
+
+properties:
+  api:
+    type: object
+    additionalProperties: false
+    required: [base_url, token, request_timeout_ms, retry]
+    properties:
+      base_url: {$ref: "#/$defs/env_ref"}
+      token: {$ref: "#/$defs/env_ref"}
+      request_timeout_ms: {$ref: "#/$defs/ms"}
+      retry:
+        type: object
+        additionalProperties: false
+        required: [initial_backoff_ms, max_backoff_ms, multiplier]
+        properties:
+          initial_backoff_ms: {$ref: "#/$defs/ms"}
+          max_backoff_ms: {$ref: "#/$defs/ms"}
+          multiplier: {type: number, minimum: 1}
+  fleet:
+    type: object
+    additionalProperties: false
+    required: [vehicles, device_id_prefix, seed]
+    properties:
+      vehicles: {type: integer, minimum: 1, maximum: 50}
+      device_id_prefix: {type: string, pattern: "^[a-z]{1,8}-$"}
+      seed: {type: integer}
+  batch_period_ms: {$ref: "#/$defs/ms"}
+  max_pending_records: {type: integer, minimum: 100}
+  area:
+    type: object
+    additionalProperties: false
+    required: [center, radius_m]
+    properties:
+      center:
+        type: object
+        additionalProperties: false
+        required: [lat, lon]
+        properties:
+          lat: {type: number, minimum: -85, maximum: 85}
+          lon: {type: number, minimum: -180, maximum: 180}
+      radius_m: {$ref: "#/$defs/range"}
+  motion:
+    type: object
+    additionalProperties: false
+    required: [speed_mps, noise_g, gps]
+    properties:
+      speed_mps: {$ref: "#/$defs/range"}
+      noise_g: {type: number, minimum: 0, maximum: 1}
+      gps:
+        type: object
+        additionalProperties: false
+        required: [satellites, hdop, alt_m]
+        properties:
+          satellites: {type: integer, minimum: 4, maximum: 40}
+          hdop: {type: number, exclusiveMinimum: 0}
+          alt_m: {type: number}
+  cycle:
+    type: object
+    additionalProperties: false
+    required: [trip_s, parked_s]
+    properties:
+      trip_s: {$ref: "#/$defs/range"}
+      parked_s: {$ref: "#/$defs/range"}
+  events:
+    type: object
+    additionalProperties: false
+    required: [harsh_per_hour, impact_per_hour, harsh_peak_ratio, harsh_duration_ms, impact_peak_ratio]
+    properties:
+      harsh_per_hour: {type: number, minimum: 0}
+      impact_per_hour: {type: number, minimum: 0}
+      harsh_peak_ratio: {$ref: "#/$defs/ratio"}
+      harsh_duration_ms: {$ref: "#/$defs/range"}
+      impact_peak_ratio: {$ref: "#/$defs/ratio"}

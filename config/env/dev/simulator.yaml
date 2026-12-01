@@ -1,0 +1,9 @@
+# Local development: the same short cycles as the demo, to see every state quickly.
+
+cycle:
+  trip_s: {min: 60, max: 120}
+  parked_s: {min: 15, max: 30}
+
+events:
+  harsh_per_hour: 30
+  impact_per_hour: 3

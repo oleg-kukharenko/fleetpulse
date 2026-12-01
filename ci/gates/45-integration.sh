@@ -22,10 +22,13 @@ docker run -d --rm --name "$db" --network "$net" \
     "$(image_ref timescaledb)" >/dev/null
 
 deadline=$(( $(date +%s) + $(cfg integration.ready_timeout_s) ))
-until docker exec "$db" pg_isready -U postgres -d "$name" >/dev/null 2>&1; do
+# Over TCP: during initialisation the image runs a temporary server on the
+# unix socket only, which would answer a socket check too early.
+until docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d "$name" >/dev/null 2>&1; do
     [ "$(date +%s)" -lt "$deadline" ] || { echo "database not ready" >&2; docker logs "$db" >&2; exit 1; }
     sleep 1
 done
 
 CONTAINER_ARGS=(--network "$net" -e "DATABASE_URL=postgres://postgres:$password@$db:5432/$name?sslmode=disable")
-in_container go go test -race -count=1 -tags "$(cfg integration.go_test_tags)" ./backend/...
+# -p 1: the packages share one database and truncate it
+in_container go go test -race -count=1 -p 1 -tags "$(cfg integration.go_test_tags)" ./backend/...

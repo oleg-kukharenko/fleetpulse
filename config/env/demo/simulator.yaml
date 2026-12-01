@@ -1,0 +1,10 @@
+# Demo / video: short cycles and frequent events, so that 90 s show trips
+# starting and ending and alerts firing.
+
+cycle:
+  trip_s: {min: 90, max: 180}
+  parked_s: {min: 20, max: 45}
+
+events:
+  harsh_per_hour: 40
+  impact_per_hour: 4
