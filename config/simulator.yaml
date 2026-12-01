@@ -16,13 +16,17 @@ fleet:
 batch_period_ms: 2000              # upload cadence of a node's gateway
 max_pending_records: 20000         # API down: the oldest summaries go first, never events
 
-area:                              # each node drives a circle around the centre
-  center: {lat: 51.5072, lon: -0.1276}
-  radius_m: {min: 300, max: 1500}
+routes_dir: ../data/simulator/routes   # street loops (tools/routegen), relative to the config dir
 
-motion:
-  speed_mps: {min: 8, max: 14}
-  noise_g: 0.05                    # std of a_long / a_lat in summaries
+motion:                            # the IMU of a node follows from its motion on the street
+  speed_mps: {min: 8, max: 14}     # cruise speed of a node on a straight
+  lat_comfort_g: 0.18              # cornering speed: v = sqrt(g * this / curvature)
+  accel_g: 0.12                    # speeding up
+  brake_g: 0.20                    # slowing down for a bend
+  lookahead_m: 80                  # bends this far ahead set the target speed (braking curve)
+  curvature_window_m: 12           # curvature = heading change over this distance
+  u_turn_mps: 1.5                  # a U-turn (out of a side street, delivery) is taken at this speed
+  noise_g: 0.03                    # road noise on a_long / a_lat
   gps: {satellites: 9, hdop: 0.9, alt_m: 35}
 
 cycle:                             # ignition on -> trip -> ignition off -> parked

@@ -1,0 +1,41 @@
+# Loops of the virtual fleet in central London (ТЗ §8.7). tools/routegen
+# turns them into street geometry with OSRM and writes routes/<name>.geojson
+# (the simulator reads only those). Each loop returns to its first point.
+# Waypoints: lat, lon near well-known junctions; OSRM snaps them to roads.
+
+routes:
+  - name: west_end
+    waypoints:
+      - [51.5080, -0.1281]   # Trafalgar Square
+      - [51.5101, -0.1340]   # Piccadilly Circus
+      - [51.5152, -0.1419]   # Oxford Circus
+      - [51.5165, -0.1310]   # Tottenham Court Road
+      - [51.5174, -0.1200]   # Holborn
+      - [51.5128, -0.1176]   # Aldwych
+  - name: thames
+    waypoints:
+      - [51.5007, -0.1219]   # Westminster Bridge
+      - [51.5030, -0.1130]   # Waterloo
+      - [51.5085, -0.1045]   # Blackfriars Bridge, south
+      - [51.5116, -0.1040]   # Blackfriars
+      - [51.5070, -0.1220]   # Embankment
+  - name: city
+    waypoints:
+      - [51.5138, -0.0984]   # St Paul's
+      - [51.5133, -0.0890]   # Bank
+      - [51.5178, -0.0823]   # Liverpool Street
+      - [51.5256, -0.0875]   # Old Street
+      - [51.5203, -0.1053]   # Farringdon
+  - name: park_lane
+    waypoints:
+      - [51.4965, -0.1447]   # Victoria
+      - [51.5027, -0.1527]   # Hyde Park Corner
+      - [51.5131, -0.1589]   # Marble Arch
+      - [51.5152, -0.1419]   # Oxford Circus
+      - [51.5101, -0.1340]   # Piccadilly Circus
+  - name: southwark
+    waypoints:
+      - [51.4946, -0.1004]   # Elephant & Castle
+      - [51.5050, -0.0865]   # London Bridge
+      - [51.5011, -0.0943]   # Borough
+      - [51.4991, -0.1115]   # Lambeth North

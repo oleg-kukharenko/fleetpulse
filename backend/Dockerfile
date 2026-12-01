@@ -15,6 +15,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/api ./backend/cmd/
 FROM ${RUNTIME_IMAGE}
 RUN adduser -D -H -u 10001 fleetpulse
 COPY --from=build /out/ /usr/local/bin/
-COPY config /etc/fleetpulse
+# config/ and data/ side by side: simulator.yaml finds the routes as ../data
+COPY config /srv/fleetpulse/config
+COPY data /srv/fleetpulse/data
 USER fleetpulse
-ENTRYPOINT ["api", "--config-dir", "/etc/fleetpulse"]
+ENTRYPOINT ["api", "--config-dir", "/srv/fleetpulse/config"]

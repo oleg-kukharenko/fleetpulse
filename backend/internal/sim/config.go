@@ -5,6 +5,7 @@ package sim
 
 import (
 	"os"
+	"path/filepath"
 
 	"fleetpulse/pkg/config"
 )
@@ -36,19 +37,19 @@ type Config struct {
 		DeviceIDPrefix string `yaml:"device_id_prefix"`
 		Seed           int64  `yaml:"seed"`
 	} `yaml:"fleet"`
-	BatchPeriodMs     int `yaml:"batch_period_ms"`
-	MaxPendingRecords int `yaml:"max_pending_records"`
-	Area              struct {
-		Center struct {
-			Lat float64 `yaml:"lat"`
-			Lon float64 `yaml:"lon"`
-		} `yaml:"center"`
-		RadiusM Range `yaml:"radius_m"`
-	} `yaml:"area"`
-	Motion struct {
-		SpeedMps Range   `yaml:"speed_mps"`
-		NoiseG   float64 `yaml:"noise_g"`
-		GPS      struct {
+	BatchPeriodMs     int    `yaml:"batch_period_ms"`
+	MaxPendingRecords int    `yaml:"max_pending_records"`
+	RoutesDir         string `yaml:"routes_dir"`
+	Motion            struct {
+		SpeedMps         Range   `yaml:"speed_mps"`
+		LatComfortG      float64 `yaml:"lat_comfort_g"`
+		AccelG           float64 `yaml:"accel_g"`
+		BrakeG           float64 `yaml:"brake_g"`
+		LookaheadM       float64 `yaml:"lookahead_m"`
+		CurvatureWindowM float64 `yaml:"curvature_window_m"`
+		UTurnMps         float64 `yaml:"u_turn_mps"`
+		NoiseG           float64 `yaml:"noise_g"`
+		GPS              struct {
 			Satellites uint32  `yaml:"satellites"`
 			Hdop       float32 `yaml:"hdop"`
 			AltM       float32 `yaml:"alt_m"`
@@ -66,7 +67,8 @@ type Config struct {
 		ImpactPeakRatio Range   `yaml:"impact_peak_ratio"`
 	} `yaml:"events"`
 
-	Device  Device `yaml:"-"`
+	Routes  []*Route `yaml:"-"`
+	Device  Device   `yaml:"-"`
 	Gateway struct {
 		API struct {
 			IngestPath string `yaml:"ingest_path"`
@@ -115,6 +117,13 @@ func LoadWith(dir, env string, lookup func(string) (string, bool)) (*Config, err
 		return nil, err
 	}
 	if err := dev.DecodeSubset(&c.Device); err != nil {
+		return nil, err
+	}
+	routesDir := c.RoutesDir
+	if !filepath.IsAbs(routesDir) {
+		routesDir = filepath.Join(dir, routesDir)
+	}
+	if c.Routes, err = LoadRoutes(routesDir); err != nil {
 		return nil, err
 	}
 	gw, err := config.Load(dir, "gateway", "")

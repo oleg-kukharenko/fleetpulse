@@ -31,9 +31,10 @@ type Node struct {
 	phaseLeftMs      float64
 	sinceSummaryMs   float64
 
-	// position on the node's circle
-	radiusM, speedMps, angle, dir float64
-	centerLat, centerLon          float64
+	// position on the node's street loop: distance along it, speed
+	route        *Route
+	s, v, cruise float64
+	vPrev        float64
 
 	// the current summary window
 	win window
@@ -75,8 +76,6 @@ func NewNode(cfg *Config, i int, startEpochMs int64) *Node {
 		summarySeq:   1,
 		startEpochMs: startEpochMs,
 		state:        fpv1.TripState_IDLE,
-		centerLat:    cfg.Area.Center.Lat,
-		centerLon:    cfg.Area.Center.Lon,
 	}
 	// A run of the simulator is a fresh install of its devices: the outbox
 	// epoch depends on the start time too. Reusing an epoch would map new
@@ -86,13 +85,9 @@ func NewNode(cfg *Config, i int, startEpochMs int64) *Node {
 	for n.seqEpoch == 0 {
 		n.seqEpoch = epochRng.Uint32()
 	}
-	n.radiusM = n.uniform(cfg.Area.RadiusM)
-	n.speedMps = n.uniform(cfg.Motion.SpeedMps)
-	n.angle = rng.Float64() * 2 * math.Pi
-	n.dir = 1
-	if rng.IntN(2) == 0 {
-		n.dir = -1
-	}
+	n.route = cfg.Routes[i%len(cfg.Routes)]
+	n.s = rng.Float64() * n.route.Length // spread the vehicles of a loop
+	n.cruise = n.uniform(cfg.Motion.SpeedMps)
 	// Start parked, part-way through, so the fleet does not move in lockstep.
 	n.phaseLeftMs = n.uniform(cfg.Cycle.ParkedS) * 1000 * rng.Float64()
 	n.win.reset()
@@ -121,13 +116,9 @@ func (n *Node) Step(dtMs float64) {
 	if n.phaseLeftMs <= 0 {
 		n.switchPhase()
 	}
-	moving := n.state == fpv1.TripState_IN_TRIP
-	long, lat, yaw := 0.0, 0.0, 0.0
-	if moving {
-		n.angle += n.dir * n.speedMps * dtMs / 1000 / n.radiusM
-		lat = n.dir * n.speedMps * n.speedMps / n.radiusM / 9.80665 // centripetal, g
-		yaw = n.dir * n.speedMps / n.radiusM * 180 / math.Pi
-		long = n.rng.NormFloat64() * n.cfg.Motion.NoiseG
+	long, lat, yaw := n.drive(dtMs / 1000)
+	if n.state == fpv1.TripState_IN_TRIP {
+		long += n.rng.NormFloat64() * n.cfg.Motion.NoiseG
 		lat += n.rng.NormFloat64() * n.cfg.Motion.NoiseG
 		long, lat = n.maybeDetect(dtMs, long, lat)
 	}
@@ -142,6 +133,34 @@ func (n *Node) Step(dtMs float64) {
 		n.summary(uint32(n.sinceSummaryMs))
 		n.sinceSummaryMs = 0
 	}
+}
+
+const gravity = 9.80665
+
+// drive moves the vehicle along its loop for dt seconds and returns the
+// vehicle-frame acceleration (g) and yaw rate (deg/s) of that motion: the
+// speed aims at the cruise speed, limited by the bends ahead (braking curve
+// to each bend's comfort speed), changing at the accel / brake limits.
+func (n *Node) drive(dt float64) (long, lat, yaw float64) {
+	m := n.cfg.Motion
+	target := 0.0
+	if n.state == fpv1.TripState_IN_TRIP {
+		target = math.Min(n.cruise,
+			n.route.AllowedSpeed(n.s, m.LookaheadM, m.CurvatureWindowM, m.LatComfortG, m.BrakeG*gravity, m.UTurnMps))
+	}
+	switch {
+	case n.v < target:
+		n.v = math.Min(target, n.v+m.AccelG*gravity*dt)
+	case n.v > target:
+		n.v = math.Max(target, n.v-m.BrakeG*gravity*dt)
+	}
+	long = (n.v - n.vPrev) / dt / gravity
+	n.vPrev = n.v
+	n.s = n.route.wrap(n.s + n.v*dt)
+	k := n.route.Curvature(n.s, m.CurvatureWindowM)
+	lat = n.v * n.v * k / gravity
+	yaw = n.v * k * 180 / math.Pi
+	return long, lat, yaw
 }
 
 func (n *Node) switchPhase() {
@@ -182,7 +201,7 @@ func (n *Node) maybeDetect(dtMs, long, lat float64) (float64, float64) {
 	}{
 		{fpv1.EventType_HARSH_BRAKING, fpv1.Axis_LONGITUDINAL, det.HarshBraking.EnterG, -1},
 		{fpv1.EventType_HARSH_ACCEL, fpv1.Axis_LONGITUDINAL, det.HarshAccel.EnterG, 1},
-		{fpv1.EventType_HARSH_CORNERING, fpv1.Axis_LATERAL, det.HarshCornering.EnterG, n.dir},
+		{fpv1.EventType_HARSH_CORNERING, fpv1.Axis_LATERAL, det.HarshCornering.EnterG, sign(lat)},
 	}
 	k := kinds[n.rng.IntN(len(kinds))]
 	ratio := n.uniform(ev.HarshPeakRatio)
@@ -200,16 +219,16 @@ func (n *Node) maybeDetect(dtMs, long, lat float64) (float64, float64) {
 
 func (n *Node) gps() *fpv1.GpsFix {
 	g := n.cfg.Motion.GPS
-	lat := n.centerLat + n.radiusM*math.Cos(n.angle)/metersPerDegLat
-	lon := n.centerLon + n.radiusM*math.Sin(n.angle)/(metersPerDegLat*math.Cos(n.centerLat*math.Pi/180))
-	speed, heading := 0.0, 0.0
-	if n.state == fpv1.TripState_IN_TRIP {
-		speed = n.speedMps
-		// tangent of the circle: north = 0, clockwise
-		heading = math.Mod((n.angle*180/math.Pi)+90*n.dir+360, 360)
-	}
-	return &fpv1.GpsFix{Lat: lat, Lon: lon, AltM: g.AltM, SpeedMps: float32(speed),
+	lat, lon, heading := n.route.LatLon(n.s)
+	return &fpv1.GpsFix{Lat: lat, Lon: lon, AltM: g.AltM, SpeedMps: float32(n.v),
 		HeadingDeg: float32(heading), Satellites: g.Satellites, Hdop: g.Hdop}
+}
+
+func sign(v float64) float64 {
+	if v < 0 {
+		return -1
+	}
+	return 1
 }
 
 func (n *Node) currentTrip() uint32 {

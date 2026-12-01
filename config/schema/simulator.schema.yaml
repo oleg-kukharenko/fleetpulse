@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse virtual fleet simulator
 type: object
 additionalProperties: false
-required: [api, fleet, batch_period_ms, max_pending_records, area, motion, cycle, events]
+required: [api, fleet, batch_period_ms, max_pending_records, routes_dir, motion, cycle, events]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -50,25 +50,19 @@ properties:
       seed: {type: integer}
   batch_period_ms: {$ref: "#/$defs/ms"}
   max_pending_records: {type: integer, minimum: 100}
-  area:
-    type: object
-    additionalProperties: false
-    required: [center, radius_m]
-    properties:
-      center:
-        type: object
-        additionalProperties: false
-        required: [lat, lon]
-        properties:
-          lat: {type: number, minimum: -85, maximum: 85}
-          lon: {type: number, minimum: -180, maximum: 180}
-      radius_m: {$ref: "#/$defs/range"}
+  routes_dir: {type: string, minLength: 1}
   motion:
     type: object
     additionalProperties: false
-    required: [speed_mps, noise_g, gps]
+    required: [speed_mps, lat_comfort_g, accel_g, brake_g, lookahead_m, curvature_window_m, u_turn_mps, noise_g, gps]
     properties:
       speed_mps: {$ref: "#/$defs/range"}
+      lat_comfort_g: {type: number, exclusiveMinimum: 0, maximum: 1}
+      accel_g: {type: number, exclusiveMinimum: 0, maximum: 1}
+      brake_g: {type: number, exclusiveMinimum: 0, maximum: 1}
+      lookahead_m: {type: number, exclusiveMinimum: 0}
+      curvature_window_m: {type: number, exclusiveMinimum: 0}
+      u_turn_mps: {type: number, exclusiveMinimum: 0}
       noise_g: {type: number, minimum: 0, maximum: 1}
       gps:
         type: object

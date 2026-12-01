@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"math"
 	"testing"
 
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
@@ -145,5 +146,37 @@ func TestRestartIsANewEpoch(t *testing.T) {
 	first, second := NewNode(cfg, 0, 1_800_000_000_000), NewNode(cfg, 0, 1_800_000_600_000)
 	if first.SeqEpoch() == second.SeqEpoch() {
 		t.Fatal("a restarted simulator reuses the outbox epoch: its records would collide with the first run")
+	}
+}
+
+func TestDrivingFollowsTheStreets(t *testing.T) {
+	cfg := testConfig(t, "dev")
+	cfg.Events.HarshPerHour, cfg.Events.ImpactPerHour = 0, 0
+	cfg.Motion.NoiseG = 0
+	n := NewNode(cfg, 0, 0)
+	n.state, n.ignition = fpv1.TripState_IN_TRIP, true
+	n.phaseLeftMs = 1e12 // stay in the trip
+	maxLat, minV, maxV := 0.0, 1e9, 0.0
+	for i := 0; i < 600*10; i++ { // 10 min
+		_, lat, _ := n.drive(0.1)
+		maxLat = math.Max(maxLat, math.Abs(lat))
+		if i > 300 { // after the start-up
+			minV, maxV = math.Min(minV, n.v), math.Max(maxV, n.v)
+		}
+		la, lo, _ := n.route.LatLon(n.s)
+		if math.Abs(la-51.51) > 0.05 || math.Abs(lo+0.12) > 0.08 {
+			t.Fatalf("left central London: %.4f, %.4f", la, lo)
+		}
+	}
+	// the bend speed limit keeps cornering near the comfort level (U-turns
+	// out of side streets and the 100 ms step overshoot it a little)
+	if maxLat > cfg.Motion.LatComfortG*2 {
+		t.Errorf("max lateral %.2f g, comfort %.2f g", maxLat, cfg.Motion.LatComfortG)
+	}
+	if maxLat < 0.05 {
+		t.Errorf("no cornering at all: %.3f g", maxLat)
+	}
+	if !(minV < maxV*0.7) {
+		t.Errorf("no slowing for bends: speed %.1f..%.1f m/s", minV, maxV)
 	}
 }

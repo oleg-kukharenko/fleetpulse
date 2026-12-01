@@ -2,7 +2,6 @@
 
 rules:
   - le: [api.retry.initial_backoff_ms, api.retry.max_backoff_ms]
-  - le: [area.radius_m.min, area.radius_m.max]
   - le: [motion.speed_mps.min, motion.speed_mps.max]
   - le: [cycle.trip_s.min, cycle.trip_s.max]
   - le: [cycle.parked_s.min, cycle.parked_s.max]
