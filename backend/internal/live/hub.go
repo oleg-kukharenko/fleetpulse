@@ -43,6 +43,32 @@ type Summary struct {
 	Ignition     bool      `json:"ignition"`
 	Calibrated   bool      `json:"calibrated"`
 	DemoMode     bool      `json:"demo_mode"`
+	Bus          *Bus      `json:"bus,omitempty"`
+}
+
+// Bus is the vehicle bus data of a summary from the bus adapter (ТЗ §6.14):
+// only the values the bus reported.
+type Bus struct {
+	EngineRPM   *float32 `json:"engine_rpm,omitempty"`
+	SpeedKmh    *float32 `json:"speed_kmh,omitempty"`
+	CoolantC    *float32 `json:"coolant_c,omitempty"`
+	FuelRateLph *float32 `json:"fuel_rate_lph,omitempty"`
+	EngineHours *float32 `json:"engine_hours,omitempty"`
+	FuelUsedL   *float32 `json:"fuel_used_l,omitempty"`
+	OdometerKm  *float32 `json:"odometer_km,omitempty"`
+	FramesPerS  *int32   `json:"frames_per_s,omitempty"`
+}
+
+// NewBus converts the adapter data of a summary; nil without an adapter.
+func NewBus(v *fpv1.VehicleData) *Bus {
+	if v == nil {
+		return nil
+	}
+	fps := int32(v.GetFramesPerS())
+	return &Bus{
+		EngineRPM: v.EngineRpm, SpeedKmh: v.SpeedKmh, CoolantC: v.CoolantC, FuelRateLph: v.FuelRateLph,
+		EngineHours: v.EngineHours, FuelUsedL: v.FuelUsedL, OdometerKm: v.OdometerKm, FramesPerS: &fps,
+	}
 }
 
 // Event is the live view of a new (not replayed) event.
@@ -63,6 +89,7 @@ func NewSummary(vehicle uuid.UUID, at time.Time, s *fpv1.Summary) Summary {
 		ALongMin: s.ALongMin, ALongMax: s.ALongMax, ALongMean: s.ALongMean,
 		ALatMin: s.ALatMin, ALatMax: s.ALatMax, ALatMean: s.ALatMean, APeak: s.APeak,
 		TripState: s.TripState.String(), Ignition: s.Ignition, Calibrated: s.Calibrated, DemoMode: s.DemoMode,
+		Bus: NewBus(s.Vehicle),
 	}
 	if g := s.Gps; g != nil {
 		out.Lat, out.Lon = &g.Lat, &g.Lon

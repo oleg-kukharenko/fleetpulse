@@ -37,10 +37,14 @@ func (q *Queries) CountSummaries(ctx context.Context, vehicleID uuid.UUID) (int6
 const listVehicles = `-- name: ListVehicles :many
 SELECT v.id, v.name, v.license_plate, v.device_id, v.is_simulated, v.last_seen_at,
        s.time AS summary_time, s.ignition, s.trip_state, s.calibrated, s.demo_mode,
-       s.lat, s.lon, s.speed_mps, s.gps_simulated
+       s.lat, s.lon, s.speed_mps, s.gps_simulated,
+       s.bus_engine_rpm, s.bus_speed_kmh, s.bus_coolant_c, s.bus_fuel_rate_lph, s.bus_engine_hours,
+       s.bus_fuel_used_l, s.bus_odometer_km, s.bus_frames_per_s
 FROM vehicles v
 LEFT JOIN LATERAL (
-    SELECT time, ignition, trip_state, calibrated, demo_mode, lat, lon, speed_mps, gps_simulated
+    SELECT time, ignition, trip_state, calibrated, demo_mode, lat, lon, speed_mps, gps_simulated,
+           bus_engine_rpm, bus_speed_kmh, bus_coolant_c, bus_fuel_rate_lph, bus_engine_hours,
+           bus_fuel_used_l, bus_odometer_km, bus_frames_per_s
     FROM summaries
     WHERE summaries.vehicle_id = v.id
     ORDER BY time DESC
@@ -50,21 +54,29 @@ ORDER BY v.is_simulated, v.name
 `
 
 type ListVehiclesRow struct {
-	ID           uuid.UUID  `json:"id"`
-	Name         string     `json:"name"`
-	LicensePlate *string    `json:"license_plate"`
-	DeviceID     string     `json:"device_id"`
-	IsSimulated  bool       `json:"is_simulated"`
-	LastSeenAt   *time.Time `json:"last_seen_at"`
-	SummaryTime  time.Time  `json:"summary_time"`
-	Ignition     *bool      `json:"ignition"`
-	TripState    *int16     `json:"trip_state"`
-	Calibrated   *bool      `json:"calibrated"`
-	DemoMode     *bool      `json:"demo_mode"`
-	Lat          *float64   `json:"lat"`
-	Lon          *float64   `json:"lon"`
-	SpeedMps     *float32   `json:"speed_mps"`
-	GpsSimulated *bool      `json:"gps_simulated"`
+	ID             uuid.UUID  `json:"id"`
+	Name           string     `json:"name"`
+	LicensePlate   *string    `json:"license_plate"`
+	DeviceID       string     `json:"device_id"`
+	IsSimulated    bool       `json:"is_simulated"`
+	LastSeenAt     *time.Time `json:"last_seen_at"`
+	SummaryTime    time.Time  `json:"summary_time"`
+	Ignition       *bool      `json:"ignition"`
+	TripState      *int16     `json:"trip_state"`
+	Calibrated     *bool      `json:"calibrated"`
+	DemoMode       *bool      `json:"demo_mode"`
+	Lat            *float64   `json:"lat"`
+	Lon            *float64   `json:"lon"`
+	SpeedMps       *float32   `json:"speed_mps"`
+	GpsSimulated   *bool      `json:"gps_simulated"`
+	BusEngineRpm   *float32   `json:"bus_engine_rpm"`
+	BusSpeedKmh    *float32   `json:"bus_speed_kmh"`
+	BusCoolantC    *float32   `json:"bus_coolant_c"`
+	BusFuelRateLph *float32   `json:"bus_fuel_rate_lph"`
+	BusEngineHours *float32   `json:"bus_engine_hours"`
+	BusFuelUsedL   *float32   `json:"bus_fuel_used_l"`
+	BusOdometerKm  *float32   `json:"bus_odometer_km"`
+	BusFramesPerS  *int32     `json:"bus_frames_per_s"`
 }
 
 func (q *Queries) ListVehicles(ctx context.Context) ([]ListVehiclesRow, error) {
@@ -92,6 +104,14 @@ func (q *Queries) ListVehicles(ctx context.Context) ([]ListVehiclesRow, error) {
 			&i.Lon,
 			&i.SpeedMps,
 			&i.GpsSimulated,
+			&i.BusEngineRpm,
+			&i.BusSpeedKmh,
+			&i.BusCoolantC,
+			&i.BusFuelRateLph,
+			&i.BusEngineHours,
+			&i.BusFuelUsedL,
+			&i.BusOdometerKm,
+			&i.BusFramesPerS,
 		); err != nil {
 			return nil, err
 		}

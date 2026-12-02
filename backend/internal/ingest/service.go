@@ -163,6 +163,11 @@ func insertSummaries(ctx context.Context, q *store.Queries, vehicle uuid.UUID, d
 		if s.TripSeq != 0 {
 			p.TripSeq = ptr(int64(s.TripSeq))
 		}
+		if v := s.Vehicle; v != nil {
+			p.BusEngineRpm, p.BusSpeedKmh, p.BusCoolantC = v.EngineRpm, v.SpeedKmh, v.CoolantC
+			p.BusFuelRateLph, p.BusEngineHours, p.BusFuelUsedL = v.FuelRateLph, v.EngineHours, v.FuelUsedL
+			p.BusOdometerKm, p.BusFramesPerS = v.OdometerKm, ptr(int32(v.GetFramesPerS()))
+		}
 		if g := s.Gps; g != nil {
 			p.Lat, p.Lon, p.AltM = ptr(g.Lat), ptr(g.Lon), ptr(g.AltM)
 			p.SpeedMps, p.HeadingDeg, p.Hdop = ptr(g.SpeedMps), ptr(g.HeadingDeg), ptr(g.Hdop)

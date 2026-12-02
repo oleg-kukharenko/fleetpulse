@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"fleetpulse/backend/internal/live"
 	"fleetpulse/backend/internal/store"
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
@@ -39,6 +40,7 @@ type vehicle struct {
 	Calibrated  *bool      `json:"calibrated,omitempty"`
 	DemoMode    *bool      `json:"demo_mode,omitempty"`
 	Position    *position  `json:"position,omitempty"`
+	Bus         *live.Bus  `json:"bus,omitempty"` // latest summary's vehicle bus data (adapter)
 }
 
 // Vehicles serves GET /api/v1/vehicles.
@@ -59,6 +61,13 @@ func (h *FleetHandler) Vehicles(w http.ResponseWriter, r *http.Request) {
 		}
 		if v.TripState != nil {
 			item.TripState = fpv1.TripState(*v.TripState).String()
+		}
+		if v.BusFramesPerS != nil {
+			item.Bus = &live.Bus{
+				EngineRPM: v.BusEngineRpm, SpeedKmh: v.BusSpeedKmh, CoolantC: v.BusCoolantC,
+				FuelRateLph: v.BusFuelRateLph, EngineHours: v.BusEngineHours, FuelUsedL: v.BusFuelUsedL,
+				OdometerKm: v.BusOdometerKm, FramesPerS: v.BusFramesPerS,
+			}
 		}
 		if v.Lat != nil && v.Lon != nil {
 			item.Position = &position{Lat: *v.Lat, Lon: *v.Lon, SpeedMps: v.SpeedMps,

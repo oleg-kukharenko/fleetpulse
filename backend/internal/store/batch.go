@@ -131,13 +131,17 @@ INSERT INTO summaries (
     a_long_mean, a_long_min, a_long_max, a_lat_mean, a_lat_min, a_lat_max,
     a_peak, yaw_rate_dps, samples,
     lat, lon, alt_m, speed_mps, heading_deg, satellites, hdop, gps_simulated,
-    ignition, trip_state, trip_seq, calibrated, demo_mode, battery_mv, outbox_pending
+    ignition, trip_state, trip_seq, calibrated, demo_mode, battery_mv, outbox_pending,
+    bus_engine_rpm, bus_speed_kmh, bus_coolant_c, bus_fuel_rate_lph, bus_engine_hours,
+    bus_fuel_used_l, bus_odometer_km, bus_frames_per_s
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7,
     $8, $9, $10, $11, $12, $13,
     $14, $15, $16,
     $17, $18, $19, $20, $21, $22, $23, $24,
-    $25, $26, $27, $28, $29, $30, $31
+    $25, $26, $27, $28, $29, $30, $31,
+    $32, $33, $34, $35, $36,
+    $37, $38, $39
 )
 ON CONFLICT DO NOTHING
 RETURNING time, summary_seq
@@ -150,37 +154,45 @@ type InsertSummaryBatchResults struct {
 }
 
 type InsertSummaryParams struct {
-	Time          time.Time  `json:"time"`
-	VehicleID     uuid.UUID  `json:"vehicle_id"`
-	SeqEpoch      int64      `json:"seq_epoch"`
-	BootID        int64      `json:"boot_id"`
-	SummarySeq    int64      `json:"summary_seq"`
-	DriverID      *uuid.UUID `json:"driver_id"`
-	WindowMs      *int32     `json:"window_ms"`
-	ALongMean     *float32   `json:"a_long_mean"`
-	ALongMin      *float32   `json:"a_long_min"`
-	ALongMax      *float32   `json:"a_long_max"`
-	ALatMean      *float32   `json:"a_lat_mean"`
-	ALatMin       *float32   `json:"a_lat_min"`
-	ALatMax       *float32   `json:"a_lat_max"`
-	APeak         *float32   `json:"a_peak"`
-	YawRateDps    *float32   `json:"yaw_rate_dps"`
-	Samples       *int32     `json:"samples"`
-	Lat           *float64   `json:"lat"`
-	Lon           *float64   `json:"lon"`
-	AltM          *float32   `json:"alt_m"`
-	SpeedMps      *float32   `json:"speed_mps"`
-	HeadingDeg    *float32   `json:"heading_deg"`
-	Satellites    *int16     `json:"satellites"`
-	Hdop          *float32   `json:"hdop"`
-	GpsSimulated  *bool      `json:"gps_simulated"`
-	Ignition      *bool      `json:"ignition"`
-	TripState     *int16     `json:"trip_state"`
-	TripSeq       *int64     `json:"trip_seq"`
-	Calibrated    *bool      `json:"calibrated"`
-	DemoMode      *bool      `json:"demo_mode"`
-	BatteryMv     *int32     `json:"battery_mv"`
-	OutboxPending *int32     `json:"outbox_pending"`
+	Time           time.Time  `json:"time"`
+	VehicleID      uuid.UUID  `json:"vehicle_id"`
+	SeqEpoch       int64      `json:"seq_epoch"`
+	BootID         int64      `json:"boot_id"`
+	SummarySeq     int64      `json:"summary_seq"`
+	DriverID       *uuid.UUID `json:"driver_id"`
+	WindowMs       *int32     `json:"window_ms"`
+	ALongMean      *float32   `json:"a_long_mean"`
+	ALongMin       *float32   `json:"a_long_min"`
+	ALongMax       *float32   `json:"a_long_max"`
+	ALatMean       *float32   `json:"a_lat_mean"`
+	ALatMin        *float32   `json:"a_lat_min"`
+	ALatMax        *float32   `json:"a_lat_max"`
+	APeak          *float32   `json:"a_peak"`
+	YawRateDps     *float32   `json:"yaw_rate_dps"`
+	Samples        *int32     `json:"samples"`
+	Lat            *float64   `json:"lat"`
+	Lon            *float64   `json:"lon"`
+	AltM           *float32   `json:"alt_m"`
+	SpeedMps       *float32   `json:"speed_mps"`
+	HeadingDeg     *float32   `json:"heading_deg"`
+	Satellites     *int16     `json:"satellites"`
+	Hdop           *float32   `json:"hdop"`
+	GpsSimulated   *bool      `json:"gps_simulated"`
+	Ignition       *bool      `json:"ignition"`
+	TripState      *int16     `json:"trip_state"`
+	TripSeq        *int64     `json:"trip_seq"`
+	Calibrated     *bool      `json:"calibrated"`
+	DemoMode       *bool      `json:"demo_mode"`
+	BatteryMv      *int32     `json:"battery_mv"`
+	OutboxPending  *int32     `json:"outbox_pending"`
+	BusEngineRpm   *float32   `json:"bus_engine_rpm"`
+	BusSpeedKmh    *float32   `json:"bus_speed_kmh"`
+	BusCoolantC    *float32   `json:"bus_coolant_c"`
+	BusFuelRateLph *float32   `json:"bus_fuel_rate_lph"`
+	BusEngineHours *float32   `json:"bus_engine_hours"`
+	BusFuelUsedL   *float32   `json:"bus_fuel_used_l"`
+	BusOdometerKm  *float32   `json:"bus_odometer_km"`
+	BusFramesPerS  *int32     `json:"bus_frames_per_s"`
 }
 
 type InsertSummaryRow struct {
@@ -223,6 +235,14 @@ func (q *Queries) InsertSummary(ctx context.Context, arg []InsertSummaryParams) 
 			a.DemoMode,
 			a.BatteryMv,
 			a.OutboxPending,
+			a.BusEngineRpm,
+			a.BusSpeedKmh,
+			a.BusCoolantC,
+			a.BusFuelRateLph,
+			a.BusEngineHours,
+			a.BusFuelUsedL,
+			a.BusOdometerKm,
+			a.BusFramesPerS,
 		}
 		batch.Queue(insertSummary, vals...)
 	}
