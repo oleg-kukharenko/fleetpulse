@@ -43,6 +43,8 @@ type Engine struct {
 	Notify    *notify.Dispatcher
 	Simulated func(vehicle uuid.UUID) bool
 	Now       func() time.Time
+	// ExpireAfter closes unacknowledged alerts (config alerts.expire_after_ms).
+	ExpireAfter time.Duration
 }
 
 // OnEvents evaluates the event and burst rules for new events of one batch.
@@ -156,7 +158,24 @@ func (e *Engine) RunOffline(ctx context.Context, period time.Duration) {
 			return
 		case <-t.C:
 			e.CheckOffline(ctx)
+			e.Expire(ctx)
 		}
+	}
+}
+
+// Expire closes the open alerts nobody acknowledged within ExpireAfter
+// (closed_reason 'expired'); zero disables it.
+func (e *Engine) Expire(ctx context.Context) {
+	if e.ExpireAfter <= 0 {
+		return
+	}
+	n, err := store.New(e.Pool).ExpireAlerts(ctx, e.Now().Add(-e.ExpireAfter))
+	if err != nil {
+		slog.Error("alerts: expire", "err", err)
+		return
+	}
+	if n > 0 {
+		slog.Info("alerts expired", "count", n)
 	}
 }
 

@@ -123,3 +123,23 @@ func TestOfflineInTrip(t *testing.T) {
 		t.Fatalf("alerts: %+v", rec.sent)
 	}
 }
+
+func TestUnacknowledgedAlertsExpire(t *testing.T) {
+	p, v := setup(t)
+	ctx := context.Background()
+	if _, err := p.Exec(ctx, `INSERT INTO alerts (vehicle_id, rule, severity, message, created_at)
+		VALUES ($1, 'impact', 'CRITICAL', 'old', now() - interval '2 hours'),
+		       ($1, 'impact', 'CRITICAL', 'new', now())`, v); err != nil {
+		t.Fatal(err)
+	}
+	e := &Engine{Pool: p, Now: time.Now, ExpireAfter: 30 * time.Minute}
+	e.Expire(ctx)
+	var open, expired int
+	if err := p.QueryRow(ctx, `SELECT count(*) FILTER (WHERE acked_at IS NULL),
+		count(*) FILTER (WHERE closed_reason = 'expired') FROM alerts`).Scan(&open, &expired); err != nil {
+		t.Fatal(err)
+	}
+	if open != 1 || expired != 1 {
+		t.Fatalf("open %d expired %d, want 1 and 1", open, expired)
+	}
+}

@@ -11,14 +11,15 @@ import (
 )
 
 type Alert struct {
-	ID        uuid.UUID  `json:"id"`
-	CreatedAt time.Time  `json:"created_at"`
-	VehicleID uuid.UUID  `json:"vehicle_id"`
-	EventID   *uuid.UUID `json:"event_id"`
-	Rule      string     `json:"rule"`
-	Severity  string     `json:"severity"`
-	Message   string     `json:"message"`
-	AckedAt   *time.Time `json:"acked_at"`
+	ID           uuid.UUID  `json:"id"`
+	CreatedAt    time.Time  `json:"created_at"`
+	VehicleID    uuid.UUID  `json:"vehicle_id"`
+	EventID      *uuid.UUID `json:"event_id"`
+	Rule         string     `json:"rule"`
+	Severity     string     `json:"severity"`
+	Message      string     `json:"message"`
+	AckedAt      *time.Time `json:"acked_at"`
+	ClosedReason *string    `json:"closed_reason"`
 }
 
 type ClockAnchor struct {

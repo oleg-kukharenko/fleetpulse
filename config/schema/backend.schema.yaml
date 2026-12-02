@@ -113,9 +113,10 @@ properties:
   alerts:
     type: object
     additionalProperties: false
-    required: [ack_requires_admin, offline_check_ms, list_max_rows, rules]
+    required: [ack_requires_admin, expire_after_ms, offline_check_ms, list_max_rows, rules]
     properties:
       ack_requires_admin: {type: boolean}
+      expire_after_ms: {$ref: "#/$defs/ms"}
       offline_check_ms: {$ref: "#/$defs/ms"}
       list_max_rows: {type: integer, minimum: 1}
       rules:

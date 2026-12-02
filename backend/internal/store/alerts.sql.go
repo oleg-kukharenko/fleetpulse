@@ -13,7 +13,7 @@ import (
 )
 
 const ackAlert = `-- name: AckAlert :one
-UPDATE alerts SET acked_at = now()
+UPDATE alerts SET acked_at = now(), closed_reason = 'ack'
 WHERE id = $1 AND acked_at IS NULL
 RETURNING id, acked_at
 `
@@ -67,6 +67,20 @@ func (q *Queries) CountEventsSince(ctx context.Context, arg CountEventsSincePara
 	return count, err
 }
 
+const expireAlerts = `-- name: ExpireAlerts :execrows
+UPDATE alerts SET acked_at = now(), closed_reason = 'expired'
+WHERE acked_at IS NULL AND created_at < $1::timestamptz
+`
+
+// Open alerts nobody acknowledged within the configured time are closed.
+func (q *Queries) ExpireAlerts(ctx context.Context, before time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, expireAlerts, before)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const insertAlert = `-- name: InsertAlert :one
 INSERT INTO alerts (vehicle_id, event_id, rule, severity, message)
 VALUES ($1, $2, $3, $4, $5)
@@ -82,7 +96,18 @@ type InsertAlertParams struct {
 	Message   string     `json:"message"`
 }
 
-func (q *Queries) InsertAlert(ctx context.Context, arg InsertAlertParams) (Alert, error) {
+type InsertAlertRow struct {
+	ID        uuid.UUID  `json:"id"`
+	CreatedAt time.Time  `json:"created_at"`
+	VehicleID uuid.UUID  `json:"vehicle_id"`
+	EventID   *uuid.UUID `json:"event_id"`
+	Rule      string     `json:"rule"`
+	Severity  string     `json:"severity"`
+	Message   string     `json:"message"`
+	AckedAt   *time.Time `json:"acked_at"`
+}
+
+func (q *Queries) InsertAlert(ctx context.Context, arg InsertAlertParams) (InsertAlertRow, error) {
 	row := q.db.QueryRow(ctx, insertAlert,
 		arg.VehicleID,
 		arg.EventID,
@@ -90,7 +115,7 @@ func (q *Queries) InsertAlert(ctx context.Context, arg InsertAlertParams) (Alert
 		arg.Severity,
 		arg.Message,
 	)
-	var i Alert
+	var i InsertAlertRow
 	err := row.Scan(
 		&i.ID,
 		&i.CreatedAt,

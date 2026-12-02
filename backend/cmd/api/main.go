@@ -68,7 +68,8 @@ func run(dir, env string) error {
 	releases := &httpx.ReleasesHandler{Dir: cfg.Releases.Dir}
 	hub := live.NewHub(cfg.Live.ClientQueueLen, time.Duration(cfg.Live.WriteTimeoutMs)*time.Millisecond)
 	dispatcher := &notify.Dispatcher{Channels: []notify.Channel{notify.WS{Hub: hub}}}
-	engine := &alerts.Engine{Pool: pool, Rules: cfg.Alerts.Rules, Notify: dispatcher, Now: time.Now}
+	engine := &alerts.Engine{Pool: pool, Rules: cfg.Alerts.Rules, Notify: dispatcher, Now: time.Now,
+		ExpireAfter: time.Duration(cfg.Alerts.ExpireAfterMs) * time.Millisecond}
 	go engine.RunOffline(ctx, time.Duration(cfg.Alerts.OfflineCheckMs)*time.Millisecond)
 	predictor := &insights.Runner{Pool: pool, Cfg: cfg.Insights, Hub: hub, Alerts: engine.OnInsight, Now: time.Now}
 	go predictor.Run(ctx)

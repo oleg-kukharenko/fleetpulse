@@ -34,6 +34,11 @@ ORDER BY a.created_at DESC
 LIMIT @max_rows::int;
 
 -- name: AckAlert :one
-UPDATE alerts SET acked_at = now()
+UPDATE alerts SET acked_at = now(), closed_reason = 'ack'
 WHERE id = $1 AND acked_at IS NULL
 RETURNING id, acked_at;
+
+-- name: ExpireAlerts :execrows
+-- Open alerts nobody acknowledged within the configured time are closed.
+UPDATE alerts SET acked_at = now(), closed_reason = 'expired'
+WHERE acked_at IS NULL AND created_at < @before::timestamptz;

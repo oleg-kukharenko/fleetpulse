@@ -131,6 +131,7 @@ type AlertRule struct {
 // Alerts lists the alert rules.
 type Alerts struct {
 	AckRequiresAdmin bool        `yaml:"ack_requires_admin"`
+	ExpireAfterMs    int         `yaml:"expire_after_ms"`
 	OfflineCheckMs   int         `yaml:"offline_check_ms"`
 	ListMaxRows      int         `yaml:"list_max_rows"`
 	Rules            []AlertRule `yaml:"rules"`
