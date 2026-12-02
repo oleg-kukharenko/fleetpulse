@@ -367,6 +367,14 @@ static void summary_task(void *arg)
                           "trip %d, gps %s, pending %" PRIu32,
                      s.seq, s.samples, s.a_long_min, s.a_long_max, s.a_lat_min, s.a_lat_max, s.a_peak, (int)st,
                      s.has_gps ? "fix" : "none", s.outbox_pending);
+            if (s.has_vehicle) {
+                ESP_LOGI(TAG, "summary #%" PRIu32 " vehicle: rpm %.0f, %.1f km/h, odometer %.1f km, bus %" PRIu32
+                              " frames/s",
+                         s.seq, s.vehicle.engine_rpm, s.vehicle.speed_kmh, s.vehicle.odometer_km,
+                         s.vehicle.frames_per_s);
+            } else {
+                ESP_LOGI(TAG, "summary #%" PRIu32 " vehicle: no adapter data", s.seq);
+            }
         }
     }
 }
