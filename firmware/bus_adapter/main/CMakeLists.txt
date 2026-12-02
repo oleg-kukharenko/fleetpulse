@@ -1,4 +1,6 @@
-idf_component_register(SRCS "main.c" "ble.c"
+idf_component_register(SRCS "main.c" "ble.c" "status.c" "wifi.c" "web.c"
                        INCLUDE_DIRS "."
-                       REQUIRES ba_mcp2515 ba_vehicle fp_proto bt esp_driver_gpio esp_timer nvs_flash)
+                       EMBED_TXTFILES "web/gen/index.html"
+                       REQUIRES ba_mcp2515 ba_vehicle fp_proto bt esp_driver_gpio esp_timer nvs_flash
+                                esp_wifi esp_netif esp_event esp_http_server esp_app_format)
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Werror)

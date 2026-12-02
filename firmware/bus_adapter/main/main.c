@@ -4,6 +4,8 @@
 // 2. Listen-only monitor of the bus: J1939 values decoded into VehicleData,
 //    frame rate, error counters.
 // 3. BLE peripheral: the module (S3) reads / subscribes to VehicleData.
+// 4. Wi-Fi (home network, or its own setup access point) and a web page:
+//    bus values, statistics, the last frames, network setup.
 // Pins and CAN settings: config/bus_adapter.yaml; BLE contract:
 // config/protocol.yaml ble.adapter (ba_config_gen.h).
 #include <inttypes.h>
@@ -11,13 +13,13 @@
 #include <string.h>
 
 #include "ba_config_gen.h"
-#include "ba_vehicle.h"
 #include "ble.h"
-#include "esp_timer.h"
+#include "status.h"
+#include "web.h"
+#include "wifi.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "mcp2515.h"
 #include "nvs_flash.h"
@@ -26,23 +28,6 @@
 
 static const char *TAG = "bus";
 static int s_fail;
-
-/* Decoded vehicle state and bus statistics, shared with the BLE side. */
-static SemaphoreHandle_t s_lock;
-static ba_vehicle_t s_vehicle;
-static uint32_t s_frames_per_s;
-static uint8_t s_rx_errors;
-
-static int64_t now_ms(void) { return esp_timer_get_time() / 1000; }
-
-static void snapshot(fleetpulse_v1_VehicleData *out) {
-    xSemaphoreTake(s_lock, portMAX_DELAY);
-    ba_vehicle_fill(&s_vehicle, now_ms(), BA_CFG_PROTOCOL_BLE_ADAPTER_STALE_AFTER_MS, out);
-    out->frames_per_s = s_frames_per_s;
-    out->rx_errors = s_rx_errors;
-    out->listen_only = true;
-    xSemaphoreGive(s_lock);
-}
 
 static void check(bool ok, const char *what, const char *hint) {
     if (ok) {
@@ -154,9 +139,7 @@ static void monitor(void) {
     for (;;) {
         mcp2515_frame_t f;
         while (mcp2515_receive(&f) == ESP_OK) {
-            xSemaphoreTake(s_lock, portMAX_DELAY);
-            ba_vehicle_feed(&s_vehicle, f.id, f.extended, f.data, f.dlc, now_ms());
-            xSemaphoreGive(s_lock);
+            status_frame(&f);
             total++;
             in_period++;
             if (shown < CFG(SELFTEST_FRAMES_SHOWN_PER_PERIOD)) {
@@ -169,15 +152,19 @@ static void monitor(void) {
             uint8_t eflg = 0, tec = 0, rec = 0;
             mcp2515_errors(&eflg, &tec, &rec);
             float secs = (float)(now - period_start) * portTICK_PERIOD_MS / 1000.0f;
-            xSemaphoreTake(s_lock, portMAX_DELAY);
-            s_frames_per_s = (uint32_t)(in_period / secs + 0.5f);
-            s_rx_errors = rec;
-            xSemaphoreGive(s_lock);
+            mcp2515_diag_t diag = {0};
+            mcp2515_diag(&diag);
+            status_period((uint32_t)(in_period / secs + 0.5f), eflg, rec, &diag);
             fleetpulse_v1_VehicleData v;
-            snapshot(&v);
-            printf("[bus] %.0f frames/s  total %" PRIu32 "  EFLG %02X  REC %u  module %s%s\n", in_period / secs, total,
-                   eflg, rec, ba_ble_linked() ? "linked" : "not linked",
-                   in_period == 0 ? "  (no traffic: H/L connected? bitrate?)" : "");
+            status_vehicle(&v);
+            printf("[bus] %.0f frames/s  total %" PRIu32 "  mode %s  EFLG %02X  REC %u  %s%s  module %s\n",
+                   in_period / secs, total, diag.opmode == MCP2515_MODE_LISTEN_ONLY ? "listen-only" : "NOT listen-only",
+                   eflg, rec, diag.message_error ? "MALFORMED FRAMES SEEN" : "no malformed frames",
+                   diag.rx_overflow ? "  RX OVERFLOW" : "", ba_ble_linked() ? "linked" : "not linked");
+            if (in_period == 0)
+                printf("[bus] silent: %s\n", diag.message_error
+                                                  ? "bits arrive but do not decode: bitrate, crystal or H/L swapped"
+                                                  : "nothing reaches RXCAN: transceiver RXD/VCC/Rs, H/L wiring, bus idle");
             if (v.has_engine_rpm || v.has_speed_kmh || v.has_odometer_km)
                 printf("[veh] rpm %.0f  speed %.1f km/h  coolant %.0f C  hours %.1f  odo %.1f km\n", v.engine_rpm,
                        v.speed_kmh, v.coolant_c, v.engine_hours, v.odometer_km);
@@ -189,8 +176,8 @@ static void monitor(void) {
 }
 
 void app_main(void) {
-    s_lock = xSemaphoreCreateMutex();
-    // NVS holds the radio calibration (BLE).
+    status_init();
+    // NVS: radio calibration, Wi-Fi network credentials.
     esp_err_t nvs = nvs_flash_init();
     if (nvs == ESP_ERR_NVS_NO_FREE_PAGES || nvs == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         nvs_flash_erase();
@@ -221,7 +208,12 @@ void app_main(void) {
     }
     selftest();
     printf("\nSELFTEST %s (%d failed)\n", s_fail ? "FAIL" : "PASS", s_fail);
-    err = ba_ble_start(snapshot);
+    status_selftest(s_fail == 0, s_fail);
+    err = ba_ble_start(status_vehicle);
     if (err != ESP_OK) ESP_LOGE(TAG, "BLE: %s", esp_err_to_name(err));
+    err = ba_wifi_start();
+    if (err != ESP_OK) ESP_LOGE(TAG, "Wi-Fi: %s", esp_err_to_name(err));
+    err = ba_web_start();
+    if (err != ESP_OK) ESP_LOGE(TAG, "web: %s", esp_err_to_name(err));
     monitor();
 }

@@ -65,6 +65,16 @@ esp_err_t mcp2515_send(const mcp2515_frame_t *f);
 esp_err_t mcp2515_receive(mcp2515_frame_t *f);
 esp_err_t mcp2515_errors(uint8_t *eflg, uint8_t *tec, uint8_t *rec);
 
+// Reception diagnostics since the previous call (sticky flags are cleared):
+// MERRF is set even in listen-only mode when the controller sees a malformed
+// frame on RXCAN — bits arrive but do not decode (bitrate, H/L, transceiver).
+typedef struct {
+    uint8_t opmode;      // CANSTAT.OPMOD (0x60 = listen-only)
+    bool message_error;  // CANINTF.MERRF
+    bool rx_overflow;    // EFLG.RX0OVR / RX1OVR: frames lost, the reader is too slow
+} mcp2515_diag_t;
+esp_err_t mcp2515_diag(mcp2515_diag_t *out);
+
 // Registers used by callers.
 #define MCP2515_CANSTAT 0x0E
 #define MCP2515_CANCTRL 0x0F

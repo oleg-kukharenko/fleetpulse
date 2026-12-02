@@ -36,6 +36,11 @@ outputs:
       guard: BA_CONFIG_GEN_H
       uuid_bytes: true
 
+  - path: firmware/bus_adapter/main/web/gen/index.html   # the adapter's web page (brand colours and mark)
+    emitter: template
+    template: firmware/bus_adapter/main/web/index.html.tmpl
+    sources: [brand]
+
   - path: firmware/bus_adapter/sdkconfig.gen.defaults
     emitter: kconfig
     sources: [protocol]

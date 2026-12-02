@@ -176,6 +176,8 @@ static void host_task(void *arg) {
 
 bool ba_ble_linked(void) { return s_conn != BLE_HS_CONN_HANDLE_NONE; }
 
+const char *ba_ble_name(void) { return s_name; }
+
 esp_err_t ba_ble_start(ba_ble_snapshot_fn snapshot) {
     s_snapshot = snapshot;
     uint8_t mac[6];

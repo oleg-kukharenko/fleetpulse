@@ -32,3 +32,17 @@ selftest:                # bring-up: wiring check, then listen-only monitor
   int_timeout_ms: 50
   stats_period_ms: 2000
   frames_shown_per_period: 8
+
+wifi:                    # the adapter's web page over Wi-Fi (both BLE and Wi-Fi stay on)
+  hostname_prefix: "fp-bus-"      # + last 2 MAC bytes: http://fp-bus-xxxx.local (mDNS)
+  sta:                            # the home / depot network; SSID and password live in NVS,
+    connect_timeout_ms: 20000     # set from the setup page, never in this repository
+    retry_ms: 30000               # reconnect attempts after a lost network
+  ap:                             # setup access point: only while the network is not set or unreachable
+    ssid_prefix: "FP-Bus-"        # + last 2 MAC bytes
+    channel: 6
+    max_clients: 2
+  http:
+    port: 80
+    frames_kept: 24               # last received frames shown on the page
+    refresh_ms: 1000              # page polling period

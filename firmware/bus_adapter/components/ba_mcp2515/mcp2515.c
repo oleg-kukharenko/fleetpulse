@@ -193,3 +193,20 @@ esp_err_t mcp2515_errors(uint8_t *eflg, uint8_t *tec, uint8_t *rec) {
     }
     return err;
 }
+
+#define INTF_MERRF 0x80
+#define EFLG_RXOVR 0xC0
+
+esp_err_t mcp2515_diag(mcp2515_diag_t *out) {
+    uint8_t stat, intf, eflg;
+    esp_err_t err = mcp2515_read(MCP2515_CANSTAT, &stat, 1);
+    if (err == ESP_OK) err = mcp2515_read(MCP2515_CANINTF, &intf, 1);
+    if (err == ESP_OK) err = mcp2515_read(REG_EFLG, &eflg, 1);
+    if (err != ESP_OK) return err;
+    out->opmode = stat & OPMOD_MASK;
+    out->message_error = (intf & INTF_MERRF) != 0;
+    out->rx_overflow = (eflg & EFLG_RXOVR) != 0;
+    if (out->message_error) err = mcp2515_modify(MCP2515_CANINTF, INTF_MERRF, 0);
+    if (err == ESP_OK && out->rx_overflow) err = mcp2515_modify(REG_EFLG, EFLG_RXOVR, 0);
+    return err;
+}

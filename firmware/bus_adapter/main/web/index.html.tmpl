@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetPulse Bus Adapter</title>
+<style>
+:root {
+  --bg: {{ .brand.colors.background }}; --tile: {{ .brand.colors.tile }}; --pale: {{ .brand.colors.fill_pale }};
+  --line: {{ .brand.colors.line }}; --blue: {{ .brand.colors.primary }}; --alarm: {{ .brand.colors.alarm }};
+  --warn: {{ .brand.colors.warning }}; --text: {{ .brand.colors.text }}; --text2: {{ .brand.colors.text_secondary }};
+  --hint: {{ .brand.colors.text_hint }};
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 22px; } header h1 span { color: var(--blue); }
+header .name { color: var(--text2); font-size: 14px; }
+.chips { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--tile); color: var(--text2); }
+.chip.ok { background: var(--pale); color: var(--blue); } .chip.bad { background: color-mix(in srgb, var(--alarm) 14%, var(--bg)); color: var(--alarm); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--tile); border-radius: 16px; padding: 12px 14px; }
+.tile .k { color: var(--hint); font-size: 13px; } .tile .v { font-size: 28px; font-weight: 700; color: var(--blue); }
+.tile .v small { font-size: 14px; color: var(--text2); font-weight: 500; } .tile .v.na { color: var(--hint); }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px 16px; font-size: 15px; }
+.kv b { color: var(--text2); font-weight: 500; }
+table { width: 100%; border-collapse: collapse; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--pale); white-space: nowrap; }
+th { color: var(--hint); font-weight: 600; }
+.empty { color: var(--hint); padding: 8px 0; }
+form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+input { flex: 1 1 180px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+button { padding: 8px 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button.ghost { background: var(--tile); color: var(--text2); }
+.warn { color: var(--alarm); }
+</style>
+</head>
+<body>
+<header>
+  <svg width="36" height="36" viewBox="0 0 128 128" aria-hidden="true">
+    <polygon points="{{ points .brand.logo.mark_band }}" fill="{{ .brand.logo.band_light }}"/>
+    <polygon points="{{ points .brand.logo.mark_upper_arm }}" fill="{{ .brand.logo.band_light }}"/>
+    <polygon points="{{ points .brand.logo.mark_lower_arm }}" fill="{{ .brand.logo.band_dark }}"/>
+  </svg>
+  <div><h1>FleetPulse <span>Bus</span></h1><div class="name" id="name">—</div></div>
+  <div class="chips"><span class="chip" id="c-bus">Bus</span><span class="chip" id="c-ble">Module</span><span class="chip" id="c-wifi">Wi-Fi</span><span class="chip" id="c-self">Self-test</span></div>
+</header>
+<main>
+  <section class="grid" id="vehicle"></section>
+  <section class="card">
+    <h2>Vehicle bus</h2>
+    <div class="kv" id="bus"></div>
+  </section>
+  <section class="card">
+    <h2>Last frames</h2>
+    <table><thead><tr><th>Age</th><th>ID</th><th>PGN</th><th>SA</th><th>Data</th></tr></thead><tbody id="frames"></tbody></table>
+    <div class="empty" id="noframes">No frames yet: check CAN H/L, the bus bitrate and that the bus is active.</div>
+  </section>
+  <section class="card">
+    <h2>Wi-Fi</h2>
+    <div class="kv" id="wifi"></div>
+    <form id="wf">
+      <input name="ssid" placeholder="Network name" required maxlength="32" autocomplete="off">
+      <input name="password" type="password" placeholder="Password" maxlength="64" autocomplete="off">
+      <button>Connect</button><button type="button" class="ghost" id="forget">Forget network</button>
+    </form>
+    <div class="empty" id="wmsg"></div>
+  </section>
+</main>
+<script>
+const VALUES = [
+  ["engine_rpm", "Engine speed", "rpm", 0], ["speed_kmh", "Speed", "km/h", 1], ["coolant_c", "Coolant", "°C", 0],
+  ["fuel_rate_lph", "Fuel rate", "L/h", 1], ["engine_hours", "Engine hours", "h", 1],
+  ["fuel_used_l", "Fuel used", "L", 0], ["odometer_km", "Odometer", "km", 1],
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const chip = (id, text, ok) => { const e = $(id); e.textContent = text; e.className = "chip " + (ok ? "ok" : "bad"); };
+const kv = (pairs) => pairs.map(([k, v]) => `<div><b>${k}</b> ${esc(v)}</div>`).join("");
+let refresh = 1000;
+
+async function tick() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    refresh = s.refresh_ms || refresh;
+    $("name").textContent = `${s.name} · firmware ${s.firmware} · up ${Math.floor(s.uptime_s / 60)} min`;
+    chip("c-bus", `Bus ${s.bus.frames_per_s} fr/s`, s.bus.frames_per_s > 0);
+    chip("c-ble", s.ble.linked ? "Module linked" : "Module not linked", s.ble.linked);
+    chip("c-wifi", s.wifi.connected ? `Wi-Fi ${s.wifi.ssid}` : (s.wifi.ap_ssid ? `AP ${s.wifi.ap_ssid}` : "Wi-Fi"), s.wifi.connected);
+    chip("c-self", s.selftest.pass ? "Self-test OK" : `Self-test: ${s.selftest.failed} failed`, s.selftest.pass);
+    $("vehicle").innerHTML = VALUES.map(([key, label, unit, digits]) => {
+      const v = s.vehicle[key];
+      return `<div class="tile"><div class="k">${label}</div><div class="v${v === null ? " na" : ""}">${v === null ? "—" : v.toFixed(digits)} <small>${unit}</small></div></div>`;
+    }).join("");
+    $("bus").innerHTML = kv([
+      ["Controller", s.bus.backend.toUpperCase()], ["Bitrate", `${s.bus.bitrate / 1000} kbit/s`],
+      ["Mode", s.bus.listen_only ? "listen-only" : "normal"], ["Frames/s", s.bus.frames_per_s],
+      ["Frames total", s.bus.frames_total], ["Receive errors", s.bus.rec],
+      ["Error flags", "0x" + s.bus.eflg.toString(16).padStart(2, "0").toUpperCase()],
+      ["Malformed frames", s.bus.message_errors ? `seen (${s.bus.message_errors} periods)` : "none"],
+      ["Lost frames", s.bus.rx_overflows ? `${s.bus.rx_overflows} periods` : "none"],
+      ["Values age", s.vehicle.age_ms ? `${(s.vehicle.age_ms / 1000).toFixed(1)} s` : "—"],
+    ]);
+    $("wifi").innerHTML = kv([
+      ["Mode", s.wifi.mode], ["Network", s.wifi.configured ? s.wifi.ssid : "not set"],
+      ["Address", s.wifi.ip || s.wifi.ap_ip || "—"], ["Signal", s.wifi.connected ? `${s.wifi.rssi} dBm` : "—"],
+      ["Name", s.wifi.host], ["Access point", s.wifi.ap_ssid || "off"],
+    ]);
+    const f = await (await fetch("/api/frames")).json();
+    $("noframes").style.display = f.length ? "none" : "block";
+    $("frames").innerHTML = f.map((x) => `<tr><td>${(x.ago_ms / 1000).toFixed(1)} s</td><td>${x.id}</td><td>${x.pgn ?? ""}</td><td>${x.sa ?? ""}</td><td>${x.data}</td></tr>`).join("");
+  } catch (e) { /* the adapter is switching networks: try again */ }
+  setTimeout(tick, refresh);
+}
+
+$("wf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = new URLSearchParams(new FormData(e.target));
+  await fetch("/api/wifi", { method: "POST", body }).catch(() => {});
+  $("wmsg").textContent = "Connecting… if this page stops answering, open it on the new network by its name.";
+});
+$("forget").addEventListener("click", async () => {
+  await fetch("/api/wifi/forget", { method: "POST" }).catch(() => {});
+  $("wmsg").textContent = "Network forgotten: the adapter's own access point is on.";
+});
+tick();
+</script>
+</body>
+</html>
