@@ -13,15 +13,17 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "pb_decode.h"
+#include "pb_encode.h"
 
 static const char *TAG = "fp_adapter";
 
 static const ble_uuid128_t UUID_SERVICE = BLE_UUID128_INIT(FP_CFG_PROTOCOL_BLE_ADAPTER_UUIDS_SERVICE_BYTES_LE);
 static const ble_uuid128_t UUID_VEHICLE = BLE_UUID128_INIT(FP_CFG_PROTOCOL_BLE_ADAPTER_UUIDS_VEHICLE_DATA_BYTES_LE);
+static const ble_uuid128_t UUID_CONTROL = BLE_UUID128_INIT(FP_CFG_PROTOCOL_BLE_ADAPTER_UUIDS_CONTROL_BYTES_LE);
 
 static uint8_t s_own_addr_type;
 static uint16_t s_conn = BLE_HS_CONN_HANDLE_NONE;
-static uint16_t s_h_vehicle;
+static uint16_t s_h_vehicle, s_h_control;
 static esp_timer_handle_t s_retry;
 
 static SemaphoreHandle_t s_lock;
@@ -139,6 +141,18 @@ static int on_subscribed(uint16_t conn, const struct ble_gatt_error *err, struct
     return 0;
 }
 
+static int on_control_chr(uint16_t conn, const struct ble_gatt_error *err, const struct ble_gatt_chr *chr, void *arg)
+{
+    (void)conn;
+    (void)arg;
+    if (err->status == 0 && chr != NULL) {
+        s_h_control = chr->val_handle;
+    } else if (err->status == BLE_HS_EDONE && s_h_control == 0) {
+        ESP_LOGW(TAG, "adapter has no control characteristic (older firmware)");
+    }
+    return 0;
+}
+
 static int on_chr(uint16_t conn, const struct ble_gatt_error *err, const struct ble_gatt_chr *chr, void *arg)
 {
     (void)arg;
@@ -159,6 +173,7 @@ static int on_chr(uint16_t conn, const struct ble_gatt_error *err, const struct 
     if (rc != 0) {
         ESP_LOGW(TAG, "CCCD write: rc=%d", rc);
     }
+    ble_gattc_disc_chrs_by_uuid(conn, 1, 0xFFFF, &UUID_CONTROL.u, on_control_chr, NULL);
     return 0;
 }
 
@@ -188,7 +203,7 @@ static int gap_event(struct ble_gap_event *event, void *arg)
             return 0;
         }
         s_conn = event->connect.conn_handle;
-        s_h_vehicle = 0;
+        s_h_vehicle = s_h_control = 0;
         ESP_LOGI(TAG, "linked: handle=%d", s_conn);
         ble_gattc_exchange_mtu(s_conn, NULL, NULL);
         ble_gattc_disc_chrs_by_uuid(s_conn, 1, 0xFFFF, &UUID_VEHICLE.u, on_chr, NULL);
@@ -197,7 +212,7 @@ static int gap_event(struct ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_DISCONNECT:
         ESP_LOGI(TAG, "unlinked: reason=0x%x", event->disconnect.reason);
         s_conn = BLE_HS_CONN_HANDLE_NONE;
-        s_h_vehicle = 0;
+        s_h_vehicle = s_h_control = 0;
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_latest_at_ms = 0;
         xSemaphoreGive(s_lock);
@@ -250,4 +265,24 @@ bool fp_ble_adapter_vehicle(fleetpulse_v1_VehicleData *out)
 bool fp_ble_adapter_linked(void)
 {
     return s_conn != BLE_HS_CONN_HANDLE_NONE;
+}
+
+esp_err_t fp_ble_adapter_set_bus(fleetpulse_v1_VehicleBus bus)
+{
+    if (bus != fleetpulse_v1_VehicleBus_J1939 && bus != fleetpulse_v1_VehicleBus_OBD2) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (s_conn == BLE_HS_CONN_HANDLE_NONE || s_h_control == 0) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    fleetpulse_v1_AdapterControl c = {.bus = bus};
+    uint8_t buf[fleetpulse_v1_AdapterControl_size];
+    pb_ostream_t out = pb_ostream_from_buffer(buf, sizeof buf);
+    if (!pb_encode(&out, fleetpulse_v1_AdapterControl_fields, &c)) {
+        return ESP_FAIL;
+    }
+    /* the adapter stores the protocol and restarts; the link comes back by itself */
+    int rc = ble_gattc_write_flat(s_conn, s_h_control, buf, (uint16_t)out.bytes_written, NULL, NULL);
+    ESP_LOGI(TAG, "AdapterControl bus %d: rc=%d", (int)bus, rc);
+    return rc == 0 ? ESP_OK : ESP_FAIL;
 }

@@ -65,6 +65,17 @@ void fp_control_command(const fleetpulse_v1_Command *c, fleetpulse_v1_CommandRes
             refuse(r, fleetpulse_v1_CommandError_INVALID_ARGUMENT, why);
         }
         break;
+    case fleetpulse_v1_CommandType_CMD_SET_VEHICLE_BUS: {
+        esp_err_t err = fp_ble_adapter_set_bus(c->vehicle_bus);
+        if (err == ESP_ERR_INVALID_ARG) {
+            refuse(r, fleetpulse_v1_CommandError_INVALID_ARGUMENT, "vehicle_bus: J1939 or OBD2");
+        } else if (err == ESP_ERR_INVALID_STATE) {
+            refuse(r, fleetpulse_v1_CommandError_NOT_ALLOWED, "no bus adapter linked");
+        } else if (err != ESP_OK) {
+            refuse(r, fleetpulse_v1_CommandError_NOT_ALLOWED, "adapter write failed");
+        }
+        break;
+    }
     default: /* SET_DRIVER (P1), SET_THRESHOLDS, SET_GPS_RATE (P2) */
         refuse(r, fleetpulse_v1_CommandError_UNSUPPORTED, "not in this firmware");
         break;

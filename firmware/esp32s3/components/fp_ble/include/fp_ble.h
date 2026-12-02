@@ -38,3 +38,6 @@ void fp_ble_outbox_changed(void);
 /* The adapter's latest VehicleData if linked and fresh (any task). */
 bool fp_ble_adapter_vehicle(fleetpulse_v1_VehicleData *out);
 bool fp_ble_adapter_linked(void);
+/* Sends the bus protocol to the adapter (AdapterControl); ESP_ERR_INVALID_STATE
+ * when no adapter is linked. NimBLE host task (command handler). */
+esp_err_t fp_ble_adapter_set_bus(fleetpulse_v1_VehicleBus bus);

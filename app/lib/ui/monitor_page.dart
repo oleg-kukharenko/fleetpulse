@@ -70,7 +70,7 @@ class MonitorPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _BusRow(vehicle: s.lastSummary?.hasVehicle() ?? false ? s.lastSummary!.vehicle : null),
+          _BusRow(vehicle: s.lastSummary?.hasVehicle() ?? false ? s.lastSummary!.vehicle : null, session: s),
           const SizedBox(height: 8),
           _LastEvents(events: s.recentEvents.take(3).toList()),
         ],
@@ -206,8 +206,9 @@ class _TripRow extends StatelessWidget {
 /// Vehicle bus data from the bus adapter (ТЗ §6.14), as the module put it
 /// into its latest summary; tap for every value.
 class _BusRow extends StatelessWidget {
-  const _BusRow({required this.vehicle});
+  const _BusRow({required this.vehicle, required this.session});
   final VehicleData? vehicle;
+  final Session session;
 
   static String _num(bool has, double v, int digits, String unit) => has ? '${v.toStringAsFixed(digits)} $unit' : '—';
 
@@ -284,6 +285,8 @@ class _BusRow extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _ProtocolSwitch(current: v.bus, session: session),
+            const SizedBox(height: 10),
             for (final (k, val) in rows)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -302,6 +305,40 @@ class _BusRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Bus protocol of the adapter: OBD-II (J1962, cars and vans) or J1939
+/// (trucks). The module forwards the command; the adapter restarts on the
+/// new protocol and the values come back within a few seconds.
+class _ProtocolSwitch extends StatelessWidget {
+  const _ProtocolSwitch({required this.current, required this.session});
+  final VehicleBus current;
+  final Session session;
+
+  @override
+  Widget build(BuildContext context) => SegmentedButton<VehicleBus>(
+    segments: const [
+      ButtonSegment(value: VehicleBus.OBD2, label: Text('OBD-II (J1962)')),
+      ButtonSegment(value: VehicleBus.J1939, label: Text('J1939')),
+    ],
+    selected: {current},
+    onSelectionChanged: (sel) async {
+      final bus = sel.first;
+      if (bus == current) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      final r = await session.send(Command(type: CommandType.CMD_SET_VEHICLE_BUS, vehicleBus: bus));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            r?.ok ?? false
+                ? 'Adapter switched to ${bus == VehicleBus.OBD2 ? 'OBD-II' : 'J1939'}: values return in a few seconds'
+                : 'Not switched: ${r?.message ?? 'module not connected'}',
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _LastEvents extends StatelessWidget {
