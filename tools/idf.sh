@@ -27,6 +27,9 @@ while [ $# -gt 0 ]; do
     esac
 done
 if [ -t 0 ] && [ -t 1 ]; then CONTAINER_ARGS+=(-it); fi
+# The module's ingest token for the LTE uplink (fp_lte): taken from the
+# environment, never from the repository; without it the firmware does not upload.
+if [ -n "${FP_INGEST_TOKEN:-}" ]; then CONTAINER_ARGS+=(-e FP_INGEST_TOKEN); fi
 
 project="$(cfg "$project_key")"
 # sdkconfig is derived from the defaults files; ESP-IDF applies defaults only
