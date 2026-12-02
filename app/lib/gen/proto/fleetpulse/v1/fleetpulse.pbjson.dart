@@ -120,6 +120,21 @@ final $typed_data.Uint8List commandTypeDescriptor = $convert.base64Decode(
     'X0RSSVZFUhAJEhYKEkNNRF9TRVRfVEhSRVNIT0xEUxAKEhQKEENNRF9TRVRfR1BTX1JBVEUQCw'
     '==');
 
+@$core.Deprecated('Use vehicleBusDescriptor instead')
+const VehicleBus$json = {
+  '1': 'VehicleBus',
+  '2': [
+    {'1': 'VEHICLE_BUS_UNSPECIFIED', '2': 0},
+    {'1': 'J1939', '2': 1},
+    {'1': 'OBD2', '2': 2},
+  ],
+};
+
+/// Descriptor for `VehicleBus`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List vehicleBusDescriptor = $convert.base64Decode(
+    'CgpWZWhpY2xlQnVzEhsKF1ZFSElDTEVfQlVTX1VOU1BFQ0lGSUVEEAASCQoFSjE5MzkQARIICg'
+    'RPQkQyEAI=');
+
 @$core.Deprecated('Use commandErrorDescriptor instead')
 const CommandError$json = {
   '1': 'CommandError',
@@ -160,6 +175,110 @@ final $typed_data.Uint8List gpsFixDescriptor = $convert.base64Decode(
     'IAEoAlIKaGVhZGluZ0RlZxIeCgpzYXRlbGxpdGVzGAYgASgNUgpzYXRlbGxpdGVzEhIKBGhkb3'
     'AYByABKAJSBGhkb3ASHAoJc2ltdWxhdGVkGAggASgIUglzaW11bGF0ZWQ=');
 
+@$core.Deprecated('Use vehicleDataDescriptor instead')
+const VehicleData$json = {
+  '1': 'VehicleData',
+  '2': [
+    {
+      '1': 'bus',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.fleetpulse.v1.VehicleBus',
+      '10': 'bus'
+    },
+    {'1': 'age_ms', '3': 2, '4': 1, '5': 13, '10': 'ageMs'},
+    {
+      '1': 'engine_rpm',
+      '3': 3,
+      '4': 1,
+      '5': 2,
+      '9': 0,
+      '10': 'engineRpm',
+      '17': true
+    },
+    {
+      '1': 'speed_kmh',
+      '3': 4,
+      '4': 1,
+      '5': 2,
+      '9': 1,
+      '10': 'speedKmh',
+      '17': true
+    },
+    {
+      '1': 'coolant_c',
+      '3': 5,
+      '4': 1,
+      '5': 2,
+      '9': 2,
+      '10': 'coolantC',
+      '17': true
+    },
+    {
+      '1': 'fuel_rate_lph',
+      '3': 6,
+      '4': 1,
+      '5': 2,
+      '9': 3,
+      '10': 'fuelRateLph',
+      '17': true
+    },
+    {
+      '1': 'engine_hours',
+      '3': 7,
+      '4': 1,
+      '5': 2,
+      '9': 4,
+      '10': 'engineHours',
+      '17': true
+    },
+    {
+      '1': 'fuel_used_l',
+      '3': 8,
+      '4': 1,
+      '5': 2,
+      '9': 5,
+      '10': 'fuelUsedL',
+      '17': true
+    },
+    {
+      '1': 'odometer_km',
+      '3': 9,
+      '4': 1,
+      '5': 2,
+      '9': 6,
+      '10': 'odometerKm',
+      '17': true
+    },
+    {'1': 'frames_per_s', '3': 10, '4': 1, '5': 13, '10': 'framesPerS'},
+    {'1': 'rx_errors', '3': 11, '4': 1, '5': 13, '10': 'rxErrors'},
+    {'1': 'listen_only', '3': 12, '4': 1, '5': 8, '10': 'listenOnly'},
+  ],
+  '8': [
+    {'1': '_engine_rpm'},
+    {'1': '_speed_kmh'},
+    {'1': '_coolant_c'},
+    {'1': '_fuel_rate_lph'},
+    {'1': '_engine_hours'},
+    {'1': '_fuel_used_l'},
+    {'1': '_odometer_km'},
+  ],
+};
+
+/// Descriptor for `VehicleData`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List vehicleDataDescriptor = $convert.base64Decode(
+    'CgtWZWhpY2xlRGF0YRIrCgNidXMYASABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdXNSA2'
+    'J1cxIVCgZhZ2VfbXMYAiABKA1SBWFnZU1zEiIKCmVuZ2luZV9ycG0YAyABKAJIAFIJZW5naW5l'
+    'UnBtiAEBEiAKCXNwZWVkX2ttaBgEIAEoAkgBUghzcGVlZEttaIgBARIgCgljb29sYW50X2MYBS'
+    'ABKAJIAlIIY29vbGFudEOIAQESJwoNZnVlbF9yYXRlX2xwaBgGIAEoAkgDUgtmdWVsUmF0ZUxw'
+    'aIgBARImCgxlbmdpbmVfaG91cnMYByABKAJIBFILZW5naW5lSG91cnOIAQESIwoLZnVlbF91c2'
+    'VkX2wYCCABKAJIBVIJZnVlbFVzZWRMiAEBEiQKC29kb21ldGVyX2ttGAkgASgCSAZSCm9kb21l'
+    'dGVyS22IAQESIAoMZnJhbWVzX3Blcl9zGAogASgNUgpmcmFtZXNQZXJTEhsKCXJ4X2Vycm9ycx'
+    'gLIAEoDVIIcnhFcnJvcnMSHwoLbGlzdGVuX29ubHkYDCABKAhSCmxpc3Rlbk9ubHlCDQoLX2Vu'
+    'Z2luZV9ycG1CDAoKX3NwZWVkX2ttaEIMCgpfY29vbGFudF9jQhAKDl9mdWVsX3JhdGVfbHBoQg'
+    '8KDV9lbmdpbmVfaG91cnNCDgoMX2Z1ZWxfdXNlZF9sQg4KDF9vZG9tZXRlcl9rbQ==');
+
 @$core.Deprecated('Use summaryDescriptor instead')
 const Summary$json = {
   '1': 'Summary',
@@ -199,6 +318,14 @@ const Summary$json = {
     {'1': 'battery_mv', '3': 19, '4': 1, '5': 13, '10': 'batteryMv'},
     {'1': 'outbox_pending', '3': 20, '4': 1, '5': 13, '10': 'outboxPending'},
     {'1': 'boot_id', '3': 21, '4': 1, '5': 13, '10': 'bootId'},
+    {
+      '1': 'vehicle',
+      '3': 22,
+      '4': 1,
+      '5': 11,
+      '6': '.fleetpulse.v1.VehicleData',
+      '10': 'vehicle'
+    },
   ],
 };
 
@@ -215,7 +342,8 @@ final $typed_data.Uint8List summaryDescriptor = $convert.base64Decode(
     'dWxzZS52MS5UcmlwU3RhdGVSCXRyaXBTdGF0ZRIZCgh0cmlwX3NlcRgQIAEoDVIHdHJpcFNlcR'
     'IeCgpjYWxpYnJhdGVkGBEgASgIUgpjYWxpYnJhdGVkEhsKCWRlbW9fbW9kZRgSIAEoCFIIZGVt'
     'b01vZGUSHQoKYmF0dGVyeV9tdhgTIAEoDVIJYmF0dGVyeU12EiUKDm91dGJveF9wZW5kaW5nGB'
-    'QgASgNUg1vdXRib3hQZW5kaW5nEhcKB2Jvb3RfaWQYFSABKA1SBmJvb3RJZA==');
+    'QgASgNUg1vdXRib3hQZW5kaW5nEhcKB2Jvb3RfaWQYFSABKA1SBmJvb3RJZBI0Cgd2ZWhpY2xl'
+    'GBYgASgLMhouZmxlZXRwdWxzZS52MS5WZWhpY2xlRGF0YVIHdmVoaWNsZQ==');
 
 @$core.Deprecated('Use eventDescriptor instead')
 const Event$json = {

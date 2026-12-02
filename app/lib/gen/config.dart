@@ -11,12 +11,13 @@ class Protocol {
 class ProtocolBle {
   const ProtocolBle._();
   final String deviceNamePrefix = "FleetPulse-";
-  final int maxConnections = 1;
+  final int maxConnections = 2;
   final ProtocolBleUuids uuids = const ProtocolBleUuids._();
   final ProtocolBleMtu mtu = const ProtocolBleMtu._();
   final ProtocolBleAdvertising advertising = const ProtocolBleAdvertising._();
   final ProtocolBleStream stream = const ProtocolBleStream._();
   final ProtocolBleConnection connection = const ProtocolBleConnection._();
+  final ProtocolBleAdapter adapter = const ProtocolBleAdapter._();
 }
 
 class ProtocolBleUuids {
@@ -56,6 +57,30 @@ class ProtocolBleConnection {
   const ProtocolBleConnection._();
   final int intervalMinMs = 30;
   final int intervalMaxMs = 50;
+  final int latency = 0;
+  final int supervisionTimeoutMs = 4000;
+}
+
+class ProtocolBleAdapter {
+  const ProtocolBleAdapter._();
+  final String deviceNamePrefix = "FP-Bus-";
+  final ProtocolBleAdapterUuids uuids = const ProtocolBleAdapterUuids._();
+  final int advertisingIntervalMs = 200;
+  final int notifyPeriodMs = 1000;
+  final int staleAfterMs = 5000;
+  final ProtocolBleAdapterConnection connection = const ProtocolBleAdapterConnection._();
+}
+
+class ProtocolBleAdapterUuids {
+  const ProtocolBleAdapterUuids._();
+  final String service = "45730101-9a70-41dd-81d8-ae393c8b5e0b";
+  final String vehicleData = "45730102-9a70-41dd-81d8-ae393c8b5e0b";
+}
+
+class ProtocolBleAdapterConnection {
+  const ProtocolBleAdapterConnection._();
+  final int intervalMinMs = 50;
+  final int intervalMaxMs = 100;
   final int latency = 0;
   final int supervisionTimeoutMs = 4000;
 }
@@ -294,6 +319,7 @@ class Device {
   final DeviceIo io = const DeviceIo._();
   final DeviceLed led = const DeviceLed._();
   final DeviceIdentity identity = const DeviceIdentity._();
+  final DeviceAdapter adapter = const DeviceAdapter._();
 }
 
 class DeviceGpio {
@@ -538,4 +564,14 @@ class DeviceLedColors {
 class DeviceIdentity {
   const DeviceIdentity._();
   final String deviceIdPrefix = "fp-";
+}
+
+class DeviceAdapter {
+  const DeviceAdapter._();
+  final bool enabled = true;
+  final int scanIntervalMs = 300;
+  final int scanWindowMs = 60;
+  final int scanDurationMs = 10000;
+  final int retryMs = 15000;
+  final int minRssiDbm = -85;
 }

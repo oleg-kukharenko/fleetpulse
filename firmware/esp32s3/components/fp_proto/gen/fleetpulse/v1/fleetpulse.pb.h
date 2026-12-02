@@ -63,6 +63,14 @@ typedef enum _fleetpulse_v1_CommandType {
     fleetpulse_v1_CommandType_CMD_SET_GPS_RATE = 11
 } fleetpulse_v1_CommandType;
 
+/* Aggregate of one window (summary_period_ms), notified every window.
+ Vehicle bus protocol the adapter reads (ТЗ §6.14). */
+typedef enum _fleetpulse_v1_VehicleBus {
+    fleetpulse_v1_VehicleBus_VEHICLE_BUS_UNSPECIFIED = 0,
+    fleetpulse_v1_VehicleBus_J1939 = 1,
+    fleetpulse_v1_VehicleBus_OBD2 = 2
+} fleetpulse_v1_VehicleBus;
+
 /* Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12). */
 typedef enum _fleetpulse_v1_CommandError {
     fleetpulse_v1_CommandError_COMMAND_ERROR_UNSPECIFIED = 0, /* no error */
@@ -84,7 +92,32 @@ typedef struct _fleetpulse_v1_GpsFix {
     bool simulated; /* synthetic demo track */
 } fleetpulse_v1_GpsFix;
 
-/* Aggregate of one window (summary_period_ms), notified every window. */
+/* Functional data of the vehicle from the bus adapter (ESP32-C3 on CAN):
+ adapter -> module over BLE (adapter GATT service), module -> phone inside
+ Summary.vehicle. A value is present only when the bus reported it; the
+ adapter drops values older than its stale limit. */
+typedef struct _fleetpulse_v1_VehicleData {
+    fleetpulse_v1_VehicleBus bus;
+    uint32_t age_ms; /* since the newest decoded value */
+    bool has_engine_rpm;
+    float engine_rpm; /* J1939 EEC1 61444 */
+    bool has_speed_kmh;
+    float speed_kmh; /* CCVS 65265 wheel-based speed */
+    bool has_coolant_c;
+    float coolant_c; /* ET1 65262 */
+    bool has_fuel_rate_lph;
+    float fuel_rate_lph; /* LFE 65266 */
+    bool has_engine_hours;
+    float engine_hours; /* HOURS 65253 */
+    bool has_fuel_used_l;
+    float fuel_used_l; /* LFC 65257 total */
+    bool has_odometer_km;
+    float odometer_km; /* VDHR 65217 / VD 65248 */
+    uint32_t frames_per_s; /* bus load seen by the adapter */
+    uint32_t rx_errors; /* receive error counter of the CAN controller */
+    bool listen_only; /* the adapter never acknowledges or sends */
+} fleetpulse_v1_VehicleData;
+
 typedef struct _fleetpulse_v1_Summary {
     uint32_t seq; /* summary_seq */
     uint64_t uptime_ms; /* end of the window */
@@ -108,6 +141,8 @@ typedef struct _fleetpulse_v1_Summary {
     uint32_t battery_mv; /* 0: not measured */
     uint32_t outbox_pending;
     uint32_t boot_id; /* ADR 0003 */
+    bool has_vehicle;
+    fleetpulse_v1_VehicleData vehicle; /* absent without a connected bus adapter */
 } fleetpulse_v1_Summary;
 
 typedef struct _fleetpulse_v1_Event {
@@ -195,10 +230,16 @@ extern "C" {
 #define _fleetpulse_v1_CommandType_MAX fleetpulse_v1_CommandType_CMD_SET_GPS_RATE
 #define _fleetpulse_v1_CommandType_ARRAYSIZE ((fleetpulse_v1_CommandType)(fleetpulse_v1_CommandType_CMD_SET_GPS_RATE+1))
 
+#define _fleetpulse_v1_VehicleBus_MIN fleetpulse_v1_VehicleBus_VEHICLE_BUS_UNSPECIFIED
+#define _fleetpulse_v1_VehicleBus_MAX fleetpulse_v1_VehicleBus_OBD2
+#define _fleetpulse_v1_VehicleBus_ARRAYSIZE ((fleetpulse_v1_VehicleBus)(fleetpulse_v1_VehicleBus_OBD2+1))
+
 #define _fleetpulse_v1_CommandError_MIN fleetpulse_v1_CommandError_COMMAND_ERROR_UNSPECIFIED
 #define _fleetpulse_v1_CommandError_MAX fleetpulse_v1_CommandError_NOT_ALLOWED
 #define _fleetpulse_v1_CommandError_ARRAYSIZE ((fleetpulse_v1_CommandError)(fleetpulse_v1_CommandError_NOT_ALLOWED+1))
 
+
+#define fleetpulse_v1_VehicleData_bus_ENUMTYPE fleetpulse_v1_VehicleBus
 
 #define fleetpulse_v1_Summary_trip_state_ENUMTYPE fleetpulse_v1_TripState
 
@@ -217,14 +258,16 @@ extern "C" {
 
 /* Initializer values for message structs */
 #define fleetpulse_v1_GpsFix_init_default        {0, 0, 0, 0, 0, 0, 0, 0}
-#define fleetpulse_v1_Summary_init_default       {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_default, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0}
+#define fleetpulse_v1_VehicleData_init_default   {_fleetpulse_v1_VehicleBus_MIN, 0, false, 0, false, 0, false, 0, false, 0, false, 0, false, 0, false, 0, 0, 0, 0}
+#define fleetpulse_v1_Summary_init_default       {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_default, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_VehicleData_init_default}
 #define fleetpulse_v1_Event_init_default         {0, 0, 0, _fleetpulse_v1_EventType_MIN, _fleetpulse_v1_Severity_MIN, 0, 0, _fleetpulse_v1_Axis_MIN, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_default, "", 0}
 #define fleetpulse_v1_DeviceInfo_init_default    {"", "", "", 0, "", 0, 0, 0, 0, 0}
 #define fleetpulse_v1_OutboxStatus_init_default  {0, 0, 0, 0, 0}
 #define fleetpulse_v1_Command_init_default       {_fleetpulse_v1_CommandType_MIN, 0, 0, 0, "", _fleetpulse_v1_EventType_MIN, 0, ""}
 #define fleetpulse_v1_CommandResult_init_default {_fleetpulse_v1_CommandType_MIN, 0, _fleetpulse_v1_CommandError_MIN, ""}
 #define fleetpulse_v1_GpsFix_init_zero           {0, 0, 0, 0, 0, 0, 0, 0}
-#define fleetpulse_v1_Summary_init_zero          {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0}
+#define fleetpulse_v1_VehicleData_init_zero      {_fleetpulse_v1_VehicleBus_MIN, 0, false, 0, false, 0, false, 0, false, 0, false, 0, false, 0, false, 0, 0, 0, 0}
+#define fleetpulse_v1_Summary_init_zero          {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, 0, _fleetpulse_v1_TripState_MIN, 0, 0, 0, 0, 0, 0, false, fleetpulse_v1_VehicleData_init_zero}
 #define fleetpulse_v1_Event_init_zero            {0, 0, 0, _fleetpulse_v1_EventType_MIN, _fleetpulse_v1_Severity_MIN, 0, 0, _fleetpulse_v1_Axis_MIN, 0, 0, 0, false, fleetpulse_v1_GpsFix_init_zero, "", 0}
 #define fleetpulse_v1_DeviceInfo_init_zero       {"", "", "", 0, "", 0, 0, 0, 0, 0}
 #define fleetpulse_v1_OutboxStatus_init_zero     {0, 0, 0, 0, 0}
@@ -240,6 +283,18 @@ extern "C" {
 #define fleetpulse_v1_GpsFix_satellites_tag      6
 #define fleetpulse_v1_GpsFix_hdop_tag            7
 #define fleetpulse_v1_GpsFix_simulated_tag       8
+#define fleetpulse_v1_VehicleData_bus_tag        1
+#define fleetpulse_v1_VehicleData_age_ms_tag     2
+#define fleetpulse_v1_VehicleData_engine_rpm_tag 3
+#define fleetpulse_v1_VehicleData_speed_kmh_tag  4
+#define fleetpulse_v1_VehicleData_coolant_c_tag  5
+#define fleetpulse_v1_VehicleData_fuel_rate_lph_tag 6
+#define fleetpulse_v1_VehicleData_engine_hours_tag 7
+#define fleetpulse_v1_VehicleData_fuel_used_l_tag 8
+#define fleetpulse_v1_VehicleData_odometer_km_tag 9
+#define fleetpulse_v1_VehicleData_frames_per_s_tag 10
+#define fleetpulse_v1_VehicleData_rx_errors_tag  11
+#define fleetpulse_v1_VehicleData_listen_only_tag 12
 #define fleetpulse_v1_Summary_seq_tag            1
 #define fleetpulse_v1_Summary_uptime_ms_tag      2
 #define fleetpulse_v1_Summary_window_ms_tag      3
@@ -261,6 +316,7 @@ extern "C" {
 #define fleetpulse_v1_Summary_battery_mv_tag     19
 #define fleetpulse_v1_Summary_outbox_pending_tag 20
 #define fleetpulse_v1_Summary_boot_id_tag        21
+#define fleetpulse_v1_Summary_vehicle_tag        22
 #define fleetpulse_v1_Event_seq_tag              1
 #define fleetpulse_v1_Event_seq_epoch_tag        2
 #define fleetpulse_v1_Event_uptime_ms_tag        3
@@ -316,6 +372,22 @@ X(a, STATIC,   SINGULAR, BOOL,     simulated,         8)
 #define fleetpulse_v1_GpsFix_CALLBACK NULL
 #define fleetpulse_v1_GpsFix_DEFAULT NULL
 
+#define fleetpulse_v1_VehicleData_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    bus,               1) \
+X(a, STATIC,   SINGULAR, UINT32,   age_ms,            2) \
+X(a, STATIC,   OPTIONAL, FLOAT,    engine_rpm,        3) \
+X(a, STATIC,   OPTIONAL, FLOAT,    speed_kmh,         4) \
+X(a, STATIC,   OPTIONAL, FLOAT,    coolant_c,         5) \
+X(a, STATIC,   OPTIONAL, FLOAT,    fuel_rate_lph,     6) \
+X(a, STATIC,   OPTIONAL, FLOAT,    engine_hours,      7) \
+X(a, STATIC,   OPTIONAL, FLOAT,    fuel_used_l,       8) \
+X(a, STATIC,   OPTIONAL, FLOAT,    odometer_km,       9) \
+X(a, STATIC,   SINGULAR, UINT32,   frames_per_s,     10) \
+X(a, STATIC,   SINGULAR, UINT32,   rx_errors,        11) \
+X(a, STATIC,   SINGULAR, BOOL,     listen_only,      12)
+#define fleetpulse_v1_VehicleData_CALLBACK NULL
+#define fleetpulse_v1_VehicleData_DEFAULT NULL
+
 #define fleetpulse_v1_Summary_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   seq,               1) \
 X(a, STATIC,   SINGULAR, UINT64,   uptime_ms,         2) \
@@ -337,10 +409,12 @@ X(a, STATIC,   SINGULAR, BOOL,     calibrated,       17) \
 X(a, STATIC,   SINGULAR, BOOL,     demo_mode,        18) \
 X(a, STATIC,   SINGULAR, UINT32,   battery_mv,       19) \
 X(a, STATIC,   SINGULAR, UINT32,   outbox_pending,   20) \
-X(a, STATIC,   SINGULAR, UINT32,   boot_id,          21)
+X(a, STATIC,   SINGULAR, UINT32,   boot_id,          21) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  vehicle,          22)
 #define fleetpulse_v1_Summary_CALLBACK NULL
 #define fleetpulse_v1_Summary_DEFAULT NULL
 #define fleetpulse_v1_Summary_gps_MSGTYPE fleetpulse_v1_GpsFix
+#define fleetpulse_v1_Summary_vehicle_MSGTYPE fleetpulse_v1_VehicleData
 
 #define fleetpulse_v1_Event_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   seq,               1) \
@@ -405,6 +479,7 @@ X(a, STATIC,   SINGULAR, STRING,   message,           4)
 #define fleetpulse_v1_CommandResult_DEFAULT NULL
 
 extern const pb_msgdesc_t fleetpulse_v1_GpsFix_msg;
+extern const pb_msgdesc_t fleetpulse_v1_VehicleData_msg;
 extern const pb_msgdesc_t fleetpulse_v1_Summary_msg;
 extern const pb_msgdesc_t fleetpulse_v1_Event_msg;
 extern const pb_msgdesc_t fleetpulse_v1_DeviceInfo_msg;
@@ -414,6 +489,7 @@ extern const pb_msgdesc_t fleetpulse_v1_CommandResult_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
 #define fleetpulse_v1_GpsFix_fields &fleetpulse_v1_GpsFix_msg
+#define fleetpulse_v1_VehicleData_fields &fleetpulse_v1_VehicleData_msg
 #define fleetpulse_v1_Summary_fields &fleetpulse_v1_Summary_msg
 #define fleetpulse_v1_Event_fields &fleetpulse_v1_Event_msg
 #define fleetpulse_v1_DeviceInfo_fields &fleetpulse_v1_DeviceInfo_msg
@@ -429,7 +505,8 @@ extern const pb_msgdesc_t fleetpulse_v1_CommandResult_msg;
 #define fleetpulse_v1_Event_size                 121
 #define fleetpulse_v1_GpsFix_size                46
 #define fleetpulse_v1_OutboxStatus_size          30
-#define fleetpulse_v1_Summary_size               155
+#define fleetpulse_v1_Summary_size               215
+#define fleetpulse_v1_VehicleData_size           57
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -3,7 +3,7 @@
 export const protocol = {
   ble: {
     device_name_prefix: "FleetPulse-",
-    max_connections: 1,
+    max_connections: 2,
     uuids: {
       service: "45730001-9a70-41dd-81d8-ae393c8b5e0b",
       device_info: "45730002-9a70-41dd-81d8-ae393c8b5e0b",
@@ -34,6 +34,22 @@ export const protocol = {
       interval_max_ms: 50,
       latency: 0,
       supervision_timeout_ms: 4000,
+    },
+    adapter: {
+      device_name_prefix: "FP-Bus-",
+      uuids: {
+        service: "45730101-9a70-41dd-81d8-ae393c8b5e0b",
+        vehicle_data: "45730102-9a70-41dd-81d8-ae393c8b5e0b",
+      },
+      advertising_interval_ms: 200,
+      notify_period_ms: 1000,
+      stale_after_ms: 5000,
+      connection: {
+        interval_min_ms: 50,
+        interval_max_ms: 100,
+        latency: 0,
+        supervision_timeout_ms: 4000,
+      },
     },
   },
 } as const;

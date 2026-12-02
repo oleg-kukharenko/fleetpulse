@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse on-board module configuration
 type: object
 additionalProperties: false
-required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, led, identity]
+required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, led, identity, adapter]
 
 $defs:
   # ESP32-S3-N16R8: strapping 0/3/45/46, USB 19/20, flash 26-32, octal PSRAM
@@ -255,3 +255,14 @@ properties:
     required: [device_id_prefix]
     properties:
       device_id_prefix: {type: string, pattern: "^[a-z]{1,4}-$"}
+  adapter:
+    type: object
+    additionalProperties: false
+    required: [enabled, scan_interval_ms, scan_window_ms, scan_duration_ms, retry_ms, min_rssi_dbm]
+    properties:
+      enabled: {type: boolean}
+      scan_interval_ms: {type: integer, minimum: 3, maximum: 10240}
+      scan_window_ms: {type: integer, minimum: 3, maximum: 10240}
+      scan_duration_ms: {$ref: "#/$defs/ms"}
+      retry_ms: {$ref: "#/$defs/ms"}
+      min_rssi_dbm: {type: integer, minimum: -127, maximum: 0}

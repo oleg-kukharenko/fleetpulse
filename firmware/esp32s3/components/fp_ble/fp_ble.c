@@ -204,6 +204,7 @@ static void on_sync(void)
         return;
     }
     advertise(true);
+    adapter_start(s_own_addr_type);
 }
 
 static void on_reset(int reason)

@@ -22,3 +22,4 @@ rules:
   - lt: [gps.autobaud_probe_ms, gps.silence_timeout_ms]
   - lt: [filter.gravity_tracker_hz, filter.lpf_cutoff_hz]
   - lt: [filter.lpf_cutoff_hz, imu.sample_rate_hz]
+  - le: [adapter.scan_window_ms, adapter.scan_interval_ms]

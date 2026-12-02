@@ -139,3 +139,11 @@ led:                               # on-board WS2812 status (ТЗ §6.7)
 
 identity:
   device_id_prefix: "fp-"
+
+adapter:                         # bus adapter link: the module is the BLE central (ТЗ §6.14)
+  enabled: true
+  scan_interval_ms: 300          # passive scan for the adapter service UUID
+  scan_window_ms: 60             # short window: advertising to the phone continues
+  scan_duration_ms: 10000        # one search; then retry_ms pause
+  retry_ms: 15000                # after a failed search or a lost link
+  min_rssi_dbm: -85              # ignore adapters further away (another vehicle)

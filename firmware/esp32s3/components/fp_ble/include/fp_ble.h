@@ -5,6 +5,9 @@
  * after a reconnect and carries live records). UUIDs, timings, MTU:
  * config/protocol.yaml. The transport knows nothing about commands' meaning:
  * they go to the application through on_command.
+ *
+ * The module is also the BLE central of the bus adapter (ТЗ §6.14): it finds
+ * the adapter by its service UUID and keeps its latest VehicleData.
  */
 #pragma once
 
@@ -31,3 +34,7 @@ esp_err_t fp_ble_start(const fp_ble_callbacks_t *callbacks);
 
 /* The outbox has new records or ACKs: wake the stream task (any task). */
 void fp_ble_outbox_changed(void);
+
+/* The adapter's latest VehicleData if linked and fresh (any task). */
+bool fp_ble_adapter_vehicle(fleetpulse_v1_VehicleData *out);
+bool fp_ble_adapter_linked(void);

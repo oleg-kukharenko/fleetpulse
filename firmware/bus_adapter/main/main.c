@@ -1,23 +1,48 @@
 // FleetPulse bus adapter (ТЗ §6.14) — bring-up firmware.
 // 1. Wiring self-test of the MCP2515 module: SPI (reset, CANSTAT, register
 //    write/read-back), INT line, loopback frames (standard and extended).
-// 2. Listen-only monitor of the bus: frames, rate, error counters.
-// Pins and CAN settings: config/bus_adapter.yaml (ba_config_gen.h).
+// 2. Listen-only monitor of the bus: J1939 values decoded into VehicleData,
+//    frame rate, error counters.
+// 3. BLE peripheral: the module (S3) reads / subscribes to VehicleData.
+// Pins and CAN settings: config/bus_adapter.yaml; BLE contract:
+// config/protocol.yaml ble.adapter (ba_config_gen.h).
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "ba_config_gen.h"
+#include "ba_vehicle.h"
+#include "ble.h"
+#include "esp_timer.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "mcp2515.h"
+#include "nvs_flash.h"
 
 #define CFG(x) BA_CFG_BUS_ADAPTER_##x
 
 static const char *TAG = "bus";
 static int s_fail;
+
+/* Decoded vehicle state and bus statistics, shared with the BLE side. */
+static SemaphoreHandle_t s_lock;
+static ba_vehicle_t s_vehicle;
+static uint32_t s_frames_per_s;
+static uint8_t s_rx_errors;
+
+static int64_t now_ms(void) { return esp_timer_get_time() / 1000; }
+
+static void snapshot(fleetpulse_v1_VehicleData *out) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    ba_vehicle_fill(&s_vehicle, now_ms(), BA_CFG_PROTOCOL_BLE_ADAPTER_STALE_AFTER_MS, out);
+    out->frames_per_s = s_frames_per_s;
+    out->rx_errors = s_rx_errors;
+    out->listen_only = true;
+    xSemaphoreGive(s_lock);
+}
 
 static void check(bool ok, const char *what, const char *hint) {
     if (ok) {
@@ -129,6 +154,9 @@ static void monitor(void) {
     for (;;) {
         mcp2515_frame_t f;
         while (mcp2515_receive(&f) == ESP_OK) {
+            xSemaphoreTake(s_lock, portMAX_DELAY);
+            ba_vehicle_feed(&s_vehicle, f.id, f.extended, f.data, f.dlc, now_ms());
+            xSemaphoreGive(s_lock);
             total++;
             in_period++;
             if (shown < CFG(SELFTEST_FRAMES_SHOWN_PER_PERIOD)) {
@@ -141,8 +169,18 @@ static void monitor(void) {
             uint8_t eflg = 0, tec = 0, rec = 0;
             mcp2515_errors(&eflg, &tec, &rec);
             float secs = (float)(now - period_start) * portTICK_PERIOD_MS / 1000.0f;
-            printf("[bus] %.0f frames/s  total %" PRIu32 "  EFLG %02X  REC %u%s\n", in_period / secs, total, eflg,
-                   rec, in_period == 0 ? "  (no traffic: H/L connected? bitrate?)" : "");
+            xSemaphoreTake(s_lock, portMAX_DELAY);
+            s_frames_per_s = (uint32_t)(in_period / secs + 0.5f);
+            s_rx_errors = rec;
+            xSemaphoreGive(s_lock);
+            fleetpulse_v1_VehicleData v;
+            snapshot(&v);
+            printf("[bus] %.0f frames/s  total %" PRIu32 "  EFLG %02X  REC %u  module %s%s\n", in_period / secs, total,
+                   eflg, rec, ba_ble_linked() ? "linked" : "not linked",
+                   in_period == 0 ? "  (no traffic: H/L connected? bitrate?)" : "");
+            if (v.has_engine_rpm || v.has_speed_kmh || v.has_odometer_km)
+                printf("[veh] rpm %.0f  speed %.1f km/h  coolant %.0f C  hours %.1f  odo %.1f km\n", v.engine_rpm,
+                       v.speed_kmh, v.coolant_c, v.engine_hours, v.odometer_km);
             in_period = shown = 0;
             period_start = now;
         }
@@ -151,6 +189,13 @@ static void monitor(void) {
 }
 
 void app_main(void) {
+    s_lock = xSemaphoreCreateMutex();
+    // NVS holds the radio calibration (BLE).
+    esp_err_t nvs = nvs_flash_init();
+    if (nvs == ESP_ERR_NVS_NO_FREE_PAGES || nvs == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        nvs_flash_init();
+    }
     gpio_config_t io = {
         .pin_bit_mask = 1ULL << CFG(GPIO_MCP_INT),
         .mode = GPIO_MODE_INPUT,
@@ -176,5 +221,7 @@ void app_main(void) {
     }
     selftest();
     printf("\nSELFTEST %s (%d failed)\n", s_fail ? "FAIL" : "PASS", s_fail);
+    err = ba_ble_start(snapshot);
+    if (err != ESP_OK) ESP_LOGE(TAG, "BLE: %s", esp_err_to_name(err));
     monitor();
 }

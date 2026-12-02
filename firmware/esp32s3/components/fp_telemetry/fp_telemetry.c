@@ -11,6 +11,7 @@
 #include "freertos/task.h"
 #include "nvs.h"
 
+#include "fp_ble.h"
 #include "fp_config_gen.h"
 #include "fp_gps.h"
 #include "fp_io.h"
@@ -359,6 +360,7 @@ static void summary_task(void *arg)
         s.calibrated = fp_motion_calibrated();
         s.demo_mode = fp_io_demo();
         s.outbox_pending = ob.events_pending + ob.summaries_pending;
+        s.has_vehicle = fp_ble_adapter_vehicle(&s.vehicle);
         window_start = now;
         if (fp_outbox_add_summary(&s) == ESP_OK && ++count % FP_CFG_DEVICE_SUMMARY_LOG_EVERY == 0) {
             ESP_LOGI(TAG, "summary #%" PRIu32 ": %" PRIu32 " samples, a_long %.2f..%.2f, a_lat %.2f..%.2f, peak %.2f g, "

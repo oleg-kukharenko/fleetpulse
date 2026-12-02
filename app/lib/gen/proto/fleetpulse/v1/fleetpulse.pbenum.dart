@@ -186,6 +186,29 @@ class CommandType extends $pb.ProtobufEnum {
   const CommandType._(super.value, super.name);
 }
 
+/// Aggregate of one window (summary_period_ms), notified every window.
+/// Vehicle bus protocol the adapter reads (ТЗ §6.14).
+class VehicleBus extends $pb.ProtobufEnum {
+  static const VehicleBus VEHICLE_BUS_UNSPECIFIED =
+      VehicleBus._(0, _omitEnumNames ? '' : 'VEHICLE_BUS_UNSPECIFIED');
+  static const VehicleBus J1939 =
+      VehicleBus._(1, _omitEnumNames ? '' : 'J1939');
+  static const VehicleBus OBD2 = VehicleBus._(2, _omitEnumNames ? '' : 'OBD2');
+
+  static const $core.List<VehicleBus> values = <VehicleBus>[
+    VEHICLE_BUS_UNSPECIFIED,
+    J1939,
+    OBD2,
+  ];
+
+  static final $core.List<VehicleBus?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static VehicleBus? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const VehicleBus._(super.value, super.name);
+}
+
 /// Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).
 class CommandError extends $pb.ProtobufEnum {
   static const CommandError COMMAND_ERROR_UNSPECIFIED =

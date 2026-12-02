@@ -30,10 +30,18 @@ outputs:
 
   - path: firmware/bus_adapter/main/ba_config_gen.h
     emitter: c_header
-    sources: [bus_adapter]
+    sources: [bus_adapter, protocol]
     options:
       prefix: BA_CFG
       guard: BA_CONFIG_GEN_H
+      uuid_bytes: true
+
+  - path: firmware/bus_adapter/sdkconfig.gen.defaults
+    emitter: kconfig
+    sources: [protocol]
+    options:
+      map:
+        CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU: protocol.ble.mtu.preferred
 
   - path: firmware/esp32s3/sdkconfig.gen.defaults
     emitter: kconfig

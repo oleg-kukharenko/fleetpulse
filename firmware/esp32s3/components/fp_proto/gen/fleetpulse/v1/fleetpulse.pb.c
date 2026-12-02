@@ -9,6 +9,9 @@
 PB_BIND(fleetpulse_v1_GpsFix, fleetpulse_v1_GpsFix, AUTO)
 
 
+PB_BIND(fleetpulse_v1_VehicleData, fleetpulse_v1_VehicleData, AUTO)
+
+
 PB_BIND(fleetpulse_v1_Summary, fleetpulse_v1_Summary, AUTO)
 
 
@@ -25,6 +28,8 @@ PB_BIND(fleetpulse_v1_Command, fleetpulse_v1_Command, AUTO)
 
 
 PB_BIND(fleetpulse_v1_CommandResult, fleetpulse_v1_CommandResult, AUTO)
+
+
 
 
 

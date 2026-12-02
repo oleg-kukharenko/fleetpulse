@@ -160,7 +160,201 @@ class GpsFix extends $pb.GeneratedMessage {
   void clearSimulated() => $_clearField(8);
 }
 
-/// Aggregate of one window (summary_period_ms), notified every window.
+/// Functional data of the vehicle from the bus adapter (ESP32-C3 on CAN):
+/// adapter -> module over BLE (adapter GATT service), module -> phone inside
+/// Summary.vehicle. A value is present only when the bus reported it; the
+/// adapter drops values older than its stale limit.
+class VehicleData extends $pb.GeneratedMessage {
+  factory VehicleData({
+    VehicleBus? bus,
+    $core.int? ageMs,
+    $core.double? engineRpm,
+    $core.double? speedKmh,
+    $core.double? coolantC,
+    $core.double? fuelRateLph,
+    $core.double? engineHours,
+    $core.double? fuelUsedL,
+    $core.double? odometerKm,
+    $core.int? framesPerS,
+    $core.int? rxErrors,
+    $core.bool? listenOnly,
+  }) {
+    final result = VehicleData._();
+    if (bus != null) result.bus = bus;
+    if (ageMs != null) result.ageMs = ageMs;
+    if (engineRpm != null) result.engineRpm = engineRpm;
+    if (speedKmh != null) result.speedKmh = speedKmh;
+    if (coolantC != null) result.coolantC = coolantC;
+    if (fuelRateLph != null) result.fuelRateLph = fuelRateLph;
+    if (engineHours != null) result.engineHours = engineHours;
+    if (fuelUsedL != null) result.fuelUsedL = fuelUsedL;
+    if (odometerKm != null) result.odometerKm = odometerKm;
+    if (framesPerS != null) result.framesPerS = framesPerS;
+    if (rxErrors != null) result.rxErrors = rxErrors;
+    if (listenOnly != null) result.listenOnly = listenOnly;
+    return result;
+  }
+
+  VehicleData._();
+
+  factory VehicleData.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      VehicleData()..mergeFromBuffer(data, registry);
+  factory VehicleData.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      VehicleData()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'VehicleData',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'fleetpulse.v1'),
+      createEmptyInstance: VehicleData.$_createMessage)
+    ..aE<VehicleBus>(1, _omitFieldNames ? '' : 'bus',
+        enumValues: VehicleBus.values)
+    ..aI(2, _omitFieldNames ? '' : 'ageMs', fieldType: $pb.PbFieldType.OU3)
+    ..aD(3, _omitFieldNames ? '' : 'engineRpm', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'speedKmh', fieldType: $pb.PbFieldType.OF)
+    ..aD(5, _omitFieldNames ? '' : 'coolantC', fieldType: $pb.PbFieldType.OF)
+    ..aD(6, _omitFieldNames ? '' : 'fuelRateLph', fieldType: $pb.PbFieldType.OF)
+    ..aD(7, _omitFieldNames ? '' : 'engineHours', fieldType: $pb.PbFieldType.OF)
+    ..aD(8, _omitFieldNames ? '' : 'fuelUsedL', fieldType: $pb.PbFieldType.OF)
+    ..aD(9, _omitFieldNames ? '' : 'odometerKm', fieldType: $pb.PbFieldType.OF)
+    ..aI(10, _omitFieldNames ? '' : 'framesPerS',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(11, _omitFieldNames ? '' : 'rxErrors', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(12, _omitFieldNames ? '' : 'listenOnly')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  VehicleData clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  VehicleData copyWith(void Function(VehicleData) updates) =>
+      super.copyWith((message) => updates(message as VehicleData))
+          as VehicleData;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use VehicleData() / VehicleData.new instead')
+  static VehicleData create() => VehicleData._();
+  static $pb.GeneratedMessage $_createMessage() => VehicleData._();
+  @$core.override
+  VehicleData createEmptyInstance() => VehicleData._();
+  @$core.pragma('dart2js:noInline')
+  static VehicleData getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<VehicleData>(
+          VehicleData.$_createMessage);
+  static VehicleData? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  VehicleBus get bus => $_getN(0);
+  @$pb.TagNumber(1)
+  set bus(VehicleBus value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBus() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get ageMs => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set ageMs($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAgeMs() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAgeMs() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get engineRpm => $_getN(2);
+  @$pb.TagNumber(3)
+  set engineRpm($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasEngineRpm() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearEngineRpm() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get speedKmh => $_getN(3);
+  @$pb.TagNumber(4)
+  set speedKmh($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSpeedKmh() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSpeedKmh() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.double get coolantC => $_getN(4);
+  @$pb.TagNumber(5)
+  set coolantC($core.double value) => $_setFloat(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCoolantC() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCoolantC() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.double get fuelRateLph => $_getN(5);
+  @$pb.TagNumber(6)
+  set fuelRateLph($core.double value) => $_setFloat(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasFuelRateLph() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearFuelRateLph() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.double get engineHours => $_getN(6);
+  @$pb.TagNumber(7)
+  set engineHours($core.double value) => $_setFloat(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasEngineHours() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearEngineHours() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.double get fuelUsedL => $_getN(7);
+  @$pb.TagNumber(8)
+  set fuelUsedL($core.double value) => $_setFloat(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasFuelUsedL() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearFuelUsedL() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.double get odometerKm => $_getN(8);
+  @$pb.TagNumber(9)
+  set odometerKm($core.double value) => $_setFloat(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasOdometerKm() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearOdometerKm() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.int get framesPerS => $_getIZ(9);
+  @$pb.TagNumber(10)
+  set framesPerS($core.int value) => $_setUnsignedInt32(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasFramesPerS() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearFramesPerS() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $core.int get rxErrors => $_getIZ(10);
+  @$pb.TagNumber(11)
+  set rxErrors($core.int value) => $_setUnsignedInt32(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasRxErrors() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearRxErrors() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.bool get listenOnly => $_getBF(11);
+  @$pb.TagNumber(12)
+  set listenOnly($core.bool value) => $_setBool(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasListenOnly() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearListenOnly() => $_clearField(12);
+}
+
 class Summary extends $pb.GeneratedMessage {
   factory Summary({
     $core.int? seq,
@@ -184,6 +378,7 @@ class Summary extends $pb.GeneratedMessage {
     $core.int? batteryMv,
     $core.int? outboxPending,
     $core.int? bootId,
+    VehicleData? vehicle,
   }) {
     final result = Summary._();
     if (seq != null) result.seq = seq;
@@ -207,6 +402,7 @@ class Summary extends $pb.GeneratedMessage {
     if (batteryMv != null) result.batteryMv = batteryMv;
     if (outboxPending != null) result.outboxPending = outboxPending;
     if (bootId != null) result.bootId = bootId;
+    if (vehicle != null) result.vehicle = vehicle;
     return result;
   }
 
@@ -249,6 +445,8 @@ class Summary extends $pb.GeneratedMessage {
     ..aI(20, _omitFieldNames ? '' : 'outboxPending',
         fieldType: $pb.PbFieldType.OU3)
     ..aI(21, _omitFieldNames ? '' : 'bootId', fieldType: $pb.PbFieldType.OU3)
+    ..aOM<VehicleData>(22, _omitFieldNames ? '' : 'vehicle',
+        subBuilder: VehicleData.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -461,6 +659,17 @@ class Summary extends $pb.GeneratedMessage {
   $core.bool hasBootId() => $_has(20);
   @$pb.TagNumber(21)
   void clearBootId() => $_clearField(21);
+
+  @$pb.TagNumber(22)
+  VehicleData get vehicle => $_getN(21);
+  @$pb.TagNumber(22)
+  set vehicle(VehicleData value) => $_setField(22, value);
+  @$pb.TagNumber(22)
+  $core.bool hasVehicle() => $_has(21);
+  @$pb.TagNumber(22)
+  void clearVehicle() => $_clearField(22);
+  @$pb.TagNumber(22)
+  VehicleData ensureVehicle() => $_ensure(21);
 }
 
 class Event extends $pb.GeneratedMessage {

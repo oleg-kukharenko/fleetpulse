@@ -15,7 +15,7 @@ properties:
   ble:
     type: object
     additionalProperties: false
-    required: [device_name_prefix, max_connections, uuids, mtu, advertising, stream, connection]
+    required: [device_name_prefix, max_connections, uuids, mtu, advertising, stream, connection, adapter]
     properties:
       device_name_prefix: {type: string, minLength: 1, maxLength: 20}
       max_connections: {type: integer, minimum: 1}
@@ -56,7 +56,7 @@ properties:
           busy_retry_ms: {$ref: "#/$defs/ms"}
           status_period_ms: {$ref: "#/$defs/ms"}
           reserve_mbufs: {type: integer, minimum: 1, maximum: 64}
-      connection:
+      connection: &connection
         type: object
         additionalProperties: false
         required: [interval_min_ms, interval_max_ms, latency, supervision_timeout_ms]
@@ -65,3 +65,20 @@ properties:
           interval_max_ms: {type: number, minimum: 7.5, maximum: 4000}
           latency: {type: integer, minimum: 0, maximum: 499}
           supervision_timeout_ms: {type: integer, minimum: 100, maximum: 32000}
+      adapter:
+        type: object
+        additionalProperties: false
+        required: [device_name_prefix, uuids, advertising_interval_ms, notify_period_ms, stale_after_ms, connection]
+        properties:
+          device_name_prefix: {type: string, minLength: 1, maxLength: 20}
+          uuids:
+            type: object
+            additionalProperties: false
+            required: [service, vehicle_data]
+            properties:
+              service: {$ref: "#/$defs/uuid"}
+              vehicle_data: {$ref: "#/$defs/uuid"}
+          advertising_interval_ms: {type: integer, minimum: 20, maximum: 10240}
+          notify_period_ms: {$ref: "#/$defs/ms"}
+          stale_after_ms: {$ref: "#/$defs/ms"}
+          connection: *connection

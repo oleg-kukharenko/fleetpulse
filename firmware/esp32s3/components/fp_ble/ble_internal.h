@@ -24,3 +24,6 @@ void stream_on_disconnect(void);
 void stream_on_subscribe(void);
 void stream_on_indicate_done(bool ok);
 esp_err_t stream_start(void);
+
+/* Bus adapter link, module = central (adapter.c). */
+void adapter_start(uint8_t own_addr_type);

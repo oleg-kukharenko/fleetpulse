@@ -77,6 +77,32 @@ message GpsFix {
 }
 
 // Aggregate of one window (summary_period_ms), notified every window.
+// Vehicle bus protocol the adapter reads (ТЗ §6.14).
+enum VehicleBus {
+  VEHICLE_BUS_UNSPECIFIED = 0;
+  J1939 = 1;
+  OBD2 = 2;
+}
+
+// Functional data of the vehicle from the bus adapter (ESP32-C3 on CAN):
+// adapter -> module over BLE (adapter GATT service), module -> phone inside
+// Summary.vehicle. A value is present only when the bus reported it; the
+// adapter drops values older than its stale limit.
+message VehicleData {
+  VehicleBus bus = 1;
+  uint32 age_ms = 2; // since the newest decoded value
+  optional float engine_rpm = 3; // J1939 EEC1 61444
+  optional float speed_kmh = 4; // CCVS 65265 wheel-based speed
+  optional float coolant_c = 5; // ET1 65262
+  optional float fuel_rate_lph = 6; // LFE 65266
+  optional float engine_hours = 7; // HOURS 65253
+  optional float fuel_used_l = 8; // LFC 65257 total
+  optional float odometer_km = 9; // VDHR 65217 / VD 65248
+  uint32 frames_per_s = 10; // bus load seen by the adapter
+  uint32 rx_errors = 11; // receive error counter of the CAN controller
+  bool listen_only = 12; // the adapter never acknowledges or sends
+}
+
 message Summary {
   uint32 seq = 1; // summary_seq
   uint64 uptime_ms = 2; // end of the window
@@ -99,6 +125,7 @@ message Summary {
   uint32 battery_mv = 19; // 0: not measured
   uint32 outbox_pending = 20;
   uint32 boot_id = 21; // ADR 0003
+  VehicleData vehicle = 22; // absent without a connected bus adapter
 }
 
 message Event {
