@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse bus adapter (ESP32-C3) configuration
 type: object
 additionalProperties: false
-required: [gpio, spi, can, mcp2515, selftest, wifi]
+required: [gpio, spi, can, twai, mcp2515, selftest, wifi]
 
 $defs:
   # ESP32-C3 CORE board: strapping 2/8/9, flash 12-17 (12/13 QIO on some
@@ -45,6 +45,13 @@ properties:
       bitrate_bps: {enum: [125000, 250000, 500000, 1000000]}
       sample_point_pct: {type: number, minimum: 50, maximum: 90}
       sjw_tq: {type: integer, minimum: 1, maximum: 4}
+  twai:
+    type: object
+    additionalProperties: false
+    required: [rx_queue_len, receive_wait_ms]
+    properties:
+      rx_queue_len: {type: integer, minimum: 1, maximum: 256}
+      receive_wait_ms: {$ref: "#/$defs/ms"}
   mcp2515:
     type: object
     additionalProperties: false

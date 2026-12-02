@@ -1,0 +1,19 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "esp_err.h"
+#include "mcp2515.h"  // mcp2515_frame_t: the adapter's frame type for both backends
+
+typedef struct {
+    uint32_t rec;         // receive error counter
+    uint32_t bus_errors;  // cumulative: bit / stuff / form / CRC errors seen
+    uint32_t rx_missed;   // cumulative: frames lost (queue full, FIFO overrun)
+    bool running;
+} twai_bus_status_t;
+
+// Built-in TWAI in listen-only mode with the bitrate of config/bus_adapter.yaml.
+esp_err_t twai_bus_start(void);
+bool twai_bus_receive(mcp2515_frame_t *out, uint32_t wait_ms);
+void twai_bus_status(twai_bus_status_t *out);

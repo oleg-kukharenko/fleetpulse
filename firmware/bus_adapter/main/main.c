@@ -15,6 +15,7 @@
 #include "ba_config_gen.h"
 #include "ble.h"
 #include "status.h"
+#include "twai_bus.h"
 #include "web.h"
 #include "wifi.h"
 #include "driver/gpio.h"
@@ -60,6 +61,29 @@ static void print_frame(const mcp2515_frame_t *f) {
     }
     for (int i = 0; i < f->dlc; i++) printf(" %02X", f->data[i]);
     printf("\n");
+}
+
+// One line of the decoded values; absent values as "-".
+static void print_vehicle(void) {
+    fleetpulse_v1_VehicleData v;
+    status_vehicle(&v);
+    if (!(v.has_engine_rpm || v.has_speed_kmh || v.has_coolant_c || v.has_fuel_rate_lph || v.has_engine_hours ||
+          v.has_fuel_used_l || v.has_odometer_km))
+        return;
+    char line[200];
+    int n = snprintf(line, sizeof line, "[veh]");
+#define VAL(has, val, fmt, name)                                                                     \
+    n += snprintf(line + n, sizeof line - (size_t)n, has ? "  " name " " fmt : "  " name " -", val); \
+    if (n >= (int)sizeof line) n = sizeof line - 1;
+    VAL(v.has_engine_rpm, v.engine_rpm, "%.0f", "rpm")
+    VAL(v.has_speed_kmh, v.speed_kmh, "%.1f km/h", "speed")
+    VAL(v.has_coolant_c, v.coolant_c, "%.0f C", "coolant")
+    VAL(v.has_fuel_rate_lph, v.fuel_rate_lph, "%.1f L/h", "fuel")
+    VAL(v.has_engine_hours, v.engine_hours, "%.1f h", "hours")
+    VAL(v.has_fuel_used_l, v.fuel_used_l, "%.0f L", "used")
+    VAL(v.has_odometer_km, v.odometer_km, "%.1f km", "odo")
+#undef VAL
+    printf("%s\n", line);
 }
 
 static void selftest(void) {
@@ -214,8 +238,6 @@ static void monitor(void) {
             mcp2515_diag(&diag);
             if (diag.opmode != MCP2515_MODE_LISTEN_ONLY) mcp2515_set_mode(MCP2515_MODE_LISTEN_ONLY);
             status_period((uint32_t)(in_period / secs + 0.5f), eflg, rec, &diag);
-            fleetpulse_v1_VehicleData v;
-            status_vehicle(&v);
             printf("[bus] %.0f frames/s  total %" PRIu32 "  mode %s  EFLG %02X  REC %u  %s%s  module %s\n",
                    in_period / secs, total, diag.opmode == MCP2515_MODE_LISTEN_ONLY ? "listen-only" : "NOT listen-only",
                    eflg, rec, diag.message_error ? "MALFORMED FRAMES SEEN" : "no malformed frames",
@@ -224,9 +246,7 @@ static void monitor(void) {
                 printf("[bus] silent: %s\n", diag.message_error
                                                   ? "bits arrive but do not decode: bitrate, crystal or H/L swapped"
                                                   : "no edges on RXCAN: transceiver RXD stuck (VCC, VIO, Rs/STB, solder), H/L wiring, bus idle");
-            if (v.has_engine_rpm || v.has_speed_kmh || v.has_odometer_km)
-                printf("[veh] rpm %.0f  speed %.1f km/h  coolant %.0f C  hours %.1f  odo %.1f km\n", v.engine_rpm,
-                       v.speed_kmh, v.coolant_c, v.engine_hours, v.odometer_km);
+            print_vehicle();
             in_period = shown = 0;
             period_start = now;
         }
@@ -234,21 +254,57 @@ static void monitor(void) {
     }
 }
 
-void app_main(void) {
-    status_init();
-    // NVS: radio calibration, Wi-Fi network credentials.
-    esp_err_t nvs = nvs_flash_init();
-    if (nvs == ESP_ERR_NVS_NO_FREE_PAGES || nvs == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        nvs_flash_erase();
-        nvs_flash_init();
+// Backend twai: listen-only monitor of the built-in controller (the MCP2515
+// self-test does not apply; the SN65HVD230 module needs no set-up).
+static void twai_monitor(void) {
+    esp_err_t err = twai_bus_start();
+    status_selftest(err == ESP_OK, err == ESP_OK ? 0 : 1);
+    printf("\n=== TWAI listen-only monitor, %d kbit/s, TX GPIO%d RX GPIO%d (%s) ===\n", CFG(CAN_BITRATE_BPS) / 1000,
+           CFG(GPIO_TWAI_TX), CFG(GPIO_TWAI_RX), err == ESP_OK ? "never acknowledges or sends" : esp_err_to_name(err));
+    if (err != ESP_OK) return;
+    uint32_t total = 0, in_period = 0, shown = 0;
+    twai_bus_status_t prev = {0};
+    TickType_t period_start = xTaskGetTickCount();
+    for (;;) {
+        mcp2515_frame_t f;
+        if (twai_bus_receive(&f, CFG(TWAI_RECEIVE_WAIT_MS))) {
+            status_frame(&f);
+            total++;
+            in_period++;
+            if (shown < CFG(SELFTEST_FRAMES_SHOWN_PER_PERIOD)) {
+                print_frame(&f);
+                shown++;
+            }
+        }
+        TickType_t now = xTaskGetTickCount();
+        if (now - period_start < pdMS_TO_TICKS(CFG(SELFTEST_STATS_PERIOD_MS))) continue;
+        twai_bus_status_t st;
+        twai_bus_status(&st);
+        mcp2515_diag_t diag = {
+            .opmode = st.running ? MCP2515_MODE_LISTEN_ONLY : 0,
+            .message_error = st.bus_errors != prev.bus_errors,
+            .rx_overflow = st.rx_missed != prev.rx_missed,
+        };
+        float secs = (float)(now - period_start) * portTICK_PERIOD_MS / 1000.0f;
+        status_period((uint32_t)(in_period / secs + 0.5f), 0, (uint8_t)(st.rec > 255 ? 255 : st.rec), &diag);
+        printf("[twai] %.0f frames/s  total %" PRIu32 "  %s  REC %" PRIu32 "  bus errors +%" PRIu32 "  lost +%" PRIu32
+               "  module %s\n",
+               in_period / secs, total, st.running ? "running" : "NOT RUNNING", st.rec, st.bus_errors - prev.bus_errors,
+               st.rx_missed - prev.rx_missed, ba_ble_linked() ? "linked" : "not linked");
+        print_vehicle();
+        prev = st;
+        in_period = shown = 0;
+        period_start = now;
     }
+}
+
+static void mcp2515_backend(void) {
     gpio_config_t io = {
         .pin_bit_mask = 1ULL << CFG(GPIO_MCP_INT),
         .mode = GPIO_MODE_INPUT,
         .pull_up_en = GPIO_PULLUP_ENABLE,  // INT is push-pull; the pull-up shows an open line as "high"
     };
     gpio_config(&io);
-
     mcp2515_bus_t bus = {
         .sck = CFG(GPIO_SPI_SCK),
         .mosi = CFG(GPIO_SPI_MOSI),
@@ -259,7 +315,6 @@ void app_main(void) {
         .reset_wait_ms = CFG(MCP2515_RESET_WAIT_MS),
         .mode_timeout_ms = CFG(MCP2515_MODE_TIMEOUT_MS),
     };
-    vTaskDelay(pdMS_TO_TICKS(1500));  // let the USB console attach
     esp_err_t err = mcp2515_init(&bus);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "SPI init: %s", esp_err_to_name(err));
@@ -269,11 +324,27 @@ void app_main(void) {
     printf("\nSELFTEST %s (%d failed)\n", s_fail ? "FAIL" : "PASS", s_fail);
     status_selftest(s_fail == 0, s_fail);
     if (CFG(SELFTEST_BUS_TX_TEST_ENABLED)) bus_tx_test();
-    err = ba_ble_start(status_vehicle);
+    monitor();
+}
+
+void app_main(void) {
+    status_init();
+    // NVS: radio calibration, Wi-Fi network credentials.
+    esp_err_t nvs = nvs_flash_init();
+    if (nvs == ESP_ERR_NVS_NO_FREE_PAGES || nvs == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        nvs_flash_init();
+    }
+    vTaskDelay(pdMS_TO_TICKS(1500));  // let the USB console attach
+    esp_err_t err = ba_ble_start(status_vehicle);
     if (err != ESP_OK) ESP_LOGE(TAG, "BLE: %s", esp_err_to_name(err));
     err = ba_wifi_start();
     if (err != ESP_OK) ESP_LOGE(TAG, "Wi-Fi: %s", esp_err_to_name(err));
     err = ba_web_start();
     if (err != ESP_OK) ESP_LOGE(TAG, "web: %s", esp_err_to_name(err));
-    monitor();
+    if (strcmp(CFG(CAN_BACKEND), "twai") == 0) {
+        twai_monitor();
+    } else {
+        mcp2515_backend();
+    }
 }
