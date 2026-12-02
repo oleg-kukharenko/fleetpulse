@@ -15,6 +15,10 @@ gpio:
   button_cal: 6          # 6x6 tact switch, to GND, internal pull-up
   adc_battery: 1         # ADC1_CH0, divider 100k/22k; not fitted on the bench
   status_led: 48         # on-board WS2812: 48 (rev 1.0) or 38 (rev 1.1) — check the board
+  lte_uart_tx: 11        # UART2 TX -> SIM7600 HAT header pin 8 (modem RX)
+  lte_uart_rx: 12        # UART2 RX <- HAT header pin 10 (modem TX)
+  lte_ctl_a: 13          # -> HAT header pin 12: PWR or FLIGHT (the firmware finds PWR)
+  lte_ctl_b: 14          # -> HAT header pin 18: the other one
   inputs_active_low: true
 
 tasks:                   # FreeRTOS placement: core, priority, stack
@@ -25,6 +29,7 @@ tasks:                   # FreeRTOS placement: core, priority, stack
   io:      {core: 1, priority: 10, stack_bytes: 3072}
   summary: {core: 1, priority: 8,  stack_bytes: 6144}
   ble_tx:  {core: 0, priority: 9,  stack_bytes: 4096}   # next to the NimBLE host
+  lte:     {core: 0, priority: 5,  stack_bytes: 6144}   # modem: AT, PPP, uploads when the phone is gone
 
 i2c:
   port: 0
@@ -147,3 +152,13 @@ adapter:                         # bus adapter link: the module is the BLE centr
   scan_duration_ms: 10000        # one search; then retry_ms pause
   retry_ms: 15000                # after a failed search or a lost link
   min_rssi_dbm: -85              # ignore adapters further away (another vehicle)
+
+lte:                             # second uplink: SIM7600E HAT on UART2 (ТЗ R16)
+  enabled: true
+  uart_num: 2
+  baud: 115200
+  pwrkey_pulse_ms: 1000          # SIM7600: >= 0.5 s low on PWRKEY powers on (>= 2.5 s powers off)
+  boot_wait_ms: 20000            # power-on to the first AT answer (~12-16 s)
+  at_timeout_ms: 1000
+  probe_attempts: 3              # AT before deciding the modem is off
+  status_period_ms: 60000        # signal / registration re-check

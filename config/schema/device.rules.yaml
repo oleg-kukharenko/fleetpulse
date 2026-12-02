@@ -3,7 +3,7 @@
 # unique: [paths...] — the values are pairwise different.
 
 rules:
-  - unique: [gpio.i2c_sda, gpio.i2c_scl, gpio.imu_int, gpio.gps_uart_tx, gpio.gps_uart_rx, gpio.gps_pps, gpio.dip_ignition, gpio.dip_demo, gpio.button_cal, gpio.adc_battery, gpio.status_led]
+  - unique: [gpio.i2c_sda, gpio.i2c_scl, gpio.imu_int, gpio.gps_uart_tx, gpio.gps_uart_rx, gpio.gps_pps, gpio.dip_ignition, gpio.dip_demo, gpio.button_cal, gpio.adc_battery, gpio.status_led, gpio.lte_uart_tx, gpio.lte_uart_rx, gpio.lte_ctl_a, gpio.lte_ctl_b]
   - lt: [detector.harsh_braking.exit_g, detector.harsh_braking.enter_g]
   - lt: [detector.harsh_accel.exit_g, detector.harsh_accel.enter_g]
   - lt: [detector.harsh_cornering.exit_g, detector.harsh_cornering.enter_g]

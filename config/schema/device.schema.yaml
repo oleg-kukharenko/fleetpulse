@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse on-board module configuration
 type: object
 additionalProperties: false
-required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, led, identity, adapter]
+required: [gpio, tasks, i2c, imu, gps, calibration, filter, detector, motion, trip, summary, outbox, io, led, identity, adapter, lte]
 
 $defs:
   # ESP32-S3-N16R8: strapping 0/3/45/46, USB 19/20, flash 26-32, octal PSRAM
@@ -44,7 +44,7 @@ properties:
   gpio:
     type: object
     additionalProperties: false
-    required: [i2c_sda, i2c_scl, imu_int, gps_uart_tx, gps_uart_rx, gps_pps, dip_ignition, dip_demo, button_cal, adc_battery, status_led, inputs_active_low]
+    required: [i2c_sda, i2c_scl, imu_int, gps_uart_tx, gps_uart_rx, gps_pps, dip_ignition, dip_demo, button_cal, adc_battery, status_led, lte_uart_tx, lte_uart_rx, lte_ctl_a, lte_ctl_b, inputs_active_low]
     properties:
       i2c_sda: {$ref: "#/$defs/gpio"}
       i2c_scl: {$ref: "#/$defs/gpio"}
@@ -61,12 +61,16 @@ properties:
         minimum: 1
         maximum: 10
       status_led: {$ref: "#/$defs/led_gpio"}
+      lte_uart_tx: {$ref: "#/$defs/gpio"}
+      lte_uart_rx: {$ref: "#/$defs/gpio"}
+      lte_ctl_a: {$ref: "#/$defs/gpio"}
+      lte_ctl_b: {$ref: "#/$defs/gpio"}
       inputs_active_low: {type: boolean}
 
   tasks:
     type: object
     additionalProperties: false
-    required: [imu, motion, trip, gps, io, summary, ble_tx]
+    required: [imu, motion, trip, gps, io, summary, ble_tx, lte]
     properties:
       imu: {$ref: "#/$defs/task"}
       motion: {$ref: "#/$defs/task"}
@@ -75,6 +79,7 @@ properties:
       io: {$ref: "#/$defs/task"}
       summary: {$ref: "#/$defs/task"}
       ble_tx: {$ref: "#/$defs/task"}
+      lte: {$ref: "#/$defs/task"}
 
   i2c:
     type: object
@@ -266,3 +271,16 @@ properties:
       scan_duration_ms: {$ref: "#/$defs/ms"}
       retry_ms: {$ref: "#/$defs/ms"}
       min_rssi_dbm: {type: integer, minimum: -127, maximum: 0}
+  lte:
+    type: object
+    additionalProperties: false
+    required: [enabled, uart_num, baud, pwrkey_pulse_ms, boot_wait_ms, at_timeout_ms, probe_attempts, status_period_ms]
+    properties:
+      enabled: {type: boolean}
+      uart_num: {enum: [1, 2]}
+      baud: {enum: [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600]}
+      pwrkey_pulse_ms: {type: integer, minimum: 500, maximum: 2000}
+      boot_wait_ms: {$ref: "#/$defs/ms"}
+      at_timeout_ms: {$ref: "#/$defs/ms"}
+      probe_attempts: {$ref: "#/$defs/count"}
+      status_period_ms: {$ref: "#/$defs/ms"}

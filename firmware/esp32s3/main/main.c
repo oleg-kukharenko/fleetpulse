@@ -7,6 +7,7 @@
 #include "nvs_flash.h"
 
 #include "fp_ble.h"
+#include "fp_lte.h"
 #include "fp_config_gen.h"
 #include "fp_control.h"
 #include "fp_gps.h"
@@ -133,4 +134,8 @@ void app_main(void)
         .on_command = fp_control_command,
     };
     ESP_ERROR_CHECK(fp_ble_start(&ble));
+    esp_err_t lte = fp_lte_start(); /* second uplink: a missing modem must not stop the module */
+    if (lte != ESP_OK) {
+        ESP_LOGE("main", "LTE: %s", esp_err_to_name(lte));
+    }
 }
