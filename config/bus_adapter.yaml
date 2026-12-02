@@ -1,0 +1,34 @@
+# Bus adapter (ТЗ §6.14): ESP32-C3 CORE board + CAN module on the CANLOG stand.
+# Source of the adapter firmware constants: tools/cfggen turns this file into
+# ba_config_gen.h (config/codegen/codegen.yaml). Wiring: hardware/bus_adapter/WIRING.md.
+# Schema: config/schema/bus_adapter.schema.yaml.
+
+gpio:                    # as soldered on the adapter, 2026-12-02 (board pin in comments)
+  spi_sck: 3             # 20 -> MCP2515 SCK
+  spi_mosi: 6            # 22 -> MCP2515 SI
+  spi_miso: 10           # 21 <- MCP2515 SO
+  spi_cs: 7              # 23 -> MCP2515 CS
+  mcp_int: 5             # 27 <- MCP2515 INT (active low)
+  twai_tx: 0             # 02 -> SN65HVD230 module TX (backend twai)
+  twai_rx: 1             # 03 <- SN65HVD230 module RX
+
+spi:
+  clock_hz: 4000000      # MCP2515 accepts up to 10 MHz; jumper leads on the bench
+  queue_len: 4
+
+can:
+  backend: mcp2515       # mcp2515 | twai
+  crystal_hz: 8000000    # X1 on the module
+  bitrate_bps: 250000    # J1939; OBD-II on CAN is 500000
+  sample_point_pct: 87.5 # J1939 / CiA recommendation
+  sjw_tq: 1
+
+mcp2515:
+  reset_wait_ms: 10      # oscillator start-up after RESET
+  mode_timeout_ms: 50    # REQOP -> OPMOD
+
+selftest:                # bring-up: wiring check, then listen-only monitor
+  loopback_frames: 4
+  int_timeout_ms: 50
+  stats_period_ms: 2000
+  frames_shown_per_period: 8

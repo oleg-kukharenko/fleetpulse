@@ -1,0 +1,5 @@
+# Cross-field invariants of bus_adapter.yaml (checked by `cfggen validate`).
+
+rules:
+  - unique: [gpio.spi_sck, gpio.spi_mosi, gpio.spi_miso, gpio.spi_cs, gpio.mcp_int, gpio.twai_tx, gpio.twai_rx]
+  - lt: [selftest.int_timeout_ms, selftest.stats_period_ms]

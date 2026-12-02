@@ -20,20 +20,28 @@ module (SO would drive 5 V into the C3).
 |---|---|---|---|---|
 | A | 3.3V | 26 | supply | VCC |
 | A | GND | 25 | ground | GND |
-| A | GPIO7 | 23 | CS | CS |
+| A | GPIO3 | 20 | SCK | SCK |
+| A | GPIO10 | 21 | MISO | SO |
 | A | GPIO6 | 22 | MOSI | SI |
-| A | GPIO5 | 27 | MISO | SO |
-| A | GPIO4 | 28 | SCK | SCK |
-| A | GPIO10 | 21 | INT (active low) | INT |
+| A | GPIO7 | 23 | CS | CS |
+| A | GPIO5 | 27 | INT (active low) | INT |
 | B | GPIO0 | 02 | TWAI TX | TX (transceiver D) |
 | B | GPIO1 | 03 | TWAI RX | RX (transceiver R) |
 | B | 3.3V | 13 | supply | VCC |
 | B | GND | 14 | ground | GND |
 
-SPI is on GPIO 4/5/6/7 rather than the silkscreen's 2/3/10/7: GPIO2 is a
-strapping pin and GPIO10 is INT; the C3 routes SPI to any pin. Avoided:
-GPIO2, GPIO8, GPIO9 (strapping, BOOT), GPIO18/19 (USB), GPIO12/13 (QIO flash on
-some boards), UART0 (pins 08/09, console). GPIO0/1 are XTAL_32K, free here.
+As soldered on the adapter; the self-test of the bus adapter firmware passed
+on 2026-12-02 (SPI, register read-back, INT, loopback). The pins live in
+`config/bus_adapter.yaml`. The C3 routes SPI to any pin through the GPIO matrix;
+the silkscreen SPI labels are only the board vendor's defaults. Kept off:
+GPIO2 (strapping — INT there would block boot after a reset while the MCP2515
+holds INT low), GPIO11 (VDD_SPI, flash supply unless an eFuse is burnt),
+GPIO8, GPIO9 (strapping, BOOT), GPIO18/19 (USB), GPIO12/13 (QIO flash on some
+boards), UART0 (pins 08/09, console). GPIO0/1 are XTAL_32K, free here.
+
+Bring-up: `tools/idf.sh --adapter -p /dev/ttyACM0 flash`, then
+`tools/console.sh /dev/ttyACM0 15 --reset` prints the self-test and the
+listen-only bus monitor.
 
 Both modules may sit in their sockets at once (no shared pins); the firmware
 drives one and holds the other's TX recessive. Safer: fit one.

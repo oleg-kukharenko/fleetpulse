@@ -28,6 +28,13 @@ outputs:
       guard: FP_CONFIG_GEN_H
       uuid_bytes: true
 
+  - path: firmware/bus_adapter/main/ba_config_gen.h
+    emitter: c_header
+    sources: [bus_adapter]
+    options:
+      prefix: BA_CFG
+      guard: BA_CONFIG_GEN_H
+
   - path: firmware/esp32s3/sdkconfig.gen.defaults
     emitter: kconfig
     sources: [protocol]

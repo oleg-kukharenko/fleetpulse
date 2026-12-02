@@ -83,6 +83,8 @@ containers:
 firmware:
   project: firmware/esp32s3                 # ESP-IDF project
   ci_build_dir: .cache/ci/build/firmware    # CI build with its own sdkconfig: a developer build is not touched
+  adapter_project: firmware/bus_adapter       # bus adapter, ESP32-C3 (ТЗ §6.14)
+  adapter_ci_build_dir: .cache/ci/build/bus_adapter
   host_test: firmware/esp32s3/host_test     # platform-independent modules, host compiler
   host_test_build_dir: .cache/ci/build/host_test
   # LeakSanitizer needs ptrace, which a container does not grant; the other
@@ -142,6 +144,8 @@ hardcode:
     - backend
     - firmware/esp32s3/main
     - firmware/esp32s3/components
+    - firmware/bus_adapter/main
+    - firmware/bus_adapter/components
     - dashboard/src
     - ':!:*_test.go'
     - ':!:*/gen/*'

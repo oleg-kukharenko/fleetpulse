@@ -1,0 +1,63 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: FleetPulse bus adapter (ESP32-C3) configuration
+type: object
+additionalProperties: false
+required: [gpio, spi, can, mcp2515, selftest]
+
+$defs:
+  # ESP32-C3 CORE board: strapping 2/8/9, flash 12-17 (12/13 QIO on some
+  # boards), GPIO11 = VDD_SPI (flash supply), USB 18/19, UART0 console 20/21.
+  gpio:
+    type: integer
+    minimum: 0
+    maximum: 21
+    not: {enum: [2, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]}
+  ms: {type: integer, minimum: 1}
+  count: {type: integer, minimum: 1}
+
+properties:
+  gpio:
+    type: object
+    additionalProperties: false
+    required: [spi_sck, spi_mosi, spi_miso, spi_cs, mcp_int, twai_tx, twai_rx]
+    properties:
+      spi_sck: {$ref: "#/$defs/gpio"}
+      spi_mosi: {$ref: "#/$defs/gpio"}
+      spi_miso: {$ref: "#/$defs/gpio"}
+      spi_cs: {$ref: "#/$defs/gpio"}
+      mcp_int: {$ref: "#/$defs/gpio"}
+      twai_tx: {$ref: "#/$defs/gpio"}
+      twai_rx: {$ref: "#/$defs/gpio"}
+  spi:
+    type: object
+    additionalProperties: false
+    required: [clock_hz, queue_len]
+    properties:
+      clock_hz: {type: integer, minimum: 100000, maximum: 10000000}
+      queue_len: {$ref: "#/$defs/count"}
+  can:
+    type: object
+    additionalProperties: false
+    required: [backend, crystal_hz, bitrate_bps, sample_point_pct, sjw_tq]
+    properties:
+      backend: {enum: [mcp2515, twai]}
+      crystal_hz: {enum: [8000000, 16000000, 20000000]}
+      bitrate_bps: {enum: [125000, 250000, 500000, 1000000]}
+      sample_point_pct: {type: number, minimum: 50, maximum: 90}
+      sjw_tq: {type: integer, minimum: 1, maximum: 4}
+  mcp2515:
+    type: object
+    additionalProperties: false
+    required: [reset_wait_ms, mode_timeout_ms]
+    properties:
+      reset_wait_ms: {$ref: "#/$defs/ms"}
+      mode_timeout_ms: {$ref: "#/$defs/ms"}
+  selftest:
+    type: object
+    additionalProperties: false
+    required: [loopback_frames, int_timeout_ms, stats_period_ms, frames_shown_per_period]
+    properties:
+      loopback_frames: {$ref: "#/$defs/count"}
+      int_timeout_ms: {$ref: "#/$defs/ms"}
+      stats_period_ms: {$ref: "#/$defs/ms"}
+      frames_shown_per_period: {type: integer, minimum: 0}

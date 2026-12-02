@@ -1,0 +1,12 @@
+# FleetPulse bus adapter firmware (ESP32-C3 + MCP2515 / TWAI), ТЗ §6.14.
+# Constants come from config/bus_adapter.yaml via tools/cfggen (main/ba_config_gen.h).
+cmake_minimum_required(VERSION 3.16)
+
+file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../../VERSION" FP_VERSION LIMIT_COUNT 1)
+execute_process(COMMAND git describe --always --dirty --abbrev=7 --exclude=*
+                WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
+                OUTPUT_VARIABLE FP_GIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+set(PROJECT_VER "${FP_VERSION}+${FP_GIT}")
+
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(fleetpulse_bus_adapter)

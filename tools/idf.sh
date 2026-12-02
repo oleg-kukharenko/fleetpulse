@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# tools/idf.sh [-p PORT] ARGS... — idf.py for the firmware project in the
+# tools/idf.sh [-p PORT] [--adapter] ARGS... — idf.py for the firmware project in the
 # pinned ESP-IDF image of ci/ci.yaml; nothing is installed on the host.
 #
 #   tools/idf.sh build
 #   tools/idf.sh -p /dev/ttyACM0 flash monitor
+#   tools/idf.sh --adapter -p /dev/ttyACM0 flash   # bus adapter (ESP32-C3)
 #
 # With -p the serial port is passed into the container. Builds go to the
 # project's own build/ directory (the CI uses a separate one).
@@ -12,6 +13,7 @@ source "$(dirname "$0")/../ci/lib.sh"
 
 CONTAINER_ARGS=()
 args=()
+project_key=firmware.project
 while [ $# -gt 0 ]; do
     case "$1" in
         -p)
@@ -20,12 +22,13 @@ while [ $# -gt 0 ]; do
             args+=(-p "$2")
             shift 2
             ;;
+        --adapter) project_key=firmware.adapter_project; shift ;;
         *) args+=("$1"); shift ;;
     esac
 done
 if [ -t 0 ] && [ -t 1 ]; then CONTAINER_ARGS+=(-it); fi
 
-project="$(cfg firmware.project)"
+project="$(cfg "$project_key")"
 # sdkconfig is derived from the defaults files; ESP-IDF applies defaults only
 # to options missing from an existing sdkconfig, so it is re-derived whenever
 # a defaults file is newer. Settings change in the defaults or config/*.yaml,

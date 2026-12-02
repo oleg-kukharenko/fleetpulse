@@ -1,0 +1,7 @@
+# Board facts: ESP32-C3 CORE (LuatOS-type), 4 MB flash, console over the
+# native USB Serial/JTAG on the USB-C port. Settings that live in YAML are not set here.
+CONFIG_IDF_TARGET="esp32c3"
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_FREERTOS_HZ=1000
