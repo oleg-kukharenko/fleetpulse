@@ -41,3 +41,6 @@ bool fp_ble_adapter_linked(void);
 /* Sends the bus protocol to the adapter (AdapterControl); ESP_ERR_INVALID_STATE
  * when no adapter is linked. NimBLE host task (command handler). */
 esp_err_t fp_ble_adapter_set_bus(fleetpulse_v1_VehicleBus bus);
+
+/* The phone gateway is connected and takes the summary stream (any task). */
+bool fp_ble_phone_linked(void);

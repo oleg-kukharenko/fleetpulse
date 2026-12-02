@@ -22,7 +22,7 @@
 outputs:
   - path: firmware/esp32s3/components/fp_config/include/fp_config_gen.h
     emitter: c_header
-    sources: [device, protocol]
+    sources: [device, protocol, gateway]   # gateway: the API paths the module uses on LTE
     options:
       prefix: FP_CFG
       guard: FP_CONFIG_GEN_H

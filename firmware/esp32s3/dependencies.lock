@@ -1,4 +1,14 @@
 dependencies:
+  espressif/esp_modem:
+    component_hash: 71c9f54fc512c60d93ea9763377ceb1d5b575a4616f3f3344440b97e2a38da29
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.1'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.4.3
   espressif/led_strip:
     component_hash: 027f68f2b57b0dca1d68dff6cc1139d9093825aa808c2bc3ca42bb2ce530fce9
     dependencies:
@@ -14,8 +24,9 @@ dependencies:
       type: idf
     version: 5.5.6
 direct_dependencies:
+- espressif/esp_modem
 - espressif/led_strip
 - idf
-manifest_hash: 003484a0afb75e2d42aed9d7b87b403b4c7bb19048a647fc9f1e30889d907965
+manifest_hash: 5f2d2a6c287bf3f646a0a7c23092600f358007684ccbcdb2a542352570ec2dda
 target: esp32s3
 version: 2.0.0

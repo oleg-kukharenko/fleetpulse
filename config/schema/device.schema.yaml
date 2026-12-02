@@ -274,7 +274,9 @@ properties:
   lte:
     type: object
     additionalProperties: false
-    required: [enabled, uart_num, baud, pwrkey_pulse_ms, boot_wait_ms, at_timeout_ms, probe_attempts, status_period_ms]
+    required: [enabled, uart_num, baud, pwrkey_pulse_ms, boot_wait_ms, at_timeout_ms, probe_attempts, status_period_ms,
+               apn, api_base_url, fallback_after_ms, upload_period_ms, batch_max_records, http_timeout_ms, ntp_server,
+               time_sync_timeout_ms]
     properties:
       enabled: {type: boolean}
       uart_num: {enum: [1, 2]}
@@ -284,3 +286,11 @@ properties:
       at_timeout_ms: {$ref: "#/$defs/ms"}
       probe_attempts: {$ref: "#/$defs/count"}
       status_period_ms: {$ref: "#/$defs/ms"}
+      apn: {type: string, minLength: 1, maxLength: 62}
+      api_base_url: {type: string, pattern: "^https?://[^/]+$"}
+      fallback_after_ms: {$ref: "#/$defs/ms"}
+      upload_period_ms: {$ref: "#/$defs/ms"}
+      batch_max_records: {type: integer, minimum: 1, maximum: 200}
+      http_timeout_ms: {$ref: "#/$defs/ms"}
+      ntp_server: {type: string, minLength: 1}
+      time_sync_timeout_ms: {$ref: "#/$defs/ms"}

@@ -241,3 +241,8 @@ esp_err_t fp_ble_start(const fp_ble_callbacks_t *callbacks)
     nimble_port_freertos_init(host_task);
     return ESP_OK;
 }
+
+bool fp_ble_phone_linked(void)
+{
+    return g_link.conn != BLE_HS_CONN_HANDLE_NONE && g_link.sub_summaries;
+}

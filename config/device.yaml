@@ -162,3 +162,11 @@ lte:                             # second uplink: SIM7600E HAT on UART2 (ТЗ R1
   at_timeout_ms: 1000
   probe_attempts: 3              # AT before deciding the modem is off
   status_period_ms: 60000        # signal / registration re-check
+  apn: internet                  # most operators accept any APN for data; set the operator's if not
+  api_base_url: https://fleet.starflow.team   # the VPS (LTE cannot reach a laptop stack)
+  fallback_after_ms: 60000       # no phone gateway this long: upload over LTE
+  upload_period_ms: 10000        # one batch per period while on LTE
+  batch_max_records: 40          # events first, then summaries
+  http_timeout_ms: 15000
+  ntp_server: pool.ntp.org       # the wall clock for clock_offset_ms (no phone TIME_SYNC on LTE)
+  time_sync_timeout_ms: 15000
