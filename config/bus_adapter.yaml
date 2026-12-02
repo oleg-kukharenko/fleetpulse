@@ -32,6 +32,11 @@ selftest:                # bring-up: wiring check, then listen-only monitor
   int_timeout_ms: 50
   stats_period_ms: 2000
   frames_shown_per_period: 8
+  bus_tx_test:           # active test on the bus (normal mode, ACKs, ONE frame); off unless the owner allows it
+    enabled: false
+    normal_listen_ms: 3000         # receive in normal mode (the adapter ACKs) before sending
+    frame_id: 0x18FF00F9           # proprietary B PGN 65280 from SA 0xF9: unused on the stand
+    tx_timeout_ms: 100
 
 wifi:                    # the adapter's web page over Wi-Fi (both BLE and Wi-Fi stay on)
   hostname_prefix: "fp-bus-"      # + last 2 MAC bytes: http://fp-bus-xxxx.local (mDNS)

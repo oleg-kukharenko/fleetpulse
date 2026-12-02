@@ -55,12 +55,21 @@ properties:
   selftest:
     type: object
     additionalProperties: false
-    required: [loopback_frames, int_timeout_ms, stats_period_ms, frames_shown_per_period]
+    required: [loopback_frames, int_timeout_ms, stats_period_ms, frames_shown_per_period, bus_tx_test]
     properties:
       loopback_frames: {$ref: "#/$defs/count"}
       int_timeout_ms: {$ref: "#/$defs/ms"}
       stats_period_ms: {$ref: "#/$defs/ms"}
       frames_shown_per_period: {type: integer, minimum: 0}
+      bus_tx_test:
+        type: object
+        additionalProperties: false
+        required: [enabled, normal_listen_ms, frame_id, tx_timeout_ms]
+        properties:
+          enabled: {type: boolean}
+          normal_listen_ms: {$ref: "#/$defs/ms"}
+          frame_id: {type: integer, minimum: 0, maximum: 536870911}
+          tx_timeout_ms: {$ref: "#/$defs/ms"}
   wifi:
     type: object
     additionalProperties: false

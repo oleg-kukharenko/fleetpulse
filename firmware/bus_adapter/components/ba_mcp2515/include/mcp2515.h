@@ -83,6 +83,9 @@ esp_err_t mcp2515_diag(mcp2515_diag_t *out);
 #define MCP2515_CNF1 0x2A
 #define MCP2515_CANINTE 0x2B
 #define MCP2515_CANINTF 0x2C
+#define MCP2515_TXB0CTRL 0x30  // ABTF 0x40, MLOA 0x20, TXERR 0x10, TXREQ 0x08
+#define MCP2515_CANCTRL_OSM 0x08   // one-shot: a frame is sent once, never retried
+#define MCP2515_CANCTRL_ABAT 0x10
 
 #ifdef __cplusplus
 }

@@ -130,6 +130,64 @@ static void selftest(void) {
     check(!int_low(), "INT released after reading", "INT stuck low");
 }
 
+// Active bus test (config selftest.bus_tx_test, off by default): normal mode,
+// where the controller ACKs other nodes' frames and must read its own bits
+// back through the transceiver, then ONE frame in one-shot mode.
+static void bus_tx_test(void) {
+    printf("\n=== Bus TX test (normal mode, one frame 0x%08X) ===\n", (unsigned)CFG(SELFTEST_BUS_TX_TEST_FRAME_ID));
+    mcp2515_modify(MCP2515_CANCTRL, MCP2515_CANCTRL_OSM, MCP2515_CANCTRL_OSM);
+    if (mcp2515_set_mode(MCP2515_MODE_NORMAL) != ESP_OK) {
+        printf("  FAIL  normal mode not entered\n");
+        return;
+    }
+    uint32_t rx = 0;
+    TickType_t start = xTaskGetTickCount();
+    while (xTaskGetTickCount() - start < pdMS_TO_TICKS(CFG(SELFTEST_BUS_TX_TEST_NORMAL_LISTEN_MS))) {
+        mcp2515_frame_t f;
+        while (mcp2515_receive(&f) == ESP_OK) {
+            if (rx < CFG(SELFTEST_FRAMES_SHOWN_PER_PERIOD)) print_frame(&f);
+            rx++;
+        }
+        vTaskDelay(1);
+    }
+    uint8_t eflg, tec, rec;
+    mcp2515_errors(&eflg, &tec, &rec);
+    printf("  normal mode %d ms: %" PRIu32 " frames received, TEC %u REC %u EFLG %02X\n",
+           CFG(SELFTEST_BUS_TX_TEST_NORMAL_LISTEN_MS), rx, tec, rec, eflg);
+
+    mcp2515_frame_t tx = {.id = CFG(SELFTEST_BUS_TX_TEST_FRAME_ID), .extended = true, .dlc = 8,
+                          .data = {'F', 'P', '-', 'T', 'E', 'S', 'T', 0}};
+    mcp2515_send(&tx);
+    uint8_t ctrl = 0;
+    start = xTaskGetTickCount();
+    do {
+        vTaskDelay(1);
+        mcp2515_read(MCP2515_TXB0CTRL, &ctrl, 1);
+    } while ((ctrl & 0x08) && xTaskGetTickCount() - start < pdMS_TO_TICKS(CFG(SELFTEST_BUS_TX_TEST_TX_TIMEOUT_MS)));
+    uint8_t sent_state = ctrl;
+    if (ctrl & 0x08) {  // never started: abort, and wait until the buffer is released
+        mcp2515_modify(MCP2515_CANCTRL, MCP2515_CANCTRL_ABAT, MCP2515_CANCTRL_ABAT);
+        start = xTaskGetTickCount();
+        do {
+            vTaskDelay(1);
+            mcp2515_read(MCP2515_TXB0CTRL, &ctrl, 1);
+        } while ((ctrl & 0x08) && xTaskGetTickCount() - start < pdMS_TO_TICKS(CFG(SELFTEST_BUS_TX_TEST_TX_TIMEOUT_MS)));
+    }
+    mcp2515_errors(&eflg, &tec, &rec);
+    printf("  test frame: TXB0CTRL %02X (%s%s%s%s)  TEC %u REC %u EFLG %02X\n", sent_state,
+           (sent_state & 0x78) == 0 ? "sent and acknowledged" : "",
+           sent_state & 0x08 ? "never started: RXCAN never saw an idle bus " : "",
+           sent_state & 0x20 ? "arbitration lost " : "", sent_state & 0x10 ? "bus error " : "", tec, rec, eflg);
+    ctrl = sent_state;
+    mcp2515_modify(MCP2515_CANCTRL, MCP2515_CANCTRL_ABAT | MCP2515_CANCTRL_OSM, 0);
+    printf("  verdict: %s\n", rx > 0 && (ctrl & 0x78) == 0
+                                 ? "transceiver works both ways: the listen-only path is the problem"
+                             : rx > 0 ? "receiving works in normal mode; transmit path faulty"
+                             : (ctrl & 0x08) ? "RXCAN held dominant (0 V): transceiver RXD stuck low"
+                             : (ctrl & 0x10) ? "own bits not read back: RXD -> RXCAN path faulty (transceiver)"
+                                             : "nothing received, frame state unclear");
+}
+
 static void monitor(void) {
     esp_err_t err = mcp2515_set_mode(MCP2515_MODE_LISTEN_ONLY);
     printf("\n=== Listen-only monitor, %d kbit/s (%s) ===\n", CFG(CAN_BITRATE_BPS) / 1000,
@@ -154,6 +212,7 @@ static void monitor(void) {
             float secs = (float)(now - period_start) * portTICK_PERIOD_MS / 1000.0f;
             mcp2515_diag_t diag = {0};
             mcp2515_diag(&diag);
+            if (diag.opmode != MCP2515_MODE_LISTEN_ONLY) mcp2515_set_mode(MCP2515_MODE_LISTEN_ONLY);
             status_period((uint32_t)(in_period / secs + 0.5f), eflg, rec, &diag);
             fleetpulse_v1_VehicleData v;
             status_vehicle(&v);
@@ -164,7 +223,7 @@ static void monitor(void) {
             if (in_period == 0)
                 printf("[bus] silent: %s\n", diag.message_error
                                                   ? "bits arrive but do not decode: bitrate, crystal or H/L swapped"
-                                                  : "nothing reaches RXCAN: transceiver RXD/VCC/Rs, H/L wiring, bus idle");
+                                                  : "no edges on RXCAN: transceiver RXD stuck (VCC, VIO, Rs/STB, solder), H/L wiring, bus idle");
             if (v.has_engine_rpm || v.has_speed_kmh || v.has_odometer_km)
                 printf("[veh] rpm %.0f  speed %.1f km/h  coolant %.0f C  hours %.1f  odo %.1f km\n", v.engine_rpm,
                        v.speed_kmh, v.coolant_c, v.engine_hours, v.odometer_km);
@@ -209,6 +268,7 @@ void app_main(void) {
     selftest();
     printf("\nSELFTEST %s (%d failed)\n", s_fail ? "FAIL" : "PASS", s_fail);
     status_selftest(s_fail == 0, s_fail);
+    if (CFG(SELFTEST_BUS_TX_TEST_ENABLED)) bus_tx_test();
     err = ba_ble_start(status_vehicle);
     if (err != ESP_OK) ESP_LOGE(TAG, "BLE: %s", esp_err_to_name(err));
     err = ba_wifi_start();
