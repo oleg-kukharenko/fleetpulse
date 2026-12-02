@@ -1,9 +1,11 @@
-# Local development: the same short cycles as the demo, to see every state quickly.
+# Local development and screenshots: livelier than the base (so a few minutes
+# show trips and alerts) but still a plausible fleet — a dozen open alerts,
+# not hundreds. The 90 s video uses the faster demo overlay.
 
 cycle:
-  trip_s: {min: 60, max: 120}
-  parked_s: {min: 15, max: 30}
+  trip_s: {min: 300, max: 720}
+  parked_s: {min: 60, max: 180}
 
 events:
-  harsh_per_hour: 30
-  impact_per_hour: 3
+  harsh_per_hour: 6
+  impact_per_hour: 0.6
