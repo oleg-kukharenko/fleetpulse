@@ -70,7 +70,7 @@ class MonitorPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const _BusRow(),
+          _BusRow(vehicle: s.lastSummary?.hasVehicle() ?? false ? s.lastSummary!.vehicle : null),
           const SizedBox(height: 8),
           _LastEvents(events: s.recentEvents.take(3).toList()),
         ],
@@ -203,34 +203,105 @@ class _TripRow extends StatelessWidget {
 }
 
 /// Vehicle bus (CAN) in one row: filled by the bus adapter (ТЗ §6.14).
+/// Vehicle bus data from the bus adapter (ТЗ §6.14), as the module put it
+/// into its latest summary; tap for every value.
 class _BusRow extends StatelessWidget {
-  const _BusRow();
+  const _BusRow({required this.vehicle});
+  final VehicleData? vehicle;
+
+  static String _num(bool has, double v, int digits, String unit) => has ? '${v.toStringAsFixed(digits)} $unit' : '—';
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-    decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(14)),
-    child: Row(
-      children: [
-        Icon(Icons.settings_input_component, color: Palette.text3, size: 22),
-        const SizedBox(width: 10),
-        Text(
-          'CAN',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Palette.text2),
+  Widget build(BuildContext context) {
+    final v = vehicle;
+    final codes = v?.activeDtcs ?? 0;
+    final line = v == null
+        ? 'engine h —  ·  fuel —  ·  odo —  ·  rpm —'
+        : [
+            'engine h ${_num(v.hasEngineHours(), v.engineHours, 0, '')}'.trim(),
+            'odo ${_num(v.hasOdometerKm(), v.odometerKm, 0, 'km')}',
+            'rpm ${_num(v.hasEngineRpm(), v.engineRpm, 0, '')}'.trim(),
+            'fuel ${_num(v.hasFuelRateLph(), v.fuelRateLph, 1, 'L/h')}',
+          ].join('  ·  ');
+    final trailing = v == null
+        ? 'no adapter'
+        : (codes > 0 ? '$codes code${codes == 1 ? '' : 's'}' : '${v.framesPerS} fr/s');
+    final trailingColor = v == null ? Palette.text3 : (codes > 0 ? Palette.alarm : Palette.blue);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: v == null ? null : () => _details(context, v),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            Icon(Icons.settings_input_component, color: v == null ? Palette.text3 : Palette.blue, size: 22),
+            const SizedBox(width: 10),
+            Text(
+              'CAN',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Palette.text2),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                line,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 16, color: v == null ? Palette.text3 : Palette.text),
+              ),
+            ),
+            Text(
+              trailing,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: trailingColor),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            'engine h —  ·  fuel —  ·  odo —  ·  rpm —',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 16, color: Palette.text3),
-          ),
+      ),
+    );
+  }
+
+  static const _lamps = [('malfunction (MIL)', 6), ('red stop', 4), ('amber warning', 2), ('protect', 0)];
+
+  void _details(BuildContext context, VehicleData v) {
+    final lamps = _lamps.where((l) => (v.dm1Lamps >> l.$2) & 3 == 1).map((l) => l.$1).join(', ');
+    final rows = <(String, String)>[
+      ('VIN', v.vin.isEmpty ? '—' : v.vin),
+      ('Engine speed', _num(v.hasEngineRpm(), v.engineRpm, 0, 'rpm')),
+      ('Speed (bus)', _num(v.hasSpeedKmh(), v.speedKmh, 1, 'km/h')),
+      ('Coolant', _num(v.hasCoolantC(), v.coolantC, 0, '°C')),
+      ('Fuel rate', _num(v.hasFuelRateLph(), v.fuelRateLph, 1, 'L/h')),
+      ('Engine hours', _num(v.hasEngineHours(), v.engineHours, 1, 'h')),
+      ('Fuel used', _num(v.hasFuelUsedL(), v.fuelUsedL, 0, 'L')),
+      ('Odometer', _num(v.hasOdometerKm(), v.odometerKm, 1, 'km')),
+      ('Active codes (DM1)', v.activeDtcs == 0 ? 'none' : '${v.activeDtcs}'),
+      ('Warning lamps', lamps.isEmpty ? 'off' : lamps),
+      ('Bus', '${v.bus.name} · ${v.framesPerS} frames/s · ${v.listenOnly ? 'listen-only' : 'requests on'}'),
+    ];
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Vehicle bus'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (k, val) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(k, style: TextStyle(fontSize: 15, color: Palette.text2)),
+                    ),
+                    Text(val, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+          ],
         ),
-        Text('no adapter', style: TextStyle(fontSize: 14, color: Palette.text3)),
-      ],
-    ),
-  );
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+  }
 }
 
 class _LastEvents extends StatelessWidget {

@@ -32,6 +32,7 @@ type vehicle struct {
 	Name        string     `json:"name"`
 	DeviceID    string     `json:"device_id"`
 	Plate       *string    `json:"license_plate,omitempty"`
+	VIN         *string    `json:"vin,omitempty"` // from the bus adapter (J1939 VI)
 	IsSimulated bool       `json:"is_simulated"`
 	Online      bool       `json:"online"`
 	LastSeenAt  *time.Time `json:"last_seen_at,omitempty"`
@@ -55,7 +56,7 @@ func (h *FleetHandler) Vehicles(w http.ResponseWriter, r *http.Request) {
 	out := make([]vehicle, 0, len(rows))
 	for _, v := range rows {
 		item := vehicle{
-			ID: v.ID, Name: v.Name, DeviceID: v.DeviceID, Plate: v.LicensePlate, IsSimulated: v.IsSimulated,
+			ID: v.ID, Name: v.Name, DeviceID: v.DeviceID, Plate: v.LicensePlate, VIN: v.Vin, IsSimulated: v.IsSimulated,
 			LastSeenAt: v.LastSeenAt, Online: v.LastSeenAt != nil && now.Sub(*v.LastSeenAt) < h.OnlineThreshold,
 			Ignition: v.Ignition, Calibrated: v.Calibrated, DemoMode: v.DemoMode,
 		}
@@ -67,6 +68,7 @@ func (h *FleetHandler) Vehicles(w http.ResponseWriter, r *http.Request) {
 				EngineRPM: v.BusEngineRpm, SpeedKmh: v.BusSpeedKmh, CoolantC: v.BusCoolantC,
 				FuelRateLph: v.BusFuelRateLph, EngineHours: v.BusEngineHours, FuelUsedL: v.BusFuelUsedL,
 				OdometerKm: v.BusOdometerKm, FramesPerS: v.BusFramesPerS,
+				ActiveDTCs: v.BusActiveDtcs, DM1Lamps: v.BusDm1Lamps,
 			}
 		}
 		if v.Lat != nil && v.Lon != nil {

@@ -162,6 +162,8 @@ class CommandType extends $pb.ProtobufEnum {
       CommandType._(10, _omitEnumNames ? '' : 'CMD_SET_THRESHOLDS');
   static const CommandType CMD_SET_GPS_RATE =
       CommandType._(11, _omitEnumNames ? '' : 'CMD_SET_GPS_RATE');
+  static const CommandType CMD_SET_VEHICLE_BUS =
+      CommandType._(12, _omitEnumNames ? '' : 'CMD_SET_VEHICLE_BUS');
 
   static const $core.List<CommandType> values = <CommandType>[
     CMD_UNSPECIFIED,
@@ -176,10 +178,11 @@ class CommandType extends $pb.ProtobufEnum {
     CMD_SET_DRIVER,
     CMD_SET_THRESHOLDS,
     CMD_SET_GPS_RATE,
+    CMD_SET_VEHICLE_BUS,
   ];
 
   static final $core.List<CommandType?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 11);
+      $pb.ProtobufEnum.$_initByValueList(values, 12);
   static CommandType? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

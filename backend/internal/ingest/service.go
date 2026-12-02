@@ -72,6 +72,11 @@ func (s *Service) Ingest(ctx context.Context, b *fpv1.TelemetryBatch) (*Result, 
 		if err := q.TouchVehicle(ctx, vehicle); err != nil {
 			return err
 		}
+		if vin := latestVIN(b); vin != "" {
+			if err := q.SetVehicleVIN(ctx, store.SetVehicleVINParams{ID: vehicle, Vin: &vin}); err != nil {
+				return err
+			}
+		}
 		res = &Result{Ack: ack(b), VehicleID: vehicle, NewEvents: fresh, NewSummaries: summaries}
 		return nil
 	})
@@ -93,6 +98,17 @@ func (s *Service) vehicle(ctx context.Context, q *store.Queries, b *fpv1.Telemet
 		Name: b.DeviceId, DeviceID: b.DeviceId, IsSimulated: b.Gateway == GatewaySimulator,
 	})
 	return created.ID, err
+}
+
+// latestVIN is the VIN the bus adapter reported in the batch's newest summary
+// that carries one ("" when none did).
+func latestVIN(b *fpv1.TelemetryBatch) string {
+	for i := len(b.Summaries) - 1; i >= 0; i-- {
+		if vin := b.Summaries[i].GetVehicle().GetVin(); vin != "" {
+			return vin
+		}
+	}
+	return ""
 }
 
 // GatewaySimulator is the TelemetryBatch.gateway of the virtual fleet (ТЗ §8.7).
@@ -167,6 +183,7 @@ func insertSummaries(ctx context.Context, q *store.Queries, vehicle uuid.UUID, d
 			p.BusEngineRpm, p.BusSpeedKmh, p.BusCoolantC = v.EngineRpm, v.SpeedKmh, v.CoolantC
 			p.BusFuelRateLph, p.BusEngineHours, p.BusFuelUsedL = v.FuelRateLph, v.EngineHours, v.FuelUsedL
 			p.BusOdometerKm, p.BusFramesPerS = v.OdometerKm, ptr(int32(v.GetFramesPerS()))
+			p.BusActiveDtcs, p.BusDm1Lamps = ptr(int16(v.GetActiveDtcs())), ptr(int16(v.GetDm1Lamps()))
 		}
 		if g := s.Gps; g != nil {
 			p.Lat, p.Lon, p.AltM = ptr(g.Lat), ptr(g.Lon), ptr(g.AltM)

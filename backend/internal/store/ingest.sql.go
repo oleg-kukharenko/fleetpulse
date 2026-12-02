@@ -109,6 +109,20 @@ func (q *Queries) InsertClockAnchor(ctx context.Context, arg InsertClockAnchorPa
 	return err
 }
 
+const setVehicleVIN = `-- name: SetVehicleVIN :exec
+UPDATE vehicles SET vin = $2 WHERE id = $1 AND vin IS DISTINCT FROM $2
+`
+
+type SetVehicleVINParams struct {
+	ID  uuid.UUID `json:"id"`
+	Vin *string   `json:"vin"`
+}
+
+func (q *Queries) SetVehicleVIN(ctx context.Context, arg SetVehicleVINParams) error {
+	_, err := q.db.Exec(ctx, setVehicleVIN, arg.ID, arg.Vin)
+	return err
+}
+
 const touchVehicle = `-- name: TouchVehicle :exec
 UPDATE vehicles SET last_seen_at = now() WHERE id = $1
 `

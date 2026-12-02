@@ -285,6 +285,7 @@ const (
 	CommandType_CMD_SET_DRIVER         CommandType = 9
 	CommandType_CMD_SET_THRESHOLDS     CommandType = 10
 	CommandType_CMD_SET_GPS_RATE       CommandType = 11
+	CommandType_CMD_SET_VEHICLE_BUS    CommandType = 12 // forwarded to the bus adapter as AdapterControl (vehicle_bus)
 )
 
 // Enum value maps for CommandType.
@@ -302,6 +303,7 @@ var (
 		9:  "CMD_SET_DRIVER",
 		10: "CMD_SET_THRESHOLDS",
 		11: "CMD_SET_GPS_RATE",
+		12: "CMD_SET_VEHICLE_BUS",
 	}
 	CommandType_value = map[string]int32{
 		"CMD_UNSPECIFIED":        0,
@@ -316,6 +318,7 @@ var (
 		"CMD_SET_DRIVER":         9,
 		"CMD_SET_THRESHOLDS":     10,
 		"CMD_SET_GPS_RATE":       11,
+		"CMD_SET_VEHICLE_BUS":    12,
 	}
 )
 
@@ -559,21 +562,21 @@ func (x *GpsFix) GetSimulated() bool {
 // adapter drops values older than its stale limit.
 type VehicleData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Bus           VehicleBus             `protobuf:"varint,1,opt,name=bus,proto3,enum=fleetpulse.v1.VehicleBus" json:"bus,omitempty"`
-	AgeMs         uint32                 `protobuf:"varint,2,opt,name=age_ms,json=ageMs,proto3" json:"age_ms,omitempty"`                            // since the newest decoded value
-	EngineRpm     *float32               `protobuf:"fixed32,3,opt,name=engine_rpm,json=engineRpm,proto3,oneof" json:"engine_rpm,omitempty"`         // J1939 EEC1 61444
-	SpeedKmh      *float32               `protobuf:"fixed32,4,opt,name=speed_kmh,json=speedKmh,proto3,oneof" json:"speed_kmh,omitempty"`            // CCVS 65265 wheel-based speed
-	CoolantC      *float32               `protobuf:"fixed32,5,opt,name=coolant_c,json=coolantC,proto3,oneof" json:"coolant_c,omitempty"`            // ET1 65262
-	FuelRateLph   *float32               `protobuf:"fixed32,6,opt,name=fuel_rate_lph,json=fuelRateLph,proto3,oneof" json:"fuel_rate_lph,omitempty"` // LFE 65266
-	EngineHours   *float32               `protobuf:"fixed32,7,opt,name=engine_hours,json=engineHours,proto3,oneof" json:"engine_hours,omitempty"`   // HOURS 65253
-	FuelUsedL     *float32               `protobuf:"fixed32,8,opt,name=fuel_used_l,json=fuelUsedL,proto3,oneof" json:"fuel_used_l,omitempty"`       // LFC 65257 total
-	OdometerKm    *float32               `protobuf:"fixed32,9,opt,name=odometer_km,json=odometerKm,proto3,oneof" json:"odometer_km,omitempty"`      // VDHR 65217 / VD 65248
-	FramesPerS    uint32                 `protobuf:"varint,10,opt,name=frames_per_s,json=framesPerS,proto3" json:"frames_per_s,omitempty"`          // bus load seen by the adapter
-	RxErrors      uint32                 `protobuf:"varint,11,opt,name=rx_errors,json=rxErrors,proto3" json:"rx_errors,omitempty"`                  // receive error counter of the CAN controller
-	ListenOnly    bool                   `protobuf:"varint,12,opt,name=listen_only,json=listenOnly,proto3" json:"listen_only,omitempty"`            // the adapter never acknowledges or sends
-	Vin           string                 `protobuf:"bytes,13,opt,name=vin,proto3" json:"vin,omitempty"`                                             // VI 65260 on request (J1939 request PGN 59904); "" until answered
-	ActiveDtcs    uint32                 `protobuf:"varint,14,opt,name=active_dtcs,json=activeDtcs,proto3" json:"active_dtcs,omitempty"`            // DM1 65226: active diagnostic trouble codes (0: none or no DM1)
-	Dm1Lamps      uint32                 `protobuf:"varint,15,opt,name=dm1_lamps,json=dm1Lamps,proto3" json:"dm1_lamps,omitempty"`                  // DM1 lamp byte: MIL bits 7-6, red stop 5-4, amber warning 3-2, protect 1-0
+	Bus           VehicleBus             `protobuf:"varint,1,opt,name=bus,proto3,enum=fleetpulse.v1.VehicleBus" json:"bus,omitempty"`                   // the protocol the adapter is set to (J1962 = OBD2 by default)
+	EngineRpm     *float32               `protobuf:"fixed32,3,opt,name=engine_rpm,json=engineRpm,proto3,oneof" json:"engine_rpm,omitempty"`             // J1939 EEC1 61444
+	SpeedKmh      *float32               `protobuf:"fixed32,4,opt,name=speed_kmh,json=speedKmh,proto3,oneof" json:"speed_kmh,omitempty"`                // CCVS 65265 wheel-based speed
+	CoolantC      *float32               `protobuf:"fixed32,5,opt,name=coolant_c,json=coolantC,proto3,oneof" json:"coolant_c,omitempty"`                // ET1 65262
+	FuelRateLph   *float32               `protobuf:"fixed32,6,opt,name=fuel_rate_lph,json=fuelRateLph,proto3,oneof" json:"fuel_rate_lph,omitempty"`     // LFE 65266
+	EngineHours   *float32               `protobuf:"fixed32,7,opt,name=engine_hours,json=engineHours,proto3,oneof" json:"engine_hours,omitempty"`       // HOURS 65253
+	FuelUsedL     *float32               `protobuf:"fixed32,8,opt,name=fuel_used_l,json=fuelUsedL,proto3,oneof" json:"fuel_used_l,omitempty"`           // LFC 65257 total
+	OdometerKm    *float32               `protobuf:"fixed32,9,opt,name=odometer_km,json=odometerKm,proto3,oneof" json:"odometer_km,omitempty"`          // VDHR 65217 / VD 65248
+	FramesPerS    uint32                 `protobuf:"varint,10,opt,name=frames_per_s,json=framesPerS,proto3" json:"frames_per_s,omitempty"`              // bus load seen by the adapter
+	RxErrors      uint32                 `protobuf:"varint,11,opt,name=rx_errors,json=rxErrors,proto3" json:"rx_errors,omitempty"`                      // receive error counter of the CAN controller
+	ListenOnly    bool                   `protobuf:"varint,12,opt,name=listen_only,json=listenOnly,proto3" json:"listen_only,omitempty"`                // the adapter never acknowledges or sends
+	Vin           string                 `protobuf:"bytes,13,opt,name=vin,proto3" json:"vin,omitempty"`                                                 // VI 65260 on request (J1939 request PGN 59904); "" until answered
+	ActiveDtcs    uint32                 `protobuf:"varint,14,opt,name=active_dtcs,json=activeDtcs,proto3" json:"active_dtcs,omitempty"`                // DM1 65226: active diagnostic trouble codes (0: none or no DM1)
+	Dm1Lamps      uint32                 `protobuf:"varint,15,opt,name=dm1_lamps,json=dm1Lamps,proto3" json:"dm1_lamps,omitempty"`                      // DM1 lamp byte: MIL bits 7-6, red stop 5-4, amber warning 3-2, protect 1-0
+	FuelLevelPct  *float32               `protobuf:"fixed32,16,opt,name=fuel_level_pct,json=fuelLevelPct,proto3,oneof" json:"fuel_level_pct,omitempty"` // OBD-II PID 0x2F (J1939 DD 65276 not decoded yet)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -613,13 +616,6 @@ func (x *VehicleData) GetBus() VehicleBus {
 		return x.Bus
 	}
 	return VehicleBus_VEHICLE_BUS_UNSPECIFIED
-}
-
-func (x *VehicleData) GetAgeMs() uint32 {
-	if x != nil {
-		return x.AgeMs
-	}
-	return 0
 }
 
 func (x *VehicleData) GetEngineRpm() float32 {
@@ -713,6 +709,60 @@ func (x *VehicleData) GetDm1Lamps() uint32 {
 	return 0
 }
 
+func (x *VehicleData) GetFuelLevelPct() float32 {
+	if x != nil && x.FuelLevelPct != nil {
+		return *x.FuelLevelPct
+	}
+	return 0
+}
+
+// Module -> bus adapter: write to the adapter control characteristic
+// (protocol.yaml ble.adapter.uuids.control). The adapter stores the protocol
+// and restarts its CAN controller with that protocol's bit rate.
+type AdapterControl struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Bus           VehicleBus             `protobuf:"varint,1,opt,name=bus,proto3,enum=fleetpulse.v1.VehicleBus" json:"bus,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdapterControl) Reset() {
+	*x = AdapterControl{}
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdapterControl) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdapterControl) ProtoMessage() {}
+
+func (x *AdapterControl) ProtoReflect() protoreflect.Message {
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdapterControl.ProtoReflect.Descriptor instead.
+func (*AdapterControl) Descriptor() ([]byte, []int) {
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AdapterControl) GetBus() VehicleBus {
+	if x != nil {
+		return x.Bus
+	}
+	return VehicleBus_VEHICLE_BUS_UNSPECIFIED
+}
+
 type Summary struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Seq           uint32                 `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`                           // summary_seq
@@ -743,7 +793,7 @@ type Summary struct {
 
 func (x *Summary) Reset() {
 	*x = Summary{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[2]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -755,7 +805,7 @@ func (x *Summary) String() string {
 func (*Summary) ProtoMessage() {}
 
 func (x *Summary) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[2]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -768,7 +818,7 @@ func (x *Summary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Summary.ProtoReflect.Descriptor instead.
 func (*Summary) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{2}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Summary) GetSeq() uint32 {
@@ -947,7 +997,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[3]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -959,7 +1009,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[3]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -972,7 +1022,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{3}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Event) GetSeq() uint32 {
@@ -1093,7 +1143,7 @@ type DeviceInfo struct {
 
 func (x *DeviceInfo) Reset() {
 	*x = DeviceInfo{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[4]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1155,7 @@ func (x *DeviceInfo) String() string {
 func (*DeviceInfo) ProtoMessage() {}
 
 func (x *DeviceInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[4]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +1168,7 @@ func (x *DeviceInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceInfo.ProtoReflect.Descriptor instead.
 func (*DeviceInfo) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{4}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DeviceInfo) GetDeviceId() string {
@@ -1204,7 +1254,7 @@ type OutboxStatus struct {
 
 func (x *OutboxStatus) Reset() {
 	*x = OutboxStatus{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[5]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1216,7 +1266,7 @@ func (x *OutboxStatus) String() string {
 func (*OutboxStatus) ProtoMessage() {}
 
 func (x *OutboxStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[5]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1229,7 +1279,7 @@ func (x *OutboxStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OutboxStatus.ProtoReflect.Descriptor instead.
 func (*OutboxStatus) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{5}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *OutboxStatus) GetEventsPending() uint32 {
@@ -1277,13 +1327,14 @@ type Command struct {
 	EventType     EventType              `protobuf:"varint,6,opt,name=event_type,json=eventType,proto3,enum=fleetpulse.v1.EventType" json:"event_type,omitempty"`
 	PeriodMs      uint32                 `protobuf:"varint,7,opt,name=period_ms,json=periodMs,proto3" json:"period_ms,omitempty"`
 	DriverRef     string                 `protobuf:"bytes,8,opt,name=driver_ref,json=driverRef,proto3" json:"driver_ref,omitempty"`
+	VehicleBus    VehicleBus             `protobuf:"varint,9,opt,name=vehicle_bus,json=vehicleBus,proto3,enum=fleetpulse.v1.VehicleBus" json:"vehicle_bus,omitempty"` // CMD_SET_VEHICLE_BUS: J1939 or OBD2
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Command) Reset() {
 	*x = Command{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[6]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1295,7 +1346,7 @@ func (x *Command) String() string {
 func (*Command) ProtoMessage() {}
 
 func (x *Command) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[6]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1308,7 +1359,7 @@ func (x *Command) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Command.ProtoReflect.Descriptor instead.
 func (*Command) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{6}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Command) GetType() CommandType {
@@ -1367,6 +1418,13 @@ func (x *Command) GetDriverRef() string {
 	return ""
 }
 
+func (x *Command) GetVehicleBus() VehicleBus {
+	if x != nil {
+		return x.VehicleBus
+	}
+	return VehicleBus_VEHICLE_BUS_UNSPECIFIED
+}
+
 type CommandResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Type          CommandType            `protobuf:"varint,1,opt,name=type,proto3,enum=fleetpulse.v1.CommandType" json:"type,omitempty"`
@@ -1379,7 +1437,7 @@ type CommandResult struct {
 
 func (x *CommandResult) Reset() {
 	*x = CommandResult{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[7]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1391,7 +1449,7 @@ func (x *CommandResult) String() string {
 func (*CommandResult) ProtoMessage() {}
 
 func (x *CommandResult) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[7]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1404,7 +1462,7 @@ func (x *CommandResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommandResult.ProtoReflect.Descriptor instead.
 func (*CommandResult) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{7}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CommandResult) GetType() CommandType {
@@ -1452,7 +1510,7 @@ type TelemetryBatch struct {
 
 func (x *TelemetryBatch) Reset() {
 	*x = TelemetryBatch{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[8]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1464,7 +1522,7 @@ func (x *TelemetryBatch) String() string {
 func (*TelemetryBatch) ProtoMessage() {}
 
 func (x *TelemetryBatch) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[8]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1477,7 +1535,7 @@ func (x *TelemetryBatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TelemetryBatch.ProtoReflect.Descriptor instead.
 func (*TelemetryBatch) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{8}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *TelemetryBatch) GetDeviceId() string {
@@ -1546,7 +1604,7 @@ type IngestAck struct {
 
 func (x *IngestAck) Reset() {
 	*x = IngestAck{}
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[9]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1558,7 +1616,7 @@ func (x *IngestAck) String() string {
 func (*IngestAck) ProtoMessage() {}
 
 func (x *IngestAck) ProtoReflect() protoreflect.Message {
-	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[9]
+	mi := &file_fleetpulse_v1_fleetpulse_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1571,7 +1629,7 @@ func (x *IngestAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestAck.ProtoReflect.Descriptor instead.
 func (*IngestAck) Descriptor() ([]byte, []int) {
-	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{9}
+	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *IngestAck) GetAckedEventSeq() uint32 {
@@ -1604,10 +1662,9 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"satellites\x18\x06 \x01(\rR\n" +
 	"satellites\x12\x12\n" +
 	"\x04hdop\x18\a \x01(\x02R\x04hdop\x12\x1c\n" +
-	"\tsimulated\x18\b \x01(\bR\tsimulated\"\xf3\x04\n" +
+	"\tsimulated\x18\b \x01(\bR\tsimulated\"\xa8\x05\n" +
 	"\vVehicleData\x12+\n" +
-	"\x03bus\x18\x01 \x01(\x0e2\x19.fleetpulse.v1.VehicleBusR\x03bus\x12\x15\n" +
-	"\x06age_ms\x18\x02 \x01(\rR\x05ageMs\x12\"\n" +
+	"\x03bus\x18\x01 \x01(\x0e2\x19.fleetpulse.v1.VehicleBusR\x03bus\x12\"\n" +
 	"\n" +
 	"engine_rpm\x18\x03 \x01(\x02H\x00R\tengineRpm\x88\x01\x01\x12 \n" +
 	"\tspeed_kmh\x18\x04 \x01(\x02H\x01R\bspeedKmh\x88\x01\x01\x12 \n" +
@@ -1626,7 +1683,8 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\x03vin\x18\r \x01(\tR\x03vin\x12\x1f\n" +
 	"\vactive_dtcs\x18\x0e \x01(\rR\n" +
 	"activeDtcs\x12\x1b\n" +
-	"\tdm1_lamps\x18\x0f \x01(\rR\bdm1LampsB\r\n" +
+	"\tdm1_lamps\x18\x0f \x01(\rR\bdm1Lamps\x12)\n" +
+	"\x0efuel_level_pct\x18\x10 \x01(\x02H\aR\ffuelLevelPct\x88\x01\x01B\r\n" +
 	"\v_engine_rpmB\f\n" +
 	"\n" +
 	"_speed_kmhB\f\n" +
@@ -1635,7 +1693,10 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\x0e_fuel_rate_lphB\x0f\n" +
 	"\r_engine_hoursB\x0e\n" +
 	"\f_fuel_used_lB\x0e\n" +
-	"\f_odometer_km\"\xc5\x05\n" +
+	"\f_odometer_kmB\x11\n" +
+	"\x0f_fuel_level_pctJ\x04\b\x02\x10\x03R\x06age_ms\"=\n" +
+	"\x0eAdapterControl\x12+\n" +
+	"\x03bus\x18\x01 \x01(\x0e2\x19.fleetpulse.v1.VehicleBusR\x03bus\"\xc5\x05\n" +
 	"\aSummary\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x12\x1b\n" +
 	"\tuptime_ms\x18\x02 \x01(\x04R\buptimeMs\x12\x1b\n" +
@@ -1706,7 +1767,7 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\x11summaries_pending\x18\x02 \x01(\rR\x10summariesPending\x12\"\n" +
 	"\roldest_age_ms\x18\x03 \x01(\rR\voldestAgeMs\x12+\n" +
 	"\x11dropped_summaries\x18\x04 \x01(\rR\x10droppedSummaries\x12/\n" +
-	"\x14last_acked_event_seq\x18\x05 \x01(\rR\x11lastAckedEventSeq\"\xa7\x02\n" +
+	"\x14last_acked_event_seq\x18\x05 \x01(\rR\x11lastAckedEventSeq\"\xe3\x02\n" +
 	"\aCommand\x12.\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1a.fleetpulse.v1.CommandTypeR\x04type\x12\x19\n" +
 	"\bepoch_ms\x18\x02 \x01(\x04R\aepochMs\x12 \n" +
@@ -1718,7 +1779,9 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"event_type\x18\x06 \x01(\x0e2\x18.fleetpulse.v1.EventTypeR\teventType\x12\x1b\n" +
 	"\tperiod_ms\x18\a \x01(\rR\bperiodMs\x12\x1d\n" +
 	"\n" +
-	"driver_ref\x18\b \x01(\tR\tdriverRef\"\xa5\x01\n" +
+	"driver_ref\x18\b \x01(\tR\tdriverRef\x12:\n" +
+	"\vvehicle_bus\x18\t \x01(\x0e2\x19.fleetpulse.v1.VehicleBusR\n" +
+	"vehicleBus\"\xa5\x01\n" +
 	"\rCommandResult\x12.\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1a.fleetpulse.v1.CommandTypeR\x04type\x12\x0e\n" +
 	"\x02ok\x18\x02 \x01(\bR\x02ok\x12:\n" +
@@ -1770,7 +1833,7 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\x04IDLE\x10\x01\x12\t\n" +
 	"\x05ARMED\x10\x02\x12\v\n" +
 	"\aIN_TRIP\x10\x03\x12\f\n" +
-	"\bSTOPPING\x10\x04*\x95\x02\n" +
+	"\bSTOPPING\x10\x04*\xae\x02\n" +
 	"\vCommandType\x12\x13\n" +
 	"\x0fCMD_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rCMD_TIME_SYNC\x10\x01\x12\v\n" +
@@ -1784,7 +1847,8 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"\x0eCMD_SET_DRIVER\x10\t\x12\x16\n" +
 	"\x12CMD_SET_THRESHOLDS\x10\n" +
 	"\x12\x14\n" +
-	"\x10CMD_SET_GPS_RATE\x10\v*>\n" +
+	"\x10CMD_SET_GPS_RATE\x10\v\x12\x17\n" +
+	"\x13CMD_SET_VEHICLE_BUS\x10\f*>\n" +
 	"\n" +
 	"VehicleBus\x12\x1b\n" +
 	"\x17VEHICLE_BUS_UNSPECIFIED\x10\x00\x12\t\n" +
@@ -1811,7 +1875,7 @@ func file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP() []byte {
 }
 
 var file_fleetpulse_v1_fleetpulse_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_fleetpulse_v1_fleetpulse_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_fleetpulse_v1_fleetpulse_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_fleetpulse_v1_fleetpulse_proto_goTypes = []any{
 	(EventType)(0),         // 0: fleetpulse.v1.EventType
 	(Severity)(0),          // 1: fleetpulse.v1.Severity
@@ -1822,35 +1886,38 @@ var file_fleetpulse_v1_fleetpulse_proto_goTypes = []any{
 	(CommandError)(0),      // 6: fleetpulse.v1.CommandError
 	(*GpsFix)(nil),         // 7: fleetpulse.v1.GpsFix
 	(*VehicleData)(nil),    // 8: fleetpulse.v1.VehicleData
-	(*Summary)(nil),        // 9: fleetpulse.v1.Summary
-	(*Event)(nil),          // 10: fleetpulse.v1.Event
-	(*DeviceInfo)(nil),     // 11: fleetpulse.v1.DeviceInfo
-	(*OutboxStatus)(nil),   // 12: fleetpulse.v1.OutboxStatus
-	(*Command)(nil),        // 13: fleetpulse.v1.Command
-	(*CommandResult)(nil),  // 14: fleetpulse.v1.CommandResult
-	(*TelemetryBatch)(nil), // 15: fleetpulse.v1.TelemetryBatch
-	(*IngestAck)(nil),      // 16: fleetpulse.v1.IngestAck
+	(*AdapterControl)(nil), // 9: fleetpulse.v1.AdapterControl
+	(*Summary)(nil),        // 10: fleetpulse.v1.Summary
+	(*Event)(nil),          // 11: fleetpulse.v1.Event
+	(*DeviceInfo)(nil),     // 12: fleetpulse.v1.DeviceInfo
+	(*OutboxStatus)(nil),   // 13: fleetpulse.v1.OutboxStatus
+	(*Command)(nil),        // 14: fleetpulse.v1.Command
+	(*CommandResult)(nil),  // 15: fleetpulse.v1.CommandResult
+	(*TelemetryBatch)(nil), // 16: fleetpulse.v1.TelemetryBatch
+	(*IngestAck)(nil),      // 17: fleetpulse.v1.IngestAck
 }
 var file_fleetpulse_v1_fleetpulse_proto_depIdxs = []int32{
 	5,  // 0: fleetpulse.v1.VehicleData.bus:type_name -> fleetpulse.v1.VehicleBus
-	7,  // 1: fleetpulse.v1.Summary.gps:type_name -> fleetpulse.v1.GpsFix
-	3,  // 2: fleetpulse.v1.Summary.trip_state:type_name -> fleetpulse.v1.TripState
-	8,  // 3: fleetpulse.v1.Summary.vehicle:type_name -> fleetpulse.v1.VehicleData
-	0,  // 4: fleetpulse.v1.Event.type:type_name -> fleetpulse.v1.EventType
-	1,  // 5: fleetpulse.v1.Event.severity:type_name -> fleetpulse.v1.Severity
-	2,  // 6: fleetpulse.v1.Event.axis:type_name -> fleetpulse.v1.Axis
-	7,  // 7: fleetpulse.v1.Event.gps:type_name -> fleetpulse.v1.GpsFix
-	4,  // 8: fleetpulse.v1.Command.type:type_name -> fleetpulse.v1.CommandType
-	0,  // 9: fleetpulse.v1.Command.event_type:type_name -> fleetpulse.v1.EventType
-	4,  // 10: fleetpulse.v1.CommandResult.type:type_name -> fleetpulse.v1.CommandType
-	6,  // 11: fleetpulse.v1.CommandResult.error_code:type_name -> fleetpulse.v1.CommandError
-	9,  // 12: fleetpulse.v1.TelemetryBatch.summaries:type_name -> fleetpulse.v1.Summary
-	10, // 13: fleetpulse.v1.TelemetryBatch.events:type_name -> fleetpulse.v1.Event
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	5,  // 1: fleetpulse.v1.AdapterControl.bus:type_name -> fleetpulse.v1.VehicleBus
+	7,  // 2: fleetpulse.v1.Summary.gps:type_name -> fleetpulse.v1.GpsFix
+	3,  // 3: fleetpulse.v1.Summary.trip_state:type_name -> fleetpulse.v1.TripState
+	8,  // 4: fleetpulse.v1.Summary.vehicle:type_name -> fleetpulse.v1.VehicleData
+	0,  // 5: fleetpulse.v1.Event.type:type_name -> fleetpulse.v1.EventType
+	1,  // 6: fleetpulse.v1.Event.severity:type_name -> fleetpulse.v1.Severity
+	2,  // 7: fleetpulse.v1.Event.axis:type_name -> fleetpulse.v1.Axis
+	7,  // 8: fleetpulse.v1.Event.gps:type_name -> fleetpulse.v1.GpsFix
+	4,  // 9: fleetpulse.v1.Command.type:type_name -> fleetpulse.v1.CommandType
+	0,  // 10: fleetpulse.v1.Command.event_type:type_name -> fleetpulse.v1.EventType
+	5,  // 11: fleetpulse.v1.Command.vehicle_bus:type_name -> fleetpulse.v1.VehicleBus
+	4,  // 12: fleetpulse.v1.CommandResult.type:type_name -> fleetpulse.v1.CommandType
+	6,  // 13: fleetpulse.v1.CommandResult.error_code:type_name -> fleetpulse.v1.CommandError
+	10, // 14: fleetpulse.v1.TelemetryBatch.summaries:type_name -> fleetpulse.v1.Summary
+	11, // 15: fleetpulse.v1.TelemetryBatch.events:type_name -> fleetpulse.v1.Event
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_fleetpulse_v1_fleetpulse_proto_init() }
@@ -1865,7 +1932,7 @@ func file_fleetpulse_v1_fleetpulse_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_fleetpulse_v1_fleetpulse_proto_rawDesc), len(file_fleetpulse_v1_fleetpulse_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

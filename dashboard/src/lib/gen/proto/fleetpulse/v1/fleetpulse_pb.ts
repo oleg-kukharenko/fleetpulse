@@ -21,7 +21,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file fleetpulse/v1/fleetpulse.proto.
  */
 export const file_fleetpulse_v1_fleetpulse: GenFile = /*@__PURE__*/
-  fileDesc("Ch5mbGVldHB1bHNlL3YxL2ZsZWV0cHVsc2UucHJvdG8SDWZsZWV0cHVsc2UudjEijgEKBkdwc0ZpeBILCgNsYXQYASABKAESCwoDbG9uGAIgASgBEg0KBWFsdF9tGAMgASgCEhEKCXNwZWVkX21wcxgEIAEoAhITCgtoZWFkaW5nX2RlZxgFIAEoAhISCgpzYXRlbGxpdGVzGAYgASgNEgwKBGhkb3AYByABKAISEQoJc2ltdWxhdGVkGAggASgIItoDCgtWZWhpY2xlRGF0YRImCgNidXMYASABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdXMSDgoGYWdlX21zGAIgASgNEhcKCmVuZ2luZV9ycG0YAyABKAJIAIgBARIWCglzcGVlZF9rbWgYBCABKAJIAYgBARIWCgljb29sYW50X2MYBSABKAJIAogBARIaCg1mdWVsX3JhdGVfbHBoGAYgASgCSAOIAQESGQoMZW5naW5lX2hvdXJzGAcgASgCSASIAQESGAoLZnVlbF91c2VkX2wYCCABKAJIBYgBARIYCgtvZG9tZXRlcl9rbRgJIAEoAkgGiAEBEhQKDGZyYW1lc19wZXJfcxgKIAEoDRIRCglyeF9lcnJvcnMYCyABKA0SEwoLbGlzdGVuX29ubHkYDCABKAgSCwoDdmluGA0gASgJEhMKC2FjdGl2ZV9kdGNzGA4gASgNEhEKCWRtMV9sYW1wcxgPIAEoDUINCgtfZW5naW5lX3JwbUIMCgpfc3BlZWRfa21oQgwKCl9jb29sYW50X2NCEAoOX2Z1ZWxfcmF0ZV9scGhCDwoNX2VuZ2luZV9ob3Vyc0IOCgxfZnVlbF91c2VkX2xCDgoMX29kb21ldGVyX2ttIvEDCgdTdW1tYXJ5EgsKA3NlcRgBIAEoDRIRCgl1cHRpbWVfbXMYAiABKAQSEQoJd2luZG93X21zGAMgASgNEhMKC2FfbG9uZ19tZWFuGAQgASgCEhIKCmFfbG9uZ19taW4YBSABKAISEgoKYV9sb25nX21heBgGIAEoAhISCgphX2xhdF9tZWFuGAcgASgCEhEKCWFfbGF0X21pbhgIIAEoAhIRCglhX2xhdF9tYXgYCSABKAISDgoGYV9wZWFrGAogASgCEhQKDHlhd19yYXRlX2RwcxgLIAEoAhIPCgdzYW1wbGVzGAwgASgNEiIKA2dwcxgNIAEoCzIVLmZsZWV0cHVsc2UudjEuR3BzRml4EhAKCGlnbml0aW9uGA4gASgIEiwKCnRyaXBfc3RhdGUYDyABKA4yGC5mbGVldHB1bHNlLnYxLlRyaXBTdGF0ZRIQCgh0cmlwX3NlcRgQIAEoDRISCgpjYWxpYnJhdGVkGBEgASgIEhEKCWRlbW9fbW9kZRgSIAEoCBISCgpiYXR0ZXJ5X212GBMgASgNEhYKDm91dGJveF9wZW5kaW5nGBQgASgNEg8KB2Jvb3RfaWQYFSABKA0SKwoHdmVoaWNsZRgWIAEoCzIaLmZsZWV0cHVsc2UudjEuVmVoaWNsZURhdGEi0QIKBUV2ZW50EgsKA3NlcRgBIAEoDRIRCglzZXFfZXBvY2gYAiABKA0SEQoJdXB0aW1lX21zGAMgASgEEiYKBHR5cGUYBCABKA4yGC5mbGVldHB1bHNlLnYxLkV2ZW50VHlwZRIpCghzZXZlcml0eRgFIAEoDjIXLmZsZWV0cHVsc2UudjEuU2V2ZXJpdHkSDgoGcGVha19nGAYgASgCEhMKC2R1cmF0aW9uX21zGAcgASgNEiEKBGF4aXMYCCABKA4yEy5mbGVldHB1bHNlLnYxLkF4aXMSEAoIaW5qZWN0ZWQYCSABKAgSEQoJZGVtb19tb2RlGAogASgIEhAKCHRyaXBfc2VxGAsgASgNEiIKA2dwcxgMIAEoCzIVLmZsZWV0cHVsc2UudjEuR3BzRml4Eg4KBnJlYXNvbhgNIAEoCRIPCgdib290X2lkGA4gASgNItIBCgpEZXZpY2VJbmZvEhEKCWRldmljZV9pZBgBIAEoCRIYChBmaXJtd2FyZV92ZXJzaW9uGAIgASgJEhIKCmJ1aWxkX2RhdGUYAyABKAkSEgoKY2FsaWJyYXRlZBgEIAEoCBIUCgxmb3J3YXJkX2F4aXMYBSABKAkSEQoJc2VxX2Vwb2NoGAYgASgNEhEKCWRlbW9fbW9kZRgHIAEoCBIPCgdncHNfZml4GAggASgIEg8KB2Jvb3RfaWQYCSABKA0SEQoJdXB0aW1lX21zGAogASgEIpEBCgxPdXRib3hTdGF0dXMSFgoOZXZlbnRzX3BlbmRpbmcYASABKA0SGQoRc3VtbWFyaWVzX3BlbmRpbmcYAiABKA0SFQoNb2xkZXN0X2FnZV9tcxgDIAEoDRIZChFkcm9wcGVkX3N1bW1hcmllcxgEIAEoDRIcChRsYXN0X2Fja2VkX2V2ZW50X3NlcRgFIAEoDSLXAQoHQ29tbWFuZBIoCgR0eXBlGAEgASgOMhouZmxlZXRwdWxzZS52MS5Db21tYW5kVHlwZRIQCghlcG9jaF9tcxgCIAEoBBIUCgxldmVudHNfdXBfdG8YAyABKA0SFwoPc3VtbWFyaWVzX3VwX3RvGAQgASgNEgwKBGF4aXMYBSABKAkSLAoKZXZlbnRfdHlwZRgGIAEoDjIYLmZsZWV0cHVsc2UudjEuRXZlbnRUeXBlEhEKCXBlcmlvZF9tcxgHIAEoDRISCgpkcml2ZXJfcmVmGAggASgJIocBCg1Db21tYW5kUmVzdWx0EigKBHR5cGUYASABKA4yGi5mbGVldHB1bHNlLnYxLkNvbW1hbmRUeXBlEgoKAm9rGAIgASgIEi8KCmVycm9yX2NvZGUYAyABKA4yGy5mbGVldHB1bHNlLnYxLkNvbW1hbmRFcnJvchIPCgdtZXNzYWdlGAQgASgJItUBCg5UZWxlbWV0cnlCYXRjaBIRCglkZXZpY2VfaWQYASABKAkSEQoJZHJpdmVyX2lkGAIgASgJEhcKD2Nsb2NrX29mZnNldF9tcxgDIAEoAxIRCglzZXFfZXBvY2gYBCABKA0SKQoJc3VtbWFyaWVzGAUgAygLMhYuZmxlZXRwdWxzZS52MS5TdW1tYXJ5EiQKBmV2ZW50cxgGIAMoCzIULmZsZWV0cHVsc2UudjEuRXZlbnQSDwoHZ2F0ZXdheRgHIAEoCRIPCgdib290X2lkGAggASgNIj8KCUluZ2VzdEFjaxIXCg9hY2tlZF9ldmVudF9zZXEYASABKA0SGQoRYWNrZWRfc3VtbWFyeV9zZXEYAiABKA0q8wEKCUV2ZW50VHlwZRIaChZFVkVOVF9UWVBFX1VOU1BFQ0lGSUVEEAASEQoNSEFSU0hfQlJBS0lORxABEg8KC0hBUlNIX0FDQ0VMEAISEwoPSEFSU0hfQ09STkVSSU5HEAMSCwoHT1ZFUlJFVhAEEgoKBklNUEFDVBAFEg8KC0lHTklUSU9OX09OEAoSEAoMSUdOSVRJT05fT0ZGEAsSDgoKVFJJUF9TVEFSVBAUEgwKCFRSSVBfRU5EEBUSDgoKQ0FMSUJSQVRFRBAeEhYKEkNBTElCUkFUSU9OX0ZBSUxFRBAfEg8KC0RFVklDRV9CT09UECgqRgoIU2V2ZXJpdHkSGAoUU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIICgRJTkZPEAESCAoEV0FSThACEgwKCENSSVRJQ0FMEAMqSgoEQXhpcxIUChBBWElTX1VOU1BFQ0lGSUVEEAASEAoMTE9OR0lUVURJTkFMEAESCwoHTEFURVJBTBACEg0KCU1BR05JVFVERRADKlcKCVRyaXBTdGF0ZRIaChZUUklQX1NUQVRFX1VOU1BFQ0lGSUVEEAASCAoESURMRRABEgkKBUFSTUVEEAISCwoHSU5fVFJJUBADEgwKCFNUT1BQSU5HEAQqlQIKC0NvbW1hbmRUeXBlEhMKD0NNRF9VTlNQRUNJRklFRBAAEhEKDUNNRF9USU1FX1NZTkMQARILCgdDTURfQUNLEAISFwoTQ01EX0NBTElCUkFURV9MRVZFTBADEhkKFUNNRF9DQUxJQlJBVEVfRk9SV0FSRBAEEhMKD0NNRF9JR05JVElPTl9PThAFEhQKEENNRF9JR05JVElPTl9PRkYQBhIUChBDTURfSU5KRUNUX0VWRU5UEAcSGgoWQ01EX1NFVF9TVU1NQVJZX1BFUklPRBAIEhIKDkNNRF9TRVRfRFJJVkVSEAkSFgoSQ01EX1NFVF9USFJFU0hPTERTEAoSFAoQQ01EX1NFVF9HUFNfUkFURRALKj4KClZlaGljbGVCdXMSGwoXVkVISUNMRV9CVVNfVU5TUEVDSUZJRUQQABIJCgVKMTkzORABEggKBE9CRDIQAip0CgxDb21tYW5kRXJyb3ISHQoZQ09NTUFORF9FUlJPUl9VTlNQRUNJRklFRBAAEg0KCU1BTEZPUk1FRBABEg8KC1VOU1VQUE9SVEVEEAISFAoQSU5WQUxJRF9BUkdVTUVOVBADEg8KC05PVF9BTExPV0VEEARCqgEKEWNvbS5mbGVldHB1bHNlLnYxQg9GbGVldHB1bHNlUHJvdG9QAVovZmxlZXRwdWxzZS9wa2cvcHJvdG8vZmxlZXRwdWxzZS92MTtmbGVldHB1bHNldjGiAgNGWFiqAg1GbGVldHB1bHNlLlYxygINRmxlZXRwdWxzZVxWMeICGUZsZWV0cHVsc2VcVjFcR1BCTWV0YWRhdGHqAg5GbGVldHB1bHNlOjpWMWIGcHJvdG8z");
+  fileDesc("Ch5mbGVldHB1bHNlL3YxL2ZsZWV0cHVsc2UucHJvdG8SDWZsZWV0cHVsc2UudjEijgEKBkdwc0ZpeBILCgNsYXQYASABKAESCwoDbG9uGAIgASgBEg0KBWFsdF9tGAMgASgCEhEKCXNwZWVkX21wcxgEIAEoAhITCgtoZWFkaW5nX2RlZxgFIAEoAhISCgpzYXRlbGxpdGVzGAYgASgNEgwKBGhkb3AYByABKAISEQoJc2ltdWxhdGVkGAggASgIIogECgtWZWhpY2xlRGF0YRImCgNidXMYASABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdXMSFwoKZW5naW5lX3JwbRgDIAEoAkgAiAEBEhYKCXNwZWVkX2ttaBgEIAEoAkgBiAEBEhYKCWNvb2xhbnRfYxgFIAEoAkgCiAEBEhoKDWZ1ZWxfcmF0ZV9scGgYBiABKAJIA4gBARIZCgxlbmdpbmVfaG91cnMYByABKAJIBIgBARIYCgtmdWVsX3VzZWRfbBgIIAEoAkgFiAEBEhgKC29kb21ldGVyX2ttGAkgASgCSAaIAQESFAoMZnJhbWVzX3Blcl9zGAogASgNEhEKCXJ4X2Vycm9ycxgLIAEoDRITCgtsaXN0ZW5fb25seRgMIAEoCBILCgN2aW4YDSABKAkSEwoLYWN0aXZlX2R0Y3MYDiABKA0SEQoJZG0xX2xhbXBzGA8gASgNEhsKDmZ1ZWxfbGV2ZWxfcGN0GBAgASgCSAeIAQFCDQoLX2VuZ2luZV9ycG1CDAoKX3NwZWVkX2ttaEIMCgpfY29vbGFudF9jQhAKDl9mdWVsX3JhdGVfbHBoQg8KDV9lbmdpbmVfaG91cnNCDgoMX2Z1ZWxfdXNlZF9sQg4KDF9vZG9tZXRlcl9rbUIRCg9fZnVlbF9sZXZlbF9wY3RKBAgCEANSBmFnZV9tcyI4Cg5BZGFwdGVyQ29udHJvbBImCgNidXMYASABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdXMi8QMKB1N1bW1hcnkSCwoDc2VxGAEgASgNEhEKCXVwdGltZV9tcxgCIAEoBBIRCgl3aW5kb3dfbXMYAyABKA0SEwoLYV9sb25nX21lYW4YBCABKAISEgoKYV9sb25nX21pbhgFIAEoAhISCgphX2xvbmdfbWF4GAYgASgCEhIKCmFfbGF0X21lYW4YByABKAISEQoJYV9sYXRfbWluGAggASgCEhEKCWFfbGF0X21heBgJIAEoAhIOCgZhX3BlYWsYCiABKAISFAoMeWF3X3JhdGVfZHBzGAsgASgCEg8KB3NhbXBsZXMYDCABKA0SIgoDZ3BzGA0gASgLMhUuZmxlZXRwdWxzZS52MS5HcHNGaXgSEAoIaWduaXRpb24YDiABKAgSLAoKdHJpcF9zdGF0ZRgPIAEoDjIYLmZsZWV0cHVsc2UudjEuVHJpcFN0YXRlEhAKCHRyaXBfc2VxGBAgASgNEhIKCmNhbGlicmF0ZWQYESABKAgSEQoJZGVtb19tb2RlGBIgASgIEhIKCmJhdHRlcnlfbXYYEyABKA0SFgoOb3V0Ym94X3BlbmRpbmcYFCABKA0SDwoHYm9vdF9pZBgVIAEoDRIrCgd2ZWhpY2xlGBYgASgLMhouZmxlZXRwdWxzZS52MS5WZWhpY2xlRGF0YSLRAgoFRXZlbnQSCwoDc2VxGAEgASgNEhEKCXNlcV9lcG9jaBgCIAEoDRIRCgl1cHRpbWVfbXMYAyABKAQSJgoEdHlwZRgEIAEoDjIYLmZsZWV0cHVsc2UudjEuRXZlbnRUeXBlEikKCHNldmVyaXR5GAUgASgOMhcuZmxlZXRwdWxzZS52MS5TZXZlcml0eRIOCgZwZWFrX2cYBiABKAISEwoLZHVyYXRpb25fbXMYByABKA0SIQoEYXhpcxgIIAEoDjITLmZsZWV0cHVsc2UudjEuQXhpcxIQCghpbmplY3RlZBgJIAEoCBIRCglkZW1vX21vZGUYCiABKAgSEAoIdHJpcF9zZXEYCyABKA0SIgoDZ3BzGAwgASgLMhUuZmxlZXRwdWxzZS52MS5HcHNGaXgSDgoGcmVhc29uGA0gASgJEg8KB2Jvb3RfaWQYDiABKA0i0gEKCkRldmljZUluZm8SEQoJZGV2aWNlX2lkGAEgASgJEhgKEGZpcm13YXJlX3ZlcnNpb24YAiABKAkSEgoKYnVpbGRfZGF0ZRgDIAEoCRISCgpjYWxpYnJhdGVkGAQgASgIEhQKDGZvcndhcmRfYXhpcxgFIAEoCRIRCglzZXFfZXBvY2gYBiABKA0SEQoJZGVtb19tb2RlGAcgASgIEg8KB2dwc19maXgYCCABKAgSDwoHYm9vdF9pZBgJIAEoDRIRCgl1cHRpbWVfbXMYCiABKAQikQEKDE91dGJveFN0YXR1cxIWCg5ldmVudHNfcGVuZGluZxgBIAEoDRIZChFzdW1tYXJpZXNfcGVuZGluZxgCIAEoDRIVCg1vbGRlc3RfYWdlX21zGAMgASgNEhkKEWRyb3BwZWRfc3VtbWFyaWVzGAQgASgNEhwKFGxhc3RfYWNrZWRfZXZlbnRfc2VxGAUgASgNIocCCgdDb21tYW5kEigKBHR5cGUYASABKA4yGi5mbGVldHB1bHNlLnYxLkNvbW1hbmRUeXBlEhAKCGVwb2NoX21zGAIgASgEEhQKDGV2ZW50c191cF90bxgDIAEoDRIXCg9zdW1tYXJpZXNfdXBfdG8YBCABKA0SDAoEYXhpcxgFIAEoCRIsCgpldmVudF90eXBlGAYgASgOMhguZmxlZXRwdWxzZS52MS5FdmVudFR5cGUSEQoJcGVyaW9kX21zGAcgASgNEhIKCmRyaXZlcl9yZWYYCCABKAkSLgoLdmVoaWNsZV9idXMYCSABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdXMihwEKDUNvbW1hbmRSZXN1bHQSKAoEdHlwZRgBIAEoDjIaLmZsZWV0cHVsc2UudjEuQ29tbWFuZFR5cGUSCgoCb2sYAiABKAgSLwoKZXJyb3JfY29kZRgDIAEoDjIbLmZsZWV0cHVsc2UudjEuQ29tbWFuZEVycm9yEg8KB21lc3NhZ2UYBCABKAki1QEKDlRlbGVtZXRyeUJhdGNoEhEKCWRldmljZV9pZBgBIAEoCRIRCglkcml2ZXJfaWQYAiABKAkSFwoPY2xvY2tfb2Zmc2V0X21zGAMgASgDEhEKCXNlcV9lcG9jaBgEIAEoDRIpCglzdW1tYXJpZXMYBSADKAsyFi5mbGVldHB1bHNlLnYxLlN1bW1hcnkSJAoGZXZlbnRzGAYgAygLMhQuZmxlZXRwdWxzZS52MS5FdmVudBIPCgdnYXRld2F5GAcgASgJEg8KB2Jvb3RfaWQYCCABKA0iPwoJSW5nZXN0QWNrEhcKD2Fja2VkX2V2ZW50X3NlcRgBIAEoDRIZChFhY2tlZF9zdW1tYXJ5X3NlcRgCIAEoDSrzAQoJRXZlbnRUeXBlEhoKFkVWRU5UX1RZUEVfVU5TUEVDSUZJRUQQABIRCg1IQVJTSF9CUkFLSU5HEAESDwoLSEFSU0hfQUNDRUwQAhITCg9IQVJTSF9DT1JORVJJTkcQAxILCgdPVkVSUkVWEAQSCgoGSU1QQUNUEAUSDwoLSUdOSVRJT05fT04QChIQCgxJR05JVElPTl9PRkYQCxIOCgpUUklQX1NUQVJUEBQSDAoIVFJJUF9FTkQQFRIOCgpDQUxJQlJBVEVEEB4SFgoSQ0FMSUJSQVRJT05fRkFJTEVEEB8SDwoLREVWSUNFX0JPT1QQKCpGCghTZXZlcml0eRIYChRTRVZFUklUWV9VTlNQRUNJRklFRBAAEggKBElORk8QARIICgRXQVJOEAISDAoIQ1JJVElDQUwQAypKCgRBeGlzEhQKEEFYSVNfVU5TUEVDSUZJRUQQABIQCgxMT05HSVRVRElOQUwQARILCgdMQVRFUkFMEAISDQoJTUFHTklUVURFEAMqVwoJVHJpcFN0YXRlEhoKFlRSSVBfU1RBVEVfVU5TUEVDSUZJRUQQABIICgRJRExFEAESCQoFQVJNRUQQAhILCgdJTl9UUklQEAMSDAoIU1RPUFBJTkcQBCquAgoLQ29tbWFuZFR5cGUSEwoPQ01EX1VOU1BFQ0lGSUVEEAASEQoNQ01EX1RJTUVfU1lOQxABEgsKB0NNRF9BQ0sQAhIXChNDTURfQ0FMSUJSQVRFX0xFVkVMEAMSGQoVQ01EX0NBTElCUkFURV9GT1JXQVJEEAQSEwoPQ01EX0lHTklUSU9OX09OEAUSFAoQQ01EX0lHTklUSU9OX09GRhAGEhQKEENNRF9JTkpFQ1RfRVZFTlQQBxIaChZDTURfU0VUX1NVTU1BUllfUEVSSU9EEAgSEgoOQ01EX1NFVF9EUklWRVIQCRIWChJDTURfU0VUX1RIUkVTSE9MRFMQChIUChBDTURfU0VUX0dQU19SQVRFEAsSFwoTQ01EX1NFVF9WRUhJQ0xFX0JVUxAMKj4KClZlaGljbGVCdXMSGwoXVkVISUNMRV9CVVNfVU5TUEVDSUZJRUQQABIJCgVKMTkzORABEggKBE9CRDIQAip0CgxDb21tYW5kRXJyb3ISHQoZQ09NTUFORF9FUlJPUl9VTlNQRUNJRklFRBAAEg0KCU1BTEZPUk1FRBABEg8KC1VOU1VQUE9SVEVEEAISFAoQSU5WQUxJRF9BUkdVTUVOVBADEg8KC05PVF9BTExPV0VEEARCqgEKEWNvbS5mbGVldHB1bHNlLnYxQg9GbGVldHB1bHNlUHJvdG9QAVovZmxlZXRwdWxzZS9wa2cvcHJvdG8vZmxlZXRwdWxzZS92MTtmbGVldHB1bHNldjGiAgNGWFiqAg1GbGVldHB1bHNlLlYxygINRmxlZXRwdWxzZVxWMeICGUZsZWV0cHVsc2VcVjFcR1BCTWV0YWRhdGHqAg5GbGVldHB1bHNlOjpWMWIGcHJvdG8z");
 
 /**
  * @generated from message fleetpulse.v1.GpsFix
@@ -87,16 +87,11 @@ export const GpsFixSchema: GenMessage<GpsFix> = /*@__PURE__*/
  */
 export type VehicleData = Message<"fleetpulse.v1.VehicleData"> & {
   /**
+   * the protocol the adapter is set to (J1962 = OBD2 by default)
+   *
    * @generated from field: fleetpulse.v1.VehicleBus bus = 1;
    */
   bus: VehicleBus;
-
-  /**
-   * since the newest decoded value
-   *
-   * @generated from field: uint32 age_ms = 2;
-   */
-  ageMs: number;
 
   /**
    * J1939 EEC1 61444
@@ -188,6 +183,13 @@ export type VehicleData = Message<"fleetpulse.v1.VehicleData"> & {
    * @generated from field: uint32 dm1_lamps = 15;
    */
   dm1Lamps: number;
+
+  /**
+   * OBD-II PID 0x2F (J1939 DD 65276 not decoded yet)
+   *
+   * @generated from field: optional float fuel_level_pct = 16;
+   */
+  fuelLevelPct?: number | undefined;
 };
 
 /**
@@ -196,6 +198,27 @@ export type VehicleData = Message<"fleetpulse.v1.VehicleData"> & {
  */
 export const VehicleDataSchema: GenMessage<VehicleData> = /*@__PURE__*/
   messageDesc(file_fleetpulse_v1_fleetpulse, 1);
+
+/**
+ * Module -> bus adapter: write to the adapter control characteristic
+ * (protocol.yaml ble.adapter.uuids.control). The adapter stores the protocol
+ * and restarts its CAN controller with that protocol's bit rate.
+ *
+ * @generated from message fleetpulse.v1.AdapterControl
+ */
+export type AdapterControl = Message<"fleetpulse.v1.AdapterControl"> & {
+  /**
+   * @generated from field: fleetpulse.v1.VehicleBus bus = 1;
+   */
+  bus: VehicleBus;
+};
+
+/**
+ * Describes the message fleetpulse.v1.AdapterControl.
+ * Use `create(AdapterControlSchema)` to create a new message.
+ */
+export const AdapterControlSchema: GenMessage<AdapterControl> = /*@__PURE__*/
+  messageDesc(file_fleetpulse_v1_fleetpulse, 2);
 
 /**
  * @generated from message fleetpulse.v1.Summary
@@ -331,7 +354,7 @@ export type Summary = Message<"fleetpulse.v1.Summary"> & {
  * Use `create(SummarySchema)` to create a new message.
  */
 export const SummarySchema: GenMessage<Summary> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 2);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 3);
 
 /**
  * @generated from message fleetpulse.v1.Event
@@ -417,7 +440,7 @@ export type Event = Message<"fleetpulse.v1.Event"> & {
  * Use `create(EventSchema)` to create a new message.
  */
 export const EventSchema: GenMessage<Event> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 3);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 4);
 
 /**
  * @generated from message fleetpulse.v1.DeviceInfo
@@ -488,7 +511,7 @@ export type DeviceInfo = Message<"fleetpulse.v1.DeviceInfo"> & {
  * Use `create(DeviceInfoSchema)` to create a new message.
  */
 export const DeviceInfoSchema: GenMessage<DeviceInfo> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 4);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 5);
 
 /**
  * @generated from message fleetpulse.v1.OutboxStatus
@@ -525,7 +548,7 @@ export type OutboxStatus = Message<"fleetpulse.v1.OutboxStatus"> & {
  * Use `create(OutboxStatusSchema)` to create a new message.
  */
 export const OutboxStatusSchema: GenMessage<OutboxStatus> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 5);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 6);
 
 /**
  * @generated from message fleetpulse.v1.Command
@@ -570,6 +593,13 @@ export type Command = Message<"fleetpulse.v1.Command"> & {
    * @generated from field: string driver_ref = 8;
    */
   driverRef: string;
+
+  /**
+   * CMD_SET_VEHICLE_BUS: J1939 or OBD2
+   *
+   * @generated from field: fleetpulse.v1.VehicleBus vehicle_bus = 9;
+   */
+  vehicleBus: VehicleBus;
 };
 
 /**
@@ -577,7 +607,7 @@ export type Command = Message<"fleetpulse.v1.Command"> & {
  * Use `create(CommandSchema)` to create a new message.
  */
 export const CommandSchema: GenMessage<Command> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 6);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 7);
 
 /**
  * @generated from message fleetpulse.v1.CommandResult
@@ -609,7 +639,7 @@ export type CommandResult = Message<"fleetpulse.v1.CommandResult"> & {
  * Use `create(CommandResultSchema)` to create a new message.
  */
 export const CommandResultSchema: GenMessage<CommandResult> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 7);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 8);
 
 /**
  * Phone / simulator -> backend (never over BLE).
@@ -671,7 +701,7 @@ export type TelemetryBatch = Message<"fleetpulse.v1.TelemetryBatch"> & {
  * Use `create(TelemetryBatchSchema)` to create a new message.
  */
 export const TelemetryBatchSchema: GenMessage<TelemetryBatch> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 8);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 9);
 
 /**
  * @generated from message fleetpulse.v1.IngestAck
@@ -693,7 +723,7 @@ export type IngestAck = Message<"fleetpulse.v1.IngestAck"> & {
  * Use `create(IngestAckSchema)` to create a new message.
  */
 export const IngestAckSchema: GenMessage<IngestAck> = /*@__PURE__*/
-  messageDesc(file_fleetpulse_v1_fleetpulse, 9);
+  messageDesc(file_fleetpulse_v1_fleetpulse, 10);
 
 /**
  * @generated from enum fleetpulse.v1.EventType
@@ -934,6 +964,13 @@ export enum CommandType {
    * @generated from enum value: CMD_SET_GPS_RATE = 11;
    */
   CMD_SET_GPS_RATE = 11,
+
+  /**
+   * forwarded to the bus adapter as AdapterControl (vehicle_bus)
+   *
+   * @generated from enum value: CMD_SET_VEHICLE_BUS = 12;
+   */
+  CMD_SET_VEHICLE_BUS = 12,
 }
 
 /**

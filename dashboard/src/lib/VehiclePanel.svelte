@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BusPanel from './BusPanel.svelte';
   import ImuChart from './ImuChart.svelte';
   import { severityColor, statusColor } from './colors';
   import type { Fleet } from './fleet.svelte';
@@ -28,6 +29,7 @@
   {/if}
   <h3 class="text-xs font-semibold tracking-wide text-hint">ACCELERATION, g (IMU · each 1 s window: bar min–max, line mean)</h3>
   <ImuChart summaries={fleet.windows[id] ?? []} {events} />
+  <BusPanel bus={s?.bus ?? v?.bus} vin={v?.vin} />
   <h3 class="mt-2 text-xs font-semibold tracking-wide text-hint">EVENTS</h3>
   <ul class="max-h-40 overflow-auto text-sm">
     {#each [...events].reverse().slice(0, 12) as e (e.id)}

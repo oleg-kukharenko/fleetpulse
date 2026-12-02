@@ -57,6 +57,9 @@ type Bus struct {
 	FuelUsedL   *float32 `json:"fuel_used_l,omitempty"`
 	OdometerKm  *float32 `json:"odometer_km,omitempty"`
 	FramesPerS  *int32   `json:"frames_per_s,omitempty"`
+	ActiveDTCs  *int16   `json:"active_dtcs,omitempty"` // DM1 codes now
+	DM1Lamps    *int16   `json:"dm1_lamps,omitempty"`   // MIL 7-6, red stop 5-4, amber 3-2, protect 1-0
+	VIN         string   `json:"vin,omitempty"`
 }
 
 // NewBus converts the adapter data of a summary; nil without an adapter.
@@ -65,9 +68,11 @@ func NewBus(v *fpv1.VehicleData) *Bus {
 		return nil
 	}
 	fps := int32(v.GetFramesPerS())
+	dtcs, lamps := int16(v.GetActiveDtcs()), int16(v.GetDm1Lamps())
 	return &Bus{
 		EngineRPM: v.EngineRpm, SpeedKmh: v.SpeedKmh, CoolantC: v.CoolantC, FuelRateLph: v.FuelRateLph,
 		EngineHours: v.EngineHours, FuelUsedL: v.FuelUsedL, OdometerKm: v.OdometerKm, FramesPerS: &fps,
+		ActiveDTCs: &dtcs, DM1Lamps: &lamps, VIN: v.GetVin(),
 	}
 }
 

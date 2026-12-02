@@ -19,6 +19,7 @@ typedef enum {
     BA_ENGINE_HOURS,
     BA_FUEL_USED_L,
     BA_ODOMETER_KM,
+    BA_FUEL_LEVEL_PCT,
     BA_VALUE_COUNT,
 } ba_value_id_t;
 
@@ -37,6 +38,7 @@ typedef struct {
 } ba_dtc_t;
 
 typedef struct {
+    fleetpulse_v1_VehicleBus bus;  // the protocol the values come from (set by the owner of the state)
     ba_value_t v[BA_VALUE_COUNT];
     int64_t newest_ms;
     bool odometer_high_res;  // VDHR seen: VD no longer overrides it
@@ -60,6 +62,11 @@ uint32_t ba_j1939_pgn(uint32_t id);
 // PGN, or every value "not available" / "error" per J1939-71).
 int ba_vehicle_feed(ba_vehicle_t *s, uint32_t id, bool extended, const uint8_t *data, uint8_t dlc,
                     int64_t now_ms);
+
+// Sets one value decoded elsewhere (OBD-II answers).
+void ba_vehicle_set(ba_vehicle_t *s, ba_value_id_t id, float value, int64_t now_ms);
+// Sets the diagnostic summary decoded elsewhere (OBD-II PID 0x01: MIL and DTC count).
+void ba_vehicle_set_dtcs(ba_vehicle_t *s, uint8_t count, uint8_t lamps, int64_t now_ms);
 
 // Values not refreshed within stale_ms are left out; the cumulative counters
 // (engine hours, fuel used, odometer) and DM1 within counter_stale_ms — they

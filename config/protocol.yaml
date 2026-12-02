@@ -38,6 +38,7 @@ ble:
     uuids:
       service:      45730101-9a70-41dd-81d8-ae393c8b5e0b
       vehicle_data: 45730102-9a70-41dd-81d8-ae393c8b5e0b   # read + notify: VehicleData
+      control:      45730103-9a70-41dd-81d8-ae393c8b5e0b   # write: AdapterControl (bus protocol)
     advertising_interval_ms: 200
     notify_period_ms: 1000            # VehicleData while the module is subscribed
     stale_after_ms: 5000              # a value not refreshed by the bus this long is dropped

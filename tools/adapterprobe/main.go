@@ -2,9 +2,11 @@
 // machine's Bluetooth: finds it by the adapter service UUID, reads
 // VehicleData, subscribes and prints every notification for a while. It
 // stands in for the module (S3) central when the module is not at hand.
-// UUIDs come from config/protocol.yaml ble.adapter.
+// With -set-bus it writes AdapterControl (the bus protocol; the adapter
+// stores it and restarts). UUIDs come from config/protocol.yaml ble.adapter.
 //
 //	tools/adapterprobe.sh [-listen 15s]
+//	tools/adapterprobe.sh -set-bus j1939|obd2
 package main
 
 import (
@@ -25,17 +27,23 @@ func main() {
 	cfgDir := flag.String("config", "config", "config directory")
 	scanTimeout := flag.Duration("scan-timeout", 20*time.Second, "how long to look for the adapter")
 	listen := flag.Duration("listen", 15*time.Second, "how long to print notifications")
+	setBus := flag.String("set-bus", "", "write AdapterControl: j1939 | obd2 (the adapter restarts)")
 	flag.Parse()
-	if err := run(*cfgDir, *scanTimeout, *listen); err != nil {
+	if err := run(*cfgDir, *scanTimeout, *listen, *setBus); err != nil {
 		fmt.Fprintln(os.Stderr, "adapterprobe:", err)
 		os.Exit(1)
 	}
 }
 
-func uuids(cfgDir string) (service, vehicle bluetooth.UUID, prefix string, err error) {
+type adapterUUIDs struct {
+	service, vehicle, control bluetooth.UUID
+	prefix                    string
+}
+
+func uuids(cfgDir string) (u adapterUUIDs, err error) {
 	doc, err := config.Load(cfgDir, "protocol", "")
 	if err != nil {
-		return service, vehicle, "", err
+		return u, err
 	}
 	var p struct {
 		BLE struct {
@@ -46,15 +54,15 @@ func uuids(cfgDir string) (service, vehicle bluetooth.UUID, prefix string, err e
 		} `yaml:"ble"`
 	}
 	if err = doc.DecodeSubset(&p); err != nil {
-		return service, vehicle, "", err
+		return u, err
 	}
-	if service, err = bluetooth.ParseUUID(p.BLE.Adapter.UUIDs["service"]); err != nil {
-		return service, vehicle, "", fmt.Errorf("ble.adapter.uuids.service: %w", err)
+	for name, dst := range map[string]*bluetooth.UUID{"service": &u.service, "vehicle_data": &u.vehicle, "control": &u.control} {
+		if *dst, err = bluetooth.ParseUUID(p.BLE.Adapter.UUIDs[name]); err != nil {
+			return u, fmt.Errorf("ble.adapter.uuids.%s: %w", name, err)
+		}
 	}
-	if vehicle, err = bluetooth.ParseUUID(p.BLE.Adapter.UUIDs["vehicle_data"]); err != nil {
-		return service, vehicle, "", fmt.Errorf("ble.adapter.uuids.vehicle_data: %w", err)
-	}
-	return service, vehicle, p.BLE.Adapter.DeviceNamePrefix, nil
+	u.prefix = p.BLE.Adapter.DeviceNamePrefix
+	return u, nil
 }
 
 func show(b []byte) string {
@@ -78,14 +86,27 @@ func show(b []byte) string {
 	if len(parts) == 0 {
 		parts = append(parts, "no values")
 	}
-	return fmt.Sprintf("%s | bus %s, %d frames/s, REC %d, age %d ms, listen-only %v",
-		strings.Join(parts, ", "), v.GetBus(), v.GetFramesPerS(), v.GetRxErrors(), v.GetAgeMs(), v.GetListenOnly())
+	add("fuel level", v.FuelLevelPct != nil, v.GetFuelLevelPct(), " %")
+	return fmt.Sprintf("%s | bus %s, %d frames/s, REC %d, listen-only %v, VIN %q, DTCs %d",
+		strings.Join(parts, ", "), v.GetBus(), v.GetFramesPerS(), v.GetRxErrors(), v.GetListenOnly(), v.GetVin(),
+		v.GetActiveDtcs())
 }
 
-func run(cfgDir string, scanTimeout, listen time.Duration) error {
-	service, vehicle, prefix, err := uuids(cfgDir)
+func run(cfgDir string, scanTimeout, listen time.Duration, setBus string) error {
+	u, err := uuids(cfgDir)
 	if err != nil {
 		return err
+	}
+	service, vehicle, prefix := u.service, u.vehicle, u.prefix
+	var control []byte
+	if setBus != "" {
+		bus := map[string]fpv1.VehicleBus{"j1939": fpv1.VehicleBus_J1939, "obd2": fpv1.VehicleBus_OBD2}[setBus]
+		if bus == fpv1.VehicleBus_VEHICLE_BUS_UNSPECIFIED {
+			return fmt.Errorf("-set-bus: j1939 | obd2, not %q", setBus)
+		}
+		if control, err = proto.Marshal(&fpv1.AdapterControl{Bus: bus}); err != nil {
+			return err
+		}
 	}
 	a := bluetooth.DefaultAdapter
 	if err := a.Enable(); err != nil {
@@ -122,6 +143,17 @@ func run(cfgDir string, scanTimeout, listen time.Duration) error {
 	svcs, err := dev.DiscoverServices([]bluetooth.UUID{service})
 	if err != nil || len(svcs) != 1 {
 		return fmt.Errorf("service discovery: %d services, %w", len(svcs), err)
+	}
+	if control != nil {
+		cc, err := svcs[0].DiscoverCharacteristics([]bluetooth.UUID{u.control})
+		if err != nil || len(cc) != 1 {
+			return fmt.Errorf("control characteristic: %d, %w", len(cc), err)
+		}
+		if _, err := cc[0].Write(control); err != nil {
+			return fmt.Errorf("write AdapterControl: %w", err)
+		}
+		fmt.Printf("AdapterControl written: bus %s (the adapter restarts)\n", setBus)
+		return nil
 	}
 	chars, err := svcs[0].DiscoverCharacteristics([]bluetooth.UUID{vehicle})
 	if err != nil || len(chars) != 1 {

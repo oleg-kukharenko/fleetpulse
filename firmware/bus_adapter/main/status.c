@@ -22,7 +22,7 @@ void status_selftest(bool pass, int failed) {
     xSemaphoreGive(s_lock);
 }
 
-void status_frame(const mcp2515_frame_t *f) {
+void status_frame(const ba_frame_t *f) {
     int64_t now = status_now_ms();
     xSemaphoreTake(s_lock, portMAX_DELAY);
     ba_vehicle_feed(&s_vehicle, f->id, f->extended, f->data, f->dlc, now);
@@ -33,13 +33,12 @@ void status_frame(const mcp2515_frame_t *f) {
     xSemaphoreGive(s_lock);
 }
 
-void status_period(uint32_t frames_per_s, uint8_t eflg, uint8_t rec, const mcp2515_diag_t *diag) {
+void status_period(uint32_t frames_per_s, uint8_t rec, const ba_bus_diag_t *diag) {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    s_st.opmode = diag->opmode;
+    s_st.running = diag->running;
     if (diag->message_error) s_st.message_errors++;
     if (diag->rx_overflow) s_st.rx_overflows++;
     s_st.frames_per_s = frames_per_s;
-    s_st.eflg = eflg;
     s_st.rec = rec;
     xSemaphoreGive(s_lock);
 }
@@ -101,4 +100,19 @@ int status_dtcs(ba_dtc_t *out, int cap) {
     memcpy(out, s_vehicle.dtc, sizeof out[0] * (size_t)n);
     xSemaphoreGive(s_lock);
     return n;
+}
+
+void status_bus(fleetpulse_v1_VehicleBus bus) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s_vehicle.bus = bus;
+    xSemaphoreGive(s_lock);
+}
+
+bool status_obd2(obd2_ctx_t *c, const ba_frame_t *f) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    char before = c->vin[0];
+    obd2_on_frame(c, &s_vehicle, f->id, f->extended, f->data, f->dlc, status_now_ms());
+    bool vin = c->vin[0] != 0 && before == 0;
+    xSemaphoreGive(s_lock);
+    return vin;
 }

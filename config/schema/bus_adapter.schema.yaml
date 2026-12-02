@@ -1,50 +1,64 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-title: FleetPulse bus adapter (ESP32-C3) configuration
+title: FleetPulse bus adapter (ESP32-S3) configuration
 type: object
 additionalProperties: false
-required: [gpio, spi, can, twai, requests, mcp2515, selftest, wifi]
+required: [gpio, can, j1939, obd2, twai, requests, monitor, wifi]
 
 $defs:
-  # ESP32-C3 CORE board: strapping 2/8/9, flash 12-17 (12/13 QIO on some
-  # boards), GPIO11 = VDD_SPI (flash supply), USB 18/19, UART0 console 20/21.
+  # ESP32-S3-DevKitC-1 N16R8: strapping 0/3/45/46, USB 19/20, flash 26-32,
+  # octal PSRAM 33-37, UART0 console 43/44, RGB LED 48.
   gpio:
     type: integer
     minimum: 0
-    maximum: 21
-    not: {enum: [2, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]}
+    maximum: 48
+    not: {enum: [0, 3, 19, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 43, 44, 45, 46, 48]}
   ms: {type: integer, minimum: 1}
   count: {type: integer, minimum: 1}
+  bitrate: {enum: [125000, 250000, 500000, 1000000]}
 
 properties:
   gpio:
     type: object
     additionalProperties: false
-    required: [spi_sck, spi_mosi, spi_miso, spi_cs, mcp_int, twai_tx, twai_rx]
+    required: [twai_tx, twai_rx]
     properties:
-      spi_sck: {$ref: "#/$defs/gpio"}
-      spi_mosi: {$ref: "#/$defs/gpio"}
-      spi_miso: {$ref: "#/$defs/gpio"}
-      spi_cs: {$ref: "#/$defs/gpio"}
-      mcp_int: {$ref: "#/$defs/gpio"}
       twai_tx: {$ref: "#/$defs/gpio"}
       twai_rx: {$ref: "#/$defs/gpio"}
-  spi:
-    type: object
-    additionalProperties: false
-    required: [clock_hz, queue_len]
-    properties:
-      clock_hz: {type: integer, minimum: 100000, maximum: 10000000}
-      queue_len: {$ref: "#/$defs/count"}
   can:
     type: object
     additionalProperties: false
-    required: [backend, crystal_hz, bitrate_bps, sample_point_pct, sjw_tq]
+    required: [backend, protocol, restart_delay_ms, sample_point_pct, sjw_tq]
     properties:
-      backend: {enum: [mcp2515, twai]}
-      crystal_hz: {enum: [8000000, 16000000, 20000000]}
-      bitrate_bps: {enum: [125000, 250000, 500000, 1000000]}
+      backend: {enum: [twai]}
+      protocol: {enum: [obd2, j1939]}
+      restart_delay_ms: {$ref: "#/$defs/ms"}
       sample_point_pct: {type: number, minimum: 50, maximum: 90}
       sjw_tq: {type: integer, minimum: 1, maximum: 4}
+  j1939:
+    type: object
+    additionalProperties: false
+    required: [bitrate_bps]
+    properties:
+      bitrate_bps: {$ref: "#/$defs/bitrate"}
+  obd2:
+    type: object
+    additionalProperties: false
+    required: [bitrate_bps, request_id, ecu_request_id, response_id, poll_hz, pids, vin_period_ms, response_timeout_ms]
+    properties:
+      bitrate_bps: {$ref: "#/$defs/bitrate"}
+      request_id: {type: integer, minimum: 0, maximum: 2047}
+      ecu_request_id: {type: integer, minimum: 0, maximum: 2047}
+      response_id: {type: integer, minimum: 0, maximum: 2047}
+      poll_hz: {type: number, minimum: 0.5, maximum: 2}
+      pids:
+        type: array
+        minItems: 1
+        maxItems: 16
+        uniqueItems: true
+        # mode 01 PIDs the adapter decodes
+        items: {enum: [0x01, 0x05, 0x0C, 0x0D, 0x2F, 0x5E, 0xA6]}
+      vin_period_ms: {$ref: "#/$defs/ms"}
+      response_timeout_ms: {$ref: "#/$defs/ms"}
   twai:
     type: object
     additionalProperties: false
@@ -71,31 +85,13 @@ properties:
       first_delay_ms: {$ref: "#/$defs/ms"}
       tick_ms: {$ref: "#/$defs/ms"}
       counter_valid_ms: {$ref: "#/$defs/ms"}
-  mcp2515:
+  monitor:
     type: object
     additionalProperties: false
-    required: [reset_wait_ms, mode_timeout_ms]
+    required: [stats_period_ms, frames_shown_per_period]
     properties:
-      reset_wait_ms: {$ref: "#/$defs/ms"}
-      mode_timeout_ms: {$ref: "#/$defs/ms"}
-  selftest:
-    type: object
-    additionalProperties: false
-    required: [loopback_frames, int_timeout_ms, stats_period_ms, frames_shown_per_period, bus_tx_test]
-    properties:
-      loopback_frames: {$ref: "#/$defs/count"}
-      int_timeout_ms: {$ref: "#/$defs/ms"}
       stats_period_ms: {$ref: "#/$defs/ms"}
       frames_shown_per_period: {type: integer, minimum: 0}
-      bus_tx_test:
-        type: object
-        additionalProperties: false
-        required: [enabled, normal_listen_ms, frame_id, tx_timeout_ms]
-        properties:
-          enabled: {type: boolean}
-          normal_listen_ms: {$ref: "#/$defs/ms"}
-          frame_id: {type: integer, minimum: 0, maximum: 536870911}
-          tx_timeout_ms: {$ref: "#/$defs/ms"}
   wifi:
     type: object
     additionalProperties: false

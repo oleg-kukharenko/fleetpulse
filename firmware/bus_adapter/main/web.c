@@ -9,6 +9,7 @@
 #include "ba_config_gen.h"
 #include "ba_vehicle.h"
 #include "ble.h"
+#include "bus_protocol.h"
 #include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_http_server.h"
@@ -96,12 +97,13 @@ static esp_err_t api_status(httpd_req_t *req) {
     put(&b, ",\"ip\":\"%s\",\"rssi\":%d,\"ap_ssid\":", w.ip, w.rssi);
     put_str(&b, w.ap_ssid);
     put(&b, ",\"ap_ip\":\"%s\",\"host\":\"%s\"},", w.ap_ip, w.host);
-    put(&b, "\"bus\":{\"backend\":\"%s\",\"bitrate\":%d,\"listen_only\":%s,\"frames_total\":%" PRIu32
-            ",\"frames_per_s\":%" PRIu32 ",\"rec\":%u,\"eflg\":%u,\"opmode\":%u,\"message_errors\":%" PRIu32
+    put(&b, "\"bus\":{\"protocol\":\"%s\",\"backend\":\"%s\",\"bitrate\":%" PRIu32 ",\"listen_only\":%s,\"frames_total\":%" PRIu32
+            ",\"frames_per_s\":%" PRIu32 ",\"rec\":%u,\"running\":%s,\"message_errors\":%" PRIu32
             ",\"rx_overflows\":%" PRIu32 "},",
-        BA_CFG_BUS_ADAPTER_CAN_BACKEND, BA_CFG_BUS_ADAPTER_CAN_BITRATE_BPS, st.listen_only ? "true" : "false",
+        bus_protocol_name(bus_protocol()), "twai", bus_protocol_bitrate(),
+        st.listen_only ? "true" : "false",
         st.frames_total, st.frames_per_s, st.rec,
-        st.eflg, st.opmode, st.message_errors, st.rx_overflows);
+        st.running ? "true" : "false", st.message_errors, st.rx_overflows);
     put(&b, "\"vehicle\":{");
     put_num(&b, "engine_rpm", v.has_engine_rpm, v.engine_rpm);
     put_num(&b, "speed_kmh", v.has_speed_kmh, v.speed_kmh);
@@ -110,7 +112,8 @@ static esp_err_t api_status(httpd_req_t *req) {
     put_num(&b, "engine_hours", v.has_engine_hours, v.engine_hours);
     put_num(&b, "fuel_used_l", v.has_fuel_used_l, v.fuel_used_l);
     put_num(&b, "odometer_km", v.has_odometer_km, v.odometer_km);
-    put(&b, "\"age_ms\":%" PRIu32 ",\"vin\":", v.age_ms);
+    put_num(&b, "fuel_level_pct", v.has_fuel_level_pct, v.fuel_level_pct);
+    put(&b, "\"vin\":");
     put_str(&b, st.vin);
     put(&b, ",\"dm1_lamps\":%u,\"dtcs\":[", (unsigned)v.dm1_lamps);
     ba_dtc_t dtc[BA_DTC_KEPT];
@@ -134,7 +137,7 @@ static esp_err_t api_status(httpd_req_t *req) {
 }
 
 static esp_err_t api_frames(httpd_req_t *req) {
-    enum { CAP = 4096 };
+    enum { CAP = 4096 };  // the frame log
     buf_t b = {.p = malloc(CAP), .cap = CAP};
     ba_status_t *st = malloc(sizeof *st);
     if (b.p == NULL || st == NULL) {
@@ -146,7 +149,7 @@ static esp_err_t api_frames(httpd_req_t *req) {
     int64_t now = status_now_ms();
     put(&b, "[");
     for (int i = 0; i < st->frames_n; i++) {
-        const mcp2515_frame_t *f = &st->frames[i].f;
+        const ba_frame_t *f = &st->frames[i].f;
         put(&b, "%s{\"ago_ms\":%" PRId64 ",\"id\":\"%0*" PRIX32 "\",\"ext\":%s,", i ? "," : "",
             now - st->frames[i].at_ms, f->extended ? 8 : 3, f->id, f->extended ? "true" : "false");
         if (f->extended) put(&b, "\"pgn\":%" PRIu32 ",\"sa\":%" PRIu32 ",", ba_j1939_pgn(f->id), f->id & 0xFF);
@@ -200,6 +203,23 @@ static esp_err_t api_wifi(httpd_req_t *req) {
     return ESP_OK;
 }
 
+static esp_err_t api_bus(httpd_req_t *req) {
+    char body[64] = {0};
+    if (req->content_len >= sizeof body) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "too long");
+    if (httpd_req_recv(req, body, req->content_len) <= 0) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body");
+    char proto[16] = {0};
+    if (httpd_query_key_value(body, "protocol", proto, sizeof proto) != ESP_OK)
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "protocol missing");
+    fleetpulse_v1_VehicleBus bus = strcmp(proto, "j1939") == 0  ? fleetpulse_v1_VehicleBus_J1939
+                                   : strcmp(proto, "obd2") == 0 ? fleetpulse_v1_VehicleBus_OBD2
+                                                                : fleetpulse_v1_VehicleBus_VEHICLE_BUS_UNSPECIFIED;
+    if (bus == fleetpulse_v1_VehicleBus_VEHICLE_BUS_UNSPECIFIED)
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "protocol: obd2 | j1939");
+    httpd_resp_sendstr(req, "{\"ok\":true}");  // the adapter restarts right after
+    bus_protocol_set(bus);
+    return ESP_OK;
+}
+
 static esp_err_t api_wifi_forget(httpd_req_t *req) {
     httpd_resp_sendstr(req, "{\"ok\":true}");
     ba_wifi_forget();
@@ -217,6 +237,7 @@ esp_err_t ba_web_start(void) {
         {.uri = "/api/frames", .method = HTTP_GET, .handler = api_frames},
         {.uri = "/api/wifi", .method = HTTP_POST, .handler = api_wifi},
         {.uri = "/api/wifi/forget", .method = HTTP_POST, .handler = api_wifi_forget},
+        {.uri = "/api/bus", .method = HTTP_POST, .handler = api_bus},
     };
     for (size_t i = 0; i < sizeof uris / sizeof uris[0]; i++) {
         ESP_RETURN_ON_ERROR(httpd_register_uri_handler(h, &uris[i]), TAG, "%s", uris[i].uri);

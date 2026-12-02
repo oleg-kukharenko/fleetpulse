@@ -63,6 +63,7 @@ enum CommandType {
   CMD_SET_DRIVER = 9;
   CMD_SET_THRESHOLDS = 10;
   CMD_SET_GPS_RATE = 11;
+  CMD_SET_VEHICLE_BUS = 12; // forwarded to the bus adapter as AdapterControl (vehicle_bus)
 }
 
 message GpsFix {
@@ -89,8 +90,9 @@ enum VehicleBus {
 // Summary.vehicle. A value is present only when the bus reported it; the
 // adapter drops values older than its stale limit.
 message VehicleData {
-  VehicleBus bus = 1;
-  uint32 age_ms = 2; // since the newest decoded value
+  VehicleBus bus = 1; // the protocol the adapter is set to (J1962 = OBD2 by default)
+  reserved 2; // age_ms: the adapter drops stale values itself
+  reserved "age_ms";
   optional float engine_rpm = 3; // J1939 EEC1 61444
   optional float speed_kmh = 4; // CCVS 65265 wheel-based speed
   optional float coolant_c = 5; // ET1 65262
@@ -104,6 +106,14 @@ message VehicleData {
   string vin = 13; // VI 65260 on request (J1939 request PGN 59904); "" until answered
   uint32 active_dtcs = 14; // DM1 65226: active diagnostic trouble codes (0: none or no DM1)
   uint32 dm1_lamps = 15; // DM1 lamp byte: MIL bits 7-6, red stop 5-4, amber warning 3-2, protect 1-0
+  optional float fuel_level_pct = 16; // OBD-II PID 0x2F (J1939 DD 65276 not decoded yet)
+}
+
+// Module -> bus adapter: write to the adapter control characteristic
+// (protocol.yaml ble.adapter.uuids.control). The adapter stores the protocol
+// and restarts its CAN controller with that protocol's bit rate.
+message AdapterControl {
+  VehicleBus bus = 1;
 }
 
 message Summary {
@@ -180,6 +190,7 @@ message Command {
   EventType event_type = 6;
   uint32 period_ms = 7;
   string driver_ref = 8;
+  VehicleBus vehicle_bus = 9; // CMD_SET_VEHICLE_BUS: J1939 or OBD2
 }
 
 // Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).

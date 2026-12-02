@@ -167,7 +167,6 @@ class GpsFix extends $pb.GeneratedMessage {
 class VehicleData extends $pb.GeneratedMessage {
   factory VehicleData({
     VehicleBus? bus,
-    $core.int? ageMs,
     $core.double? engineRpm,
     $core.double? speedKmh,
     $core.double? coolantC,
@@ -181,10 +180,10 @@ class VehicleData extends $pb.GeneratedMessage {
     $core.String? vin,
     $core.int? activeDtcs,
     $core.int? dm1Lamps,
+    $core.double? fuelLevelPct,
   }) {
     final result = VehicleData._();
     if (bus != null) result.bus = bus;
-    if (ageMs != null) result.ageMs = ageMs;
     if (engineRpm != null) result.engineRpm = engineRpm;
     if (speedKmh != null) result.speedKmh = speedKmh;
     if (coolantC != null) result.coolantC = coolantC;
@@ -198,6 +197,7 @@ class VehicleData extends $pb.GeneratedMessage {
     if (vin != null) result.vin = vin;
     if (activeDtcs != null) result.activeDtcs = activeDtcs;
     if (dm1Lamps != null) result.dm1Lamps = dm1Lamps;
+    if (fuelLevelPct != null) result.fuelLevelPct = fuelLevelPct;
     return result;
   }
 
@@ -216,7 +216,6 @@ class VehicleData extends $pb.GeneratedMessage {
       createEmptyInstance: VehicleData.$_createMessage)
     ..aE<VehicleBus>(1, _omitFieldNames ? '' : 'bus',
         enumValues: VehicleBus.values)
-    ..aI(2, _omitFieldNames ? '' : 'ageMs', fieldType: $pb.PbFieldType.OU3)
     ..aD(3, _omitFieldNames ? '' : 'engineRpm', fieldType: $pb.PbFieldType.OF)
     ..aD(4, _omitFieldNames ? '' : 'speedKmh', fieldType: $pb.PbFieldType.OF)
     ..aD(5, _omitFieldNames ? '' : 'coolantC', fieldType: $pb.PbFieldType.OF)
@@ -232,6 +231,8 @@ class VehicleData extends $pb.GeneratedMessage {
     ..aI(14, _omitFieldNames ? '' : 'activeDtcs',
         fieldType: $pb.PbFieldType.OU3)
     ..aI(15, _omitFieldNames ? '' : 'dm1Lamps', fieldType: $pb.PbFieldType.OU3)
+    ..aD(16, _omitFieldNames ? '' : 'fuelLevelPct',
+        fieldType: $pb.PbFieldType.OF)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -265,131 +266,192 @@ class VehicleData extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearBus() => $_clearField(1);
 
-  @$pb.TagNumber(2)
-  $core.int get ageMs => $_getIZ(1);
-  @$pb.TagNumber(2)
-  set ageMs($core.int value) => $_setUnsignedInt32(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasAgeMs() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearAgeMs() => $_clearField(2);
-
   @$pb.TagNumber(3)
-  $core.double get engineRpm => $_getN(2);
+  $core.double get engineRpm => $_getN(1);
   @$pb.TagNumber(3)
-  set engineRpm($core.double value) => $_setFloat(2, value);
+  set engineRpm($core.double value) => $_setFloat(1, value);
   @$pb.TagNumber(3)
-  $core.bool hasEngineRpm() => $_has(2);
+  $core.bool hasEngineRpm() => $_has(1);
   @$pb.TagNumber(3)
   void clearEngineRpm() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $core.double get speedKmh => $_getN(3);
+  $core.double get speedKmh => $_getN(2);
   @$pb.TagNumber(4)
-  set speedKmh($core.double value) => $_setFloat(3, value);
+  set speedKmh($core.double value) => $_setFloat(2, value);
   @$pb.TagNumber(4)
-  $core.bool hasSpeedKmh() => $_has(3);
+  $core.bool hasSpeedKmh() => $_has(2);
   @$pb.TagNumber(4)
   void clearSpeedKmh() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  $core.double get coolantC => $_getN(4);
+  $core.double get coolantC => $_getN(3);
   @$pb.TagNumber(5)
-  set coolantC($core.double value) => $_setFloat(4, value);
+  set coolantC($core.double value) => $_setFloat(3, value);
   @$pb.TagNumber(5)
-  $core.bool hasCoolantC() => $_has(4);
+  $core.bool hasCoolantC() => $_has(3);
   @$pb.TagNumber(5)
   void clearCoolantC() => $_clearField(5);
 
   @$pb.TagNumber(6)
-  $core.double get fuelRateLph => $_getN(5);
+  $core.double get fuelRateLph => $_getN(4);
   @$pb.TagNumber(6)
-  set fuelRateLph($core.double value) => $_setFloat(5, value);
+  set fuelRateLph($core.double value) => $_setFloat(4, value);
   @$pb.TagNumber(6)
-  $core.bool hasFuelRateLph() => $_has(5);
+  $core.bool hasFuelRateLph() => $_has(4);
   @$pb.TagNumber(6)
   void clearFuelRateLph() => $_clearField(6);
 
   @$pb.TagNumber(7)
-  $core.double get engineHours => $_getN(6);
+  $core.double get engineHours => $_getN(5);
   @$pb.TagNumber(7)
-  set engineHours($core.double value) => $_setFloat(6, value);
+  set engineHours($core.double value) => $_setFloat(5, value);
   @$pb.TagNumber(7)
-  $core.bool hasEngineHours() => $_has(6);
+  $core.bool hasEngineHours() => $_has(5);
   @$pb.TagNumber(7)
   void clearEngineHours() => $_clearField(7);
 
   @$pb.TagNumber(8)
-  $core.double get fuelUsedL => $_getN(7);
+  $core.double get fuelUsedL => $_getN(6);
   @$pb.TagNumber(8)
-  set fuelUsedL($core.double value) => $_setFloat(7, value);
+  set fuelUsedL($core.double value) => $_setFloat(6, value);
   @$pb.TagNumber(8)
-  $core.bool hasFuelUsedL() => $_has(7);
+  $core.bool hasFuelUsedL() => $_has(6);
   @$pb.TagNumber(8)
   void clearFuelUsedL() => $_clearField(8);
 
   @$pb.TagNumber(9)
-  $core.double get odometerKm => $_getN(8);
+  $core.double get odometerKm => $_getN(7);
   @$pb.TagNumber(9)
-  set odometerKm($core.double value) => $_setFloat(8, value);
+  set odometerKm($core.double value) => $_setFloat(7, value);
   @$pb.TagNumber(9)
-  $core.bool hasOdometerKm() => $_has(8);
+  $core.bool hasOdometerKm() => $_has(7);
   @$pb.TagNumber(9)
   void clearOdometerKm() => $_clearField(9);
 
   @$pb.TagNumber(10)
-  $core.int get framesPerS => $_getIZ(9);
+  $core.int get framesPerS => $_getIZ(8);
   @$pb.TagNumber(10)
-  set framesPerS($core.int value) => $_setUnsignedInt32(9, value);
+  set framesPerS($core.int value) => $_setUnsignedInt32(8, value);
   @$pb.TagNumber(10)
-  $core.bool hasFramesPerS() => $_has(9);
+  $core.bool hasFramesPerS() => $_has(8);
   @$pb.TagNumber(10)
   void clearFramesPerS() => $_clearField(10);
 
   @$pb.TagNumber(11)
-  $core.int get rxErrors => $_getIZ(10);
+  $core.int get rxErrors => $_getIZ(9);
   @$pb.TagNumber(11)
-  set rxErrors($core.int value) => $_setUnsignedInt32(10, value);
+  set rxErrors($core.int value) => $_setUnsignedInt32(9, value);
   @$pb.TagNumber(11)
-  $core.bool hasRxErrors() => $_has(10);
+  $core.bool hasRxErrors() => $_has(9);
   @$pb.TagNumber(11)
   void clearRxErrors() => $_clearField(11);
 
   @$pb.TagNumber(12)
-  $core.bool get listenOnly => $_getBF(11);
+  $core.bool get listenOnly => $_getBF(10);
   @$pb.TagNumber(12)
-  set listenOnly($core.bool value) => $_setBool(11, value);
+  set listenOnly($core.bool value) => $_setBool(10, value);
   @$pb.TagNumber(12)
-  $core.bool hasListenOnly() => $_has(11);
+  $core.bool hasListenOnly() => $_has(10);
   @$pb.TagNumber(12)
   void clearListenOnly() => $_clearField(12);
 
   @$pb.TagNumber(13)
-  $core.String get vin => $_getSZ(12);
+  $core.String get vin => $_getSZ(11);
   @$pb.TagNumber(13)
-  set vin($core.String value) => $_setString(12, value);
+  set vin($core.String value) => $_setString(11, value);
   @$pb.TagNumber(13)
-  $core.bool hasVin() => $_has(12);
+  $core.bool hasVin() => $_has(11);
   @$pb.TagNumber(13)
   void clearVin() => $_clearField(13);
 
   @$pb.TagNumber(14)
-  $core.int get activeDtcs => $_getIZ(13);
+  $core.int get activeDtcs => $_getIZ(12);
   @$pb.TagNumber(14)
-  set activeDtcs($core.int value) => $_setUnsignedInt32(13, value);
+  set activeDtcs($core.int value) => $_setUnsignedInt32(12, value);
   @$pb.TagNumber(14)
-  $core.bool hasActiveDtcs() => $_has(13);
+  $core.bool hasActiveDtcs() => $_has(12);
   @$pb.TagNumber(14)
   void clearActiveDtcs() => $_clearField(14);
 
   @$pb.TagNumber(15)
-  $core.int get dm1Lamps => $_getIZ(14);
+  $core.int get dm1Lamps => $_getIZ(13);
   @$pb.TagNumber(15)
-  set dm1Lamps($core.int value) => $_setUnsignedInt32(14, value);
+  set dm1Lamps($core.int value) => $_setUnsignedInt32(13, value);
   @$pb.TagNumber(15)
-  $core.bool hasDm1Lamps() => $_has(14);
+  $core.bool hasDm1Lamps() => $_has(13);
   @$pb.TagNumber(15)
   void clearDm1Lamps() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $core.double get fuelLevelPct => $_getN(14);
+  @$pb.TagNumber(16)
+  set fuelLevelPct($core.double value) => $_setFloat(14, value);
+  @$pb.TagNumber(16)
+  $core.bool hasFuelLevelPct() => $_has(14);
+  @$pb.TagNumber(16)
+  void clearFuelLevelPct() => $_clearField(16);
+}
+
+/// Module -> bus adapter: write to the adapter control characteristic
+/// (protocol.yaml ble.adapter.uuids.control). The adapter stores the protocol
+/// and restarts its CAN controller with that protocol's bit rate.
+class AdapterControl extends $pb.GeneratedMessage {
+  factory AdapterControl({
+    VehicleBus? bus,
+  }) {
+    final result = AdapterControl._();
+    if (bus != null) result.bus = bus;
+    return result;
+  }
+
+  AdapterControl._();
+
+  factory AdapterControl.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AdapterControl()..mergeFromBuffer(data, registry);
+  factory AdapterControl.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AdapterControl()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'AdapterControl',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'fleetpulse.v1'),
+      createEmptyInstance: AdapterControl.$_createMessage)
+    ..aE<VehicleBus>(1, _omitFieldNames ? '' : 'bus',
+        enumValues: VehicleBus.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AdapterControl clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AdapterControl copyWith(void Function(AdapterControl) updates) =>
+      super.copyWith((message) => updates(message as AdapterControl))
+          as AdapterControl;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AdapterControl() / AdapterControl.new instead')
+  static AdapterControl create() => AdapterControl._();
+  static $pb.GeneratedMessage $_createMessage() => AdapterControl._();
+  @$core.override
+  AdapterControl createEmptyInstance() => AdapterControl._();
+  @$core.pragma('dart2js:noInline')
+  static AdapterControl getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AdapterControl>(
+          AdapterControl.$_createMessage);
+  static AdapterControl? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  VehicleBus get bus => $_getN(0);
+  @$pb.TagNumber(1)
+  set bus(VehicleBus value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBus() => $_clearField(1);
 }
 
 class Summary extends $pb.GeneratedMessage {
@@ -1214,6 +1276,7 @@ class Command extends $pb.GeneratedMessage {
     EventType? eventType,
     $core.int? periodMs,
     $core.String? driverRef,
+    VehicleBus? vehicleBus,
   }) {
     final result = Command._();
     if (type != null) result.type = type;
@@ -1224,6 +1287,7 @@ class Command extends $pb.GeneratedMessage {
     if (eventType != null) result.eventType = eventType;
     if (periodMs != null) result.periodMs = periodMs;
     if (driverRef != null) result.driverRef = driverRef;
+    if (vehicleBus != null) result.vehicleBus = vehicleBus;
     return result;
   }
 
@@ -1252,6 +1316,8 @@ class Command extends $pb.GeneratedMessage {
         enumValues: EventType.values)
     ..aI(7, _omitFieldNames ? '' : 'periodMs', fieldType: $pb.PbFieldType.OU3)
     ..aOS(8, _omitFieldNames ? '' : 'driverRef')
+    ..aE<VehicleBus>(9, _omitFieldNames ? '' : 'vehicleBus',
+        enumValues: VehicleBus.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1345,6 +1411,15 @@ class Command extends $pb.GeneratedMessage {
   $core.bool hasDriverRef() => $_has(7);
   @$pb.TagNumber(8)
   void clearDriverRef() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  VehicleBus get vehicleBus => $_getN(8);
+  @$pb.TagNumber(9)
+  set vehicleBus(VehicleBus value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasVehicleBus() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearVehicleBus() => $_clearField(9);
 }
 
 class CommandResult extends $pb.GeneratedMessage {

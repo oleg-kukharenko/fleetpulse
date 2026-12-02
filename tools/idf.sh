@@ -4,7 +4,7 @@
 #
 #   tools/idf.sh build
 #   tools/idf.sh -p /dev/ttyACM0 flash monitor
-#   tools/idf.sh --adapter -p /dev/ttyACM0 flash   # bus adapter (ESP32-C3)
+#   tools/idf.sh --adapter -p /dev/ttyACM0 flash   # bus adapter (ESP32-S3)
 #
 # With -p the serial port is passed into the container. Builds go to the
 # project's own build/ directory (the CI uses a separate one).

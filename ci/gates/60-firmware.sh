@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Firmware: idf.py build of the module (esp32s3) and the bus adapter (esp32c3)
+# Firmware: idf.py build of the module (esp32s3) and the bus adapter (esp32s3)
 # in the pinned ESP-IDF image, with the generated configuration.
 # after: 20-config
 # shellcheck source=ci/lib.sh

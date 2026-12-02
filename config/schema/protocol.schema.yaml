@@ -74,10 +74,11 @@ properties:
           uuids:
             type: object
             additionalProperties: false
-            required: [service, vehicle_data]
+            required: [service, vehicle_data, control]
             properties:
               service: {$ref: "#/$defs/uuid"}
               vehicle_data: {$ref: "#/$defs/uuid"}
+              control: {$ref: "#/$defs/uuid"}
           advertising_interval_ms: {type: integer, minimum: 20, maximum: 10240}
           notify_period_ms: {$ref: "#/$defs/ms"}
           stale_after_ms: {$ref: "#/$defs/ms"}

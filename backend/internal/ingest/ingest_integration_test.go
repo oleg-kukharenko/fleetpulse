@@ -145,3 +145,36 @@ func TestSimulatorGatewayMarksTheVehicle(t *testing.T) {
 		t.Fatalf("sim-01: %+v %v", v, err)
 	}
 }
+
+func TestBusAdapterDataIsStored(t *testing.T) {
+	p := pool(t)
+	ctx := context.Background()
+	b := batch()
+	b.Summaries[0].Vehicle = &fpv1.VehicleData{
+		Bus: fpv1.VehicleBus_J1939, EngineRpm: proto.Float32(1200), EngineHours: proto.Float32(18734.35),
+		OdometerKm: proto.Float32(812464.6), FramesPerS: 198, ActiveDtcs: 3, Dm1Lamps: 0x04,
+		Vin: "WMA06XZZ7PM418503",
+	}
+	r, err := NewService(p, true).Ingest(ctx, b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rpm, hours float32
+	var coolant *float32
+	var dtcs, lamps int16
+	err = p.QueryRow(ctx, `SELECT bus_engine_rpm, bus_engine_hours, bus_coolant_c, bus_active_dtcs, bus_dm1_lamps
+		FROM summaries WHERE summary_seq = $1`, b.Summaries[0].Seq).Scan(&rpm, &hours, &coolant, &dtcs, &lamps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rpm != 1200 || hours != 18734.35 || coolant != nil || dtcs != 3 || lamps != 4 {
+		t.Fatalf("rpm %v hours %v coolant %v dtcs %d lamps %d", rpm, hours, coolant, dtcs, lamps)
+	}
+	var vin *string
+	if err := p.QueryRow(ctx, `SELECT vin FROM vehicles WHERE id = $1`, r.VehicleID).Scan(&vin); err != nil {
+		t.Fatal(err)
+	}
+	if vin == nil || *vin != "WMA06XZZ7PM418503" {
+		t.Fatalf("vin %v", vin)
+	}
+}

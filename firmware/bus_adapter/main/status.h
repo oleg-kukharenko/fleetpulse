@@ -7,13 +7,14 @@
 
 #include "ba_config_gen.h"
 #include "fleetpulse/v1/fleetpulse.pb.h"
+#include "ba_obd2.h"
 #include "ba_vehicle.h"
-#include "mcp2515.h"
+#include "can_frame.h"
 
 #define BA_FRAMES_KEPT BA_CFG_BUS_ADAPTER_WIFI_HTTP_FRAMES_KEPT
 
 typedef struct {
-    mcp2515_frame_t f;
+    ba_frame_t f;
     int64_t at_ms;
 } ba_frame_rec_t;
 
@@ -30,9 +31,9 @@ typedef struct {
 typedef struct {
     uint32_t frames_total;
     uint32_t frames_per_s;
-    uint8_t eflg, rec;
-    uint8_t opmode;          // MCP2515 CANSTAT.OPMOD
-    uint32_t message_errors; // stats periods with malformed frames seen (MERRF)
+    uint8_t rec;
+    bool running;            // the CAN controller is on the bus
+    uint32_t message_errors; // stats periods with bus errors seen
     uint32_t rx_overflows;   // stats periods with lost frames
     bool selftest_pass;
     int selftest_failed;
@@ -46,9 +47,9 @@ typedef struct {
 void status_init(void);
 void status_selftest(bool pass, int failed);
 // One received frame: decoder, totals, the frame log.
-void status_frame(const mcp2515_frame_t *f);
+void status_frame(const ba_frame_t *f);
 // Per stats period: rate and controller error state.
-void status_period(uint32_t frames_per_s, uint8_t eflg, uint8_t rec, const mcp2515_diag_t *diag);
+void status_period(uint32_t frames_per_s, uint8_t rec, const ba_bus_diag_t *diag);
 // VehicleData for BLE / the page (values older than the stale limit left out).
 void status_vehicle(fleetpulse_v1_VehicleData *out);
 void status_copy(ba_status_t *out);
@@ -61,3 +62,7 @@ void status_decode(uint32_t id, const uint8_t *data, uint8_t len);
 int64_t status_now_ms(void);
 // The active DM1 codes (latest message), at most cap; returns how many.
 int status_dtcs(ba_dtc_t *out, int cap);
+// The protocol the decoded values come from.
+void status_bus(fleetpulse_v1_VehicleBus bus);
+// One frame through the OBD-II client (under the state lock); true when the VIN is (re)known.
+bool status_obd2(obd2_ctx_t *c, const ba_frame_t *f);

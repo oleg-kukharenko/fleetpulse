@@ -125,6 +125,8 @@ type Summary struct {
 	BusFuelUsedL   *float32   `json:"bus_fuel_used_l"`
 	BusOdometerKm  *float32   `json:"bus_odometer_km"`
 	BusFramesPerS  *int32     `json:"bus_frames_per_s"`
+	BusActiveDtcs  *int16     `json:"bus_active_dtcs"`
+	BusDm1Lamps    *int16     `json:"bus_dm1_lamps"`
 }
 
 type Trip struct {
@@ -150,4 +152,5 @@ type Vehicle struct {
 	IsSimulated  bool       `json:"is_simulated"`
 	LastSeenAt   *time.Time `json:"last_seen_at"`
 	CreatedAt    time.Time  `json:"created_at"`
+	Vin          *string    `json:"vin"`
 }

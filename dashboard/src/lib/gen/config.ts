@@ -40,6 +40,7 @@ export const protocol = {
       uuids: {
         service: "45730101-9a70-41dd-81d8-ae393c8b5e0b",
         vehicle_data: "45730102-9a70-41dd-81d8-ae393c8b5e0b",
+        control: "45730103-9a70-41dd-81d8-ae393c8b5e0b",
       },
       advertising_interval_ms: 200,
       notify_period_ms: 1000,

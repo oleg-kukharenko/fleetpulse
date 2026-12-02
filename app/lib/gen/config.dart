@@ -75,6 +75,7 @@ class ProtocolBleAdapterUuids {
   const ProtocolBleAdapterUuids._();
   final String service = "45730101-9a70-41dd-81d8-ae393c8b5e0b";
   final String vehicleData = "45730102-9a70-41dd-81d8-ae393c8b5e0b";
+  final String control = "45730103-9a70-41dd-81d8-ae393c8b5e0b";
 }
 
 class ProtocolBleAdapterConnection {

@@ -133,7 +133,7 @@ INSERT INTO summaries (
     lat, lon, alt_m, speed_mps, heading_deg, satellites, hdop, gps_simulated,
     ignition, trip_state, trip_seq, calibrated, demo_mode, battery_mv, outbox_pending,
     bus_engine_rpm, bus_speed_kmh, bus_coolant_c, bus_fuel_rate_lph, bus_engine_hours,
-    bus_fuel_used_l, bus_odometer_km, bus_frames_per_s
+    bus_fuel_used_l, bus_odometer_km, bus_frames_per_s, bus_active_dtcs, bus_dm1_lamps
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7,
     $8, $9, $10, $11, $12, $13,
@@ -141,7 +141,7 @@ INSERT INTO summaries (
     $17, $18, $19, $20, $21, $22, $23, $24,
     $25, $26, $27, $28, $29, $30, $31,
     $32, $33, $34, $35, $36,
-    $37, $38, $39
+    $37, $38, $39, $40, $41
 )
 ON CONFLICT DO NOTHING
 RETURNING time, summary_seq
@@ -193,6 +193,8 @@ type InsertSummaryParams struct {
 	BusFuelUsedL   *float32   `json:"bus_fuel_used_l"`
 	BusOdometerKm  *float32   `json:"bus_odometer_km"`
 	BusFramesPerS  *int32     `json:"bus_frames_per_s"`
+	BusActiveDtcs  *int16     `json:"bus_active_dtcs"`
+	BusDm1Lamps    *int16     `json:"bus_dm1_lamps"`
 }
 
 type InsertSummaryRow struct {
@@ -243,6 +245,8 @@ func (q *Queries) InsertSummary(ctx context.Context, arg []InsertSummaryParams) 
 			a.BusFuelUsedL,
 			a.BusOdometerKm,
 			a.BusFramesPerS,
+			a.BusActiveDtcs,
+			a.BusDm1Lamps,
 		}
 		batch.Queue(insertSummary, vals...)
 	}

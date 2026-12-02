@@ -15,6 +15,8 @@
 #include "host/util/util.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
+#include "bus_protocol.h"
+#include "pb_decode.h"
 #include "pb_encode.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
@@ -27,12 +29,12 @@ _Static_assert(fleetpulse_v1_VehicleData_size <= CFG(MTU_PREFERRED) - 3, "Vehicl
 
 static const ble_uuid128_t UUID_SERVICE = BLE_UUID128_INIT(CFG(ADAPTER_UUIDS_SERVICE_BYTES_LE));
 static const ble_uuid128_t UUID_VEHICLE = BLE_UUID128_INIT(CFG(ADAPTER_UUIDS_VEHICLE_DATA_BYTES_LE));
+static const ble_uuid128_t UUID_CONTROL = BLE_UUID128_INIT(CFG(ADAPTER_UUIDS_CONTROL_BYTES_LE));
 
 static char s_name[sizeof(CFG(ADAPTER_DEVICE_NAME_PREFIX)) + 4];
 static uint8_t s_own_addr_type;
-static uint16_t s_conn = BLE_HS_CONN_HANDLE_NONE;
-static uint16_t s_h_vehicle;
-static bool s_subscribed;
+static int s_links;  // the module, plus a phone or laptop for service (CONFIG_BT_NIMBLE_MAX_CONNECTIONS)
+static uint16_t s_h_vehicle, s_h_control;
 static ba_ble_snapshot_fn s_snapshot;
 static esp_timer_handle_t s_notify_timer;
 
@@ -61,6 +63,22 @@ static int vehicle_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_c
     return os_mbuf_append(ctxt->om, buf, len) == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
 }
 
+// AdapterControl: the bus protocol chosen in the app (forwarded by the module).
+static int control_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg) {
+    (void)conn;
+    (void)attr;
+    (void)arg;
+    if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) return BLE_ATT_ERR_UNLIKELY;
+    uint8_t buf[fleetpulse_v1_AdapterControl_size + 1];
+    uint16_t len = 0;
+    if (ble_hs_mbuf_to_flat(ctxt->om, buf, sizeof buf, &len) != 0) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    fleetpulse_v1_AdapterControl c = fleetpulse_v1_AdapterControl_init_zero;
+    pb_istream_t in = pb_istream_from_buffer(buf, len);
+    if (!pb_decode(&in, fleetpulse_v1_AdapterControl_fields, &c)) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    printf("[ble] AdapterControl: bus %s\n", bus_protocol_name(c.bus));
+    return bus_protocol_set(c.bus) == ESP_OK ? 0 : BLE_ATT_ERR_VALUE_NOT_ALLOWED;
+}
+
 static const struct ble_gatt_svc_def SERVICES[] = {
     {
         .type = BLE_GATT_SVC_TYPE_PRIMARY,
@@ -73,22 +91,22 @@ static const struct ble_gatt_svc_def SERVICES[] = {
                     .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
                     .val_handle = &s_h_vehicle,
                 },
+                {
+                    .uuid = &UUID_CONTROL.u,
+                    .access_cb = control_access,
+                    .flags = BLE_GATT_CHR_F_WRITE,
+                    .val_handle = &s_h_control,
+                },
                 {0},
             },
     },
     {0},
 };
 
+// Every subscribed link gets the current value (NimBLE reads it through vehicle_access).
 static void notify(void *arg) {
     (void)arg;
-    if (s_conn == BLE_HS_CONN_HANDLE_NONE || !s_subscribed) return;
-    uint8_t buf[fleetpulse_v1_VehicleData_size];
-    size_t len;
-    if (encode(buf, sizeof buf, &len) != 0) return;
-    struct os_mbuf *om = ble_hs_mbuf_from_flat(buf, len);
-    if (om == NULL) return;  // out of buffers: the next period sends a fresh value
-    int rc = ble_gatts_notify_custom(s_conn, s_h_vehicle, om);
-    if (rc != 0) ESP_LOGW(TAG, "notify: rc=%d", rc);
+    if (s_links > 0) ble_gatts_chr_updated(s_h_vehicle);
 }
 
 static void advertise(void) {
@@ -127,25 +145,24 @@ static int gap_event(struct ble_gap_event *event, void *arg) {
             advertise();
             return 0;
         }
-        s_conn = event->connect.conn_handle;
-        s_subscribed = false;
+        s_links++;
         struct ble_gap_conn_desc desc;
-        if (ble_gap_conn_find(s_conn, &desc) == 0) {
+        if (ble_gap_conn_find(event->connect.conn_handle, &desc) == 0) {
             const uint8_t *a = desc.peer_id_addr.val;
-            printf("[ble] module connected: %02X:%02X:%02X:%02X:%02X:%02X\n", a[5], a[4], a[3], a[2], a[1], a[0]);
+            printf("[ble] connected: %02X:%02X:%02X:%02X:%02X:%02X (%d link%s)\n", a[5], a[4], a[3], a[2], a[1],
+                   a[0], s_links, s_links == 1 ? "" : "s");
         }
+        if (s_links < CONFIG_BT_NIMBLE_MAX_CONNECTIONS) advertise();  // room for a service client
         return 0;
     case BLE_GAP_EVENT_DISCONNECT:
-        printf("[ble] module disconnected: reason 0x%x\n", event->disconnect.reason);
-        s_conn = BLE_HS_CONN_HANDLE_NONE;
-        s_subscribed = false;
-        advertise();
+        if (s_links > 0) s_links--;
+        printf("[ble] disconnected: reason 0x%x (%d link%s)\n", event->disconnect.reason, s_links,
+               s_links == 1 ? "" : "s");
+        if (!ble_gap_adv_active()) advertise();
         return 0;
     case BLE_GAP_EVENT_SUBSCRIBE:
-        if (event->subscribe.attr_handle == s_h_vehicle) {
-            s_subscribed = event->subscribe.cur_notify;
-            printf("[ble] VehicleData notifications %s\n", s_subscribed ? "on" : "off");
-        }
+        if (event->subscribe.attr_handle == s_h_vehicle)
+            printf("[ble] VehicleData notifications %s\n", event->subscribe.cur_notify ? "on" : "off");
         return 0;
     case BLE_GAP_EVENT_MTU:
         printf("[ble] MTU %d\n", event->mtu.value);
@@ -174,7 +191,7 @@ static void host_task(void *arg) {
     nimble_port_freertos_deinit();
 }
 
-bool ba_ble_linked(void) { return s_conn != BLE_HS_CONN_HANDLE_NONE; }
+bool ba_ble_linked(void) { return s_links > 0; }
 
 const char *ba_ble_name(void) { return s_name; }
 

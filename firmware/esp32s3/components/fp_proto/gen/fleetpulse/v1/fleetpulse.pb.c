@@ -12,6 +12,9 @@ PB_BIND(fleetpulse_v1_GpsFix, fleetpulse_v1_GpsFix, AUTO)
 PB_BIND(fleetpulse_v1_VehicleData, fleetpulse_v1_VehicleData, AUTO)
 
 
+PB_BIND(fleetpulse_v1_AdapterControl, fleetpulse_v1_AdapterControl, AUTO)
+
+
 PB_BIND(fleetpulse_v1_Summary, fleetpulse_v1_Summary, AUTO)
 
 

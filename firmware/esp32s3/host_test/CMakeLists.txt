@@ -63,3 +63,7 @@ fp_host_test(test_j1939req
 fp_host_test(test_ba_vehicle
     SOURCES test_ba_vehicle.c ${ADAPTER_COMPONENTS}/ba_vehicle/ba_vehicle.c
     INCLUDES ${ADAPTER_COMPONENTS}/ba_vehicle/include ${PROTO}/gen ${PROTO}/nanopb)
+
+fp_host_test(test_ba_obd2
+    SOURCES test_ba_obd2.c ${ADAPTER_COMPONENTS}/ba_obd2/ba_obd2.c ${ADAPTER_COMPONENTS}/ba_vehicle/ba_vehicle.c
+    INCLUDES ${ADAPTER_COMPONENTS}/ba_obd2/include ${ADAPTER_COMPONENTS}/ba_vehicle/include ${PROTO}/gen ${PROTO}/nanopb)

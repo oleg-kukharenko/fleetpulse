@@ -1,17 +1,19 @@
-# Board facts: ESP32-C3 CORE (LuatOS-type), 4 MB flash, console over the
-# native USB Serial/JTAG on the USB-C port. Settings that live in YAML are not set here.
-CONFIG_IDF_TARGET="esp32c3"
-CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
-CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# Board facts: ESP32-S3-DevKitC-1 N16R8 (16 MB quad flash; the octal PSRAM is
+# not used), console over the native USB Serial/JTAG ("USB" port).
+# Settings that live in YAML are not set here.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_FREERTOS_HZ=1000
 
-# BLE: NimBLE peripheral only — the module (S3) is the central. One link.
+# BLE: NimBLE peripheral only — the module (S3 block) is the central; a second
+# link for a phone / laptop service client (protocol switch, checks).
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 # CONFIG_BT_NIMBLE_ROLE_CENTRAL is not set
 # CONFIG_BT_NIMBLE_ROLE_OBSERVER is not set
-CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=2
 CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
 
 # BLE + Wi-Fi + web server do not fit the default 1 MB app partition.

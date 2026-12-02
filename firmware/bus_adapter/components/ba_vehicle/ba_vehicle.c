@@ -141,6 +141,17 @@ int ba_vehicle_feed(ba_vehicle_t *s, uint32_t id, bool extended, const uint8_t *
     return n;
 }
 
+void ba_vehicle_set(ba_vehicle_t *s, ba_value_id_t id, float value, int64_t now_ms) {
+    if (id < 0 || id >= BA_VALUE_COUNT) return;
+    set(s, id, value, now_ms);
+}
+
+void ba_vehicle_set_dtcs(ba_vehicle_t *s, uint8_t count, uint8_t lamps, int64_t now_ms) {
+    s->dtc_count = count;
+    s->dm1_lamps = lamps;
+    s->dm1_at_ms = now_ms;
+}
+
 static void put(const ba_vehicle_t *s, ba_value_id_t id, int64_t now_ms, uint32_t stale_ms, bool *has, float *v) {
     const ba_value_t *x = &s->v[id];
     *has = x->seen && now_ms - x->at_ms <= (int64_t)stale_ms;
@@ -149,8 +160,7 @@ static void put(const ba_vehicle_t *s, ba_value_id_t id, int64_t now_ms, uint32_
 
 void ba_vehicle_fill(const ba_vehicle_t *s, int64_t now_ms, uint32_t stale_ms, uint32_t counter_stale_ms,
                      fleetpulse_v1_VehicleData *out) {
-    out->bus = fleetpulse_v1_VehicleBus_J1939;
-    out->age_ms = s->newest_ms > 0 && now_ms >= s->newest_ms ? (uint32_t)(now_ms - s->newest_ms) : 0;
+    out->bus = s->bus;
     put(s, BA_ENGINE_RPM, now_ms, stale_ms, &out->has_engine_rpm, &out->engine_rpm);
     put(s, BA_SPEED_KMH, now_ms, stale_ms, &out->has_speed_kmh, &out->speed_kmh);
     put(s, BA_COOLANT_C, now_ms, stale_ms, &out->has_coolant_c, &out->coolant_c);
@@ -158,6 +168,7 @@ void ba_vehicle_fill(const ba_vehicle_t *s, int64_t now_ms, uint32_t stale_ms, u
     put(s, BA_ENGINE_HOURS, now_ms, counter_stale_ms, &out->has_engine_hours, &out->engine_hours);
     put(s, BA_FUEL_USED_L, now_ms, counter_stale_ms, &out->has_fuel_used_l, &out->fuel_used_l);
     put(s, BA_ODOMETER_KM, now_ms, counter_stale_ms, &out->has_odometer_km, &out->odometer_km);
+    put(s, BA_FUEL_LEVEL_PCT, now_ms, stale_ms, &out->has_fuel_level_pct, &out->fuel_level_pct);
     bool dm1_fresh = s->dm1_at_ms != 0 && now_ms - s->dm1_at_ms <= (int64_t)counter_stale_ms;
     out->active_dtcs = dm1_fresh ? s->dtc_count : 0;
     out->dm1_lamps = dm1_fresh ? s->dm1_lamps : 0;

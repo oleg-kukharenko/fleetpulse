@@ -18,6 +18,22 @@ export interface Summary {
   ignition: boolean;
   calibrated: boolean;
   demo_mode: boolean;
+  bus?: Bus;
+}
+
+/** Vehicle bus data from the bus adapter (J1939); only the values the bus reported. */
+export interface Bus {
+  engine_rpm?: number;
+  speed_kmh?: number;
+  coolant_c?: number;
+  fuel_rate_lph?: number;
+  engine_hours?: number;
+  fuel_used_l?: number;
+  odometer_km?: number;
+  frames_per_s?: number;
+  active_dtcs?: number;
+  dm1_lamps?: number;
+  vin?: string;
 }
 
 export interface FleetEvent {
@@ -40,6 +56,8 @@ export interface Vehicle {
   last_seen_at?: string;
   trip_state?: string;
   position?: { lat: number; lon: number; speed_mps?: number; simulated: boolean };
+  vin?: string;
+  bus?: Bus;
 }
 
 export interface Alert {

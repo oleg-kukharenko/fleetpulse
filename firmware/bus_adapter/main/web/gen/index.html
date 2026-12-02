@@ -104,13 +104,13 @@ async function tick() {
       return `<div class="tile"><div class="k">${label}</div><div class="v${v === null ? " na" : ""}">${v === null ? "—" : v.toFixed(digits)} <small>${unit}</small></div></div>`;
     }).join("");
     $("bus").innerHTML = kv([
-      ["Controller", s.bus.backend.toUpperCase()], ["Bitrate", `${s.bus.bitrate / 1000} kbit/s`],
+      ["Bitrate", `${s.bus.bitrate / 1000} kbit/s`],
       ["Mode", s.bus.listen_only ? "listen-only" : "normal"], ["Frames/s", s.bus.frames_per_s],
       ["Frames total", s.bus.frames_total], ["Receive errors", s.bus.rec],
-      ["Error flags", "0x" + s.bus.eflg.toString(16).padStart(2, "0").toUpperCase()],
-      ["Malformed frames", s.bus.message_errors ? `seen (${s.bus.message_errors} periods)` : "none"],
+      ["Controller", s.bus.running ? "on the bus" : "NOT RUNNING"],
+      ["Bus errors", s.bus.message_errors ? `seen (${s.bus.message_errors} periods)` : "none"],
       ["Lost frames", s.bus.rx_overflows ? `${s.bus.rx_overflows} periods` : "none"],
-      ["Values age", s.vehicle.age_ms ? `${(s.vehicle.age_ms / 1000).toFixed(1)} s` : "—"],
+      ["Protocol", s.bus.protocol], ["Fuel level", s.vehicle.fuel_level_pct === null ? "—" : `${s.vehicle.fuel_level_pct.toFixed(0)} %`],
       ["VIN", s.vehicle.vin || "—"],
       ["Active codes (DM1)", s.vehicle.dtcs.length ? s.vehicle.dtcs.map((d) => `SPN ${d.spn} FMI ${d.fmi}`).join(", ") : "none"],
       ["Lamps", LAMPS.filter(([, sh]) => ((s.vehicle.dm1_lamps >> sh) & 3) === 1).map(([n]) => n).join(", ") || "off"],

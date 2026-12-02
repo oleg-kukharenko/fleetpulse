@@ -108,6 +108,7 @@ const CommandType$json = {
     {'1': 'CMD_SET_DRIVER', '2': 9},
     {'1': 'CMD_SET_THRESHOLDS', '2': 10},
     {'1': 'CMD_SET_GPS_RATE', '2': 11},
+    {'1': 'CMD_SET_VEHICLE_BUS', '2': 12},
   ],
 };
 
@@ -117,8 +118,8 @@ final $typed_data.Uint8List commandTypeDescriptor = $convert.base64Decode(
     'oHQ01EX0FDSxACEhcKE0NNRF9DQUxJQlJBVEVfTEVWRUwQAxIZChVDTURfQ0FMSUJSQVRFX0ZP'
     'UldBUkQQBBITCg9DTURfSUdOSVRJT05fT04QBRIUChBDTURfSUdOSVRJT05fT0ZGEAYSFAoQQ0'
     '1EX0lOSkVDVF9FVkVOVBAHEhoKFkNNRF9TRVRfU1VNTUFSWV9QRVJJT0QQCBISCg5DTURfU0VU'
-    'X0RSSVZFUhAJEhYKEkNNRF9TRVRfVEhSRVNIT0xEUxAKEhQKEENNRF9TRVRfR1BTX1JBVEUQCw'
-    '==');
+    'X0RSSVZFUhAJEhYKEkNNRF9TRVRfVEhSRVNIT0xEUxAKEhQKEENNRF9TRVRfR1BTX1JBVEUQCx'
+    'IXChNDTURfU0VUX1ZFSElDTEVfQlVTEAw=');
 
 @$core.Deprecated('Use vehicleBusDescriptor instead')
 const VehicleBus$json = {
@@ -187,7 +188,6 @@ const VehicleData$json = {
       '6': '.fleetpulse.v1.VehicleBus',
       '10': 'bus'
     },
-    {'1': 'age_ms', '3': 2, '4': 1, '5': 13, '10': 'ageMs'},
     {
       '1': 'engine_rpm',
       '3': 3,
@@ -257,6 +257,15 @@ const VehicleData$json = {
     {'1': 'vin', '3': 13, '4': 1, '5': 9, '10': 'vin'},
     {'1': 'active_dtcs', '3': 14, '4': 1, '5': 13, '10': 'activeDtcs'},
     {'1': 'dm1_lamps', '3': 15, '4': 1, '5': 13, '10': 'dm1Lamps'},
+    {
+      '1': 'fuel_level_pct',
+      '3': 16,
+      '4': 1,
+      '5': 2,
+      '9': 7,
+      '10': 'fuelLevelPct',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_engine_rpm'},
@@ -266,23 +275,49 @@ const VehicleData$json = {
     {'1': '_engine_hours'},
     {'1': '_fuel_used_l'},
     {'1': '_odometer_km'},
+    {'1': '_fuel_level_pct'},
   ],
+  '9': [
+    {'1': 2, '2': 3},
+  ],
+  '10': ['age_ms'],
 };
 
 /// Descriptor for `VehicleData`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List vehicleDataDescriptor = $convert.base64Decode(
     'CgtWZWhpY2xlRGF0YRIrCgNidXMYASABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdXNSA2'
-    'J1cxIVCgZhZ2VfbXMYAiABKA1SBWFnZU1zEiIKCmVuZ2luZV9ycG0YAyABKAJIAFIJZW5naW5l'
-    'UnBtiAEBEiAKCXNwZWVkX2ttaBgEIAEoAkgBUghzcGVlZEttaIgBARIgCgljb29sYW50X2MYBS'
-    'ABKAJIAlIIY29vbGFudEOIAQESJwoNZnVlbF9yYXRlX2xwaBgGIAEoAkgDUgtmdWVsUmF0ZUxw'
-    'aIgBARImCgxlbmdpbmVfaG91cnMYByABKAJIBFILZW5naW5lSG91cnOIAQESIwoLZnVlbF91c2'
-    'VkX2wYCCABKAJIBVIJZnVlbFVzZWRMiAEBEiQKC29kb21ldGVyX2ttGAkgASgCSAZSCm9kb21l'
-    'dGVyS22IAQESIAoMZnJhbWVzX3Blcl9zGAogASgNUgpmcmFtZXNQZXJTEhsKCXJ4X2Vycm9ycx'
-    'gLIAEoDVIIcnhFcnJvcnMSHwoLbGlzdGVuX29ubHkYDCABKAhSCmxpc3Rlbk9ubHkSEAoDdmlu'
-    'GA0gASgJUgN2aW4SHwoLYWN0aXZlX2R0Y3MYDiABKA1SCmFjdGl2ZUR0Y3MSGwoJZG0xX2xhbX'
-    'BzGA8gASgNUghkbTFMYW1wc0INCgtfZW5naW5lX3JwbUIMCgpfc3BlZWRfa21oQgwKCl9jb29s'
-    'YW50X2NCEAoOX2Z1ZWxfcmF0ZV9scGhCDwoNX2VuZ2luZV9ob3Vyc0IOCgxfZnVlbF91c2VkX2'
-    'xCDgoMX29kb21ldGVyX2tt');
+    'J1cxIiCgplbmdpbmVfcnBtGAMgASgCSABSCWVuZ2luZVJwbYgBARIgCglzcGVlZF9rbWgYBCAB'
+    'KAJIAVIIc3BlZWRLbWiIAQESIAoJY29vbGFudF9jGAUgASgCSAJSCGNvb2xhbnRDiAEBEicKDW'
+    'Z1ZWxfcmF0ZV9scGgYBiABKAJIA1ILZnVlbFJhdGVMcGiIAQESJgoMZW5naW5lX2hvdXJzGAcg'
+    'ASgCSARSC2VuZ2luZUhvdXJziAEBEiMKC2Z1ZWxfdXNlZF9sGAggASgCSAVSCWZ1ZWxVc2VkTI'
+    'gBARIkCgtvZG9tZXRlcl9rbRgJIAEoAkgGUgpvZG9tZXRlckttiAEBEiAKDGZyYW1lc19wZXJf'
+    'cxgKIAEoDVIKZnJhbWVzUGVyUxIbCglyeF9lcnJvcnMYCyABKA1SCHJ4RXJyb3JzEh8KC2xpc3'
+    'Rlbl9vbmx5GAwgASgIUgpsaXN0ZW5Pbmx5EhAKA3ZpbhgNIAEoCVIDdmluEh8KC2FjdGl2ZV9k'
+    'dGNzGA4gASgNUgphY3RpdmVEdGNzEhsKCWRtMV9sYW1wcxgPIAEoDVIIZG0xTGFtcHMSKQoOZn'
+    'VlbF9sZXZlbF9wY3QYECABKAJIB1IMZnVlbExldmVsUGN0iAEBQg0KC19lbmdpbmVfcnBtQgwK'
+    'Cl9zcGVlZF9rbWhCDAoKX2Nvb2xhbnRfY0IQCg5fZnVlbF9yYXRlX2xwaEIPCg1fZW5naW5lX2'
+    'hvdXJzQg4KDF9mdWVsX3VzZWRfbEIOCgxfb2RvbWV0ZXJfa21CEQoPX2Z1ZWxfbGV2ZWxfcGN0'
+    'SgQIAhADUgZhZ2VfbXM=');
+
+@$core.Deprecated('Use adapterControlDescriptor instead')
+const AdapterControl$json = {
+  '1': 'AdapterControl',
+  '2': [
+    {
+      '1': 'bus',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.fleetpulse.v1.VehicleBus',
+      '10': 'bus'
+    },
+  ],
+};
+
+/// Descriptor for `AdapterControl`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List adapterControlDescriptor = $convert.base64Decode(
+    'Cg5BZGFwdGVyQ29udHJvbBIrCgNidXMYASABKA4yGS5mbGVldHB1bHNlLnYxLlZlaGljbGVCdX'
+    'NSA2J1cw==');
 
 @$core.Deprecated('Use summaryDescriptor instead')
 const Summary$json = {
@@ -501,6 +536,14 @@ const Command$json = {
     },
     {'1': 'period_ms', '3': 7, '4': 1, '5': 13, '10': 'periodMs'},
     {'1': 'driver_ref', '3': 8, '4': 1, '5': 9, '10': 'driverRef'},
+    {
+      '1': 'vehicle_bus',
+      '3': 9,
+      '4': 1,
+      '5': 14,
+      '6': '.fleetpulse.v1.VehicleBus',
+      '10': 'vehicleBus'
+    },
   ],
 };
 
@@ -511,7 +554,8 @@ final $typed_data.Uint8List commandDescriptor = $convert.base64Decode(
     'bnRzVXBUbxImCg9zdW1tYXJpZXNfdXBfdG8YBCABKA1SDXN1bW1hcmllc1VwVG8SEgoEYXhpcx'
     'gFIAEoCVIEYXhpcxI3CgpldmVudF90eXBlGAYgASgOMhguZmxlZXRwdWxzZS52MS5FdmVudFR5'
     'cGVSCWV2ZW50VHlwZRIbCglwZXJpb2RfbXMYByABKA1SCHBlcmlvZE1zEh0KCmRyaXZlcl9yZW'
-    'YYCCABKAlSCWRyaXZlclJlZg==');
+    'YYCCABKAlSCWRyaXZlclJlZhI6Cgt2ZWhpY2xlX2J1cxgJIAEoDjIZLmZsZWV0cHVsc2UudjEu'
+    'VmVoaWNsZUJ1c1IKdmVoaWNsZUJ1cw==');
 
 @$core.Deprecated('Use commandResultDescriptor instead')
 const CommandResult$json = {
