@@ -254,6 +254,9 @@ const VehicleData$json = {
     {'1': 'frames_per_s', '3': 10, '4': 1, '5': 13, '10': 'framesPerS'},
     {'1': 'rx_errors', '3': 11, '4': 1, '5': 13, '10': 'rxErrors'},
     {'1': 'listen_only', '3': 12, '4': 1, '5': 8, '10': 'listenOnly'},
+    {'1': 'vin', '3': 13, '4': 1, '5': 9, '10': 'vin'},
+    {'1': 'active_dtcs', '3': 14, '4': 1, '5': 13, '10': 'activeDtcs'},
+    {'1': 'dm1_lamps', '3': 15, '4': 1, '5': 13, '10': 'dm1Lamps'},
   ],
   '8': [
     {'1': '_engine_rpm'},
@@ -275,9 +278,11 @@ final $typed_data.Uint8List vehicleDataDescriptor = $convert.base64Decode(
     'aIgBARImCgxlbmdpbmVfaG91cnMYByABKAJIBFILZW5naW5lSG91cnOIAQESIwoLZnVlbF91c2'
     'VkX2wYCCABKAJIBVIJZnVlbFVzZWRMiAEBEiQKC29kb21ldGVyX2ttGAkgASgCSAZSCm9kb21l'
     'dGVyS22IAQESIAoMZnJhbWVzX3Blcl9zGAogASgNUgpmcmFtZXNQZXJTEhsKCXJ4X2Vycm9ycx'
-    'gLIAEoDVIIcnhFcnJvcnMSHwoLbGlzdGVuX29ubHkYDCABKAhSCmxpc3Rlbk9ubHlCDQoLX2Vu'
-    'Z2luZV9ycG1CDAoKX3NwZWVkX2ttaEIMCgpfY29vbGFudF9jQhAKDl9mdWVsX3JhdGVfbHBoQg'
-    '8KDV9lbmdpbmVfaG91cnNCDgoMX2Z1ZWxfdXNlZF9sQg4KDF9vZG9tZXRlcl9rbQ==');
+    'gLIAEoDVIIcnhFcnJvcnMSHwoLbGlzdGVuX29ubHkYDCABKAhSCmxpc3Rlbk9ubHkSEAoDdmlu'
+    'GA0gASgJUgN2aW4SHwoLYWN0aXZlX2R0Y3MYDiABKA1SCmFjdGl2ZUR0Y3MSGwoJZG0xX2xhbX'
+    'BzGA8gASgNUghkbTFMYW1wc0INCgtfZW5naW5lX3JwbUIMCgpfc3BlZWRfa21oQgwKCl9jb29s'
+    'YW50X2NCEAoOX2Z1ZWxfcmF0ZV9scGhCDwoNX2VuZ2luZV9ob3Vyc0IOCgxfZnVlbF91c2VkX2'
+    'xCDgoMX29kb21ldGVyX2tt');
 
 @$core.Deprecated('Use summaryDescriptor instead')
 const Summary$json = {

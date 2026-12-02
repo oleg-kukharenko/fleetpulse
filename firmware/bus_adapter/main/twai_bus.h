@@ -17,3 +17,8 @@ typedef struct {
 esp_err_t twai_bus_start(void);
 bool twai_bus_receive(mcp2515_frame_t *out, uint32_t wait_ms);
 void twai_bus_status(twai_bus_status_t *out);
+
+// The controller's mode follows config requests.enabled.
+bool twai_bus_listen_only(void);
+// requests_send_fn: one extended frame (normal mode only).
+int twai_bus_send(void *arg, uint32_t can_id, const uint8_t *data, uint8_t len);

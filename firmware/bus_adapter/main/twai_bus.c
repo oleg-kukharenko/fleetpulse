@@ -1,5 +1,6 @@
 // Backend "twai": the C3's built-in CAN controller + a 3.3 V transceiver
-// module (SN65HVD230) on gpio.twai_tx / gpio.twai_rx, listen-only.
+// module (SN65HVD230) on gpio.twai_tx / gpio.twai_rx. Listen-only, or
+// normal mode while J1939 requests are enabled (config requests.enabled).
 #include "twai_bus.h"
 
 #include <string.h>
@@ -14,7 +15,8 @@
 static const char *TAG = "twai";
 
 esp_err_t twai_bus_start(void) {
-    twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT(CFG(GPIO_TWAI_TX), CFG(GPIO_TWAI_RX), TWAI_MODE_LISTEN_ONLY);
+    twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT(CFG(GPIO_TWAI_TX), CFG(GPIO_TWAI_RX),
+                                                          twai_bus_listen_only() ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
     g.rx_queue_len = CFG(TWAI_RX_QUEUE_LEN);
     int tseg2 = (int)(TQ_PER_BIT * (100.0f - CFG(CAN_SAMPLE_POINT_PCT)) / 100.0f + 0.5f);
     if (tseg2 < 2) tseg2 = 2;
@@ -51,4 +53,14 @@ void twai_bus_status(twai_bus_status_t *out) {
     out->bus_errors = s.bus_error_count;
     out->rx_missed = s.rx_missed_count + s.rx_overrun_count;
     out->running = s.state == TWAI_STATE_RUNNING;
+}
+
+bool twai_bus_listen_only(void) { return !BA_CFG_BUS_ADAPTER_REQUESTS_ENABLED; }
+
+int twai_bus_send(void *arg, uint32_t can_id, const uint8_t *data, uint8_t len) {
+    (void)arg;
+    if (twai_bus_listen_only() || len > 8) return -1;
+    twai_message_t m = {.identifier = can_id, .extd = 1, .data_length_code = len};
+    memcpy(m.data, data, len);
+    return twai_transmit(&m, pdMS_TO_TICKS(CFG(REQUESTS_TICK_MS))) == ESP_OK ? 0 : -1;
 }

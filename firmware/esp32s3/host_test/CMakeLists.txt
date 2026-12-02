@@ -52,3 +52,14 @@ fp_host_test(test_trip
 fp_host_test(test_ring
     SOURCES test_ring.c ${COMPONENTS}/fp_outbox/ring.c
     INCLUDES ${COMPONENTS}/fp_outbox/include)
+
+# Bus adapter (firmware/bus_adapter): J1939 request library, copied with its
+# tests from the owner's BLE project (components/ba_j1939req/README.md).
+set(ADAPTER_COMPONENTS ${CMAKE_CURRENT_LIST_DIR}/../../bus_adapter/components)
+fp_host_test(test_j1939req
+    SOURCES test_j1939req.c ${ADAPTER_COMPONENTS}/ba_j1939req/j1939req.c
+    INCLUDES ${ADAPTER_COMPONENTS}/ba_j1939req/include)
+
+fp_host_test(test_ba_vehicle
+    SOURCES test_ba_vehicle.c ${ADAPTER_COMPONENTS}/ba_vehicle/ba_vehicle.c
+    INCLUDES ${ADAPTER_COMPONENTS}/ba_vehicle/include ${PROTO}/gen ${PROTO}/nanopb)

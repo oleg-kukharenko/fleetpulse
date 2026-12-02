@@ -27,6 +27,18 @@ twai:                    # backend twai
   rx_queue_len: 32
   receive_wait_ms: 10    # one receive call; the stats period is checked in between
 
+requests:                # J1939 requests, PGN 59904 (owner's permission 2026-12-02). Needs the
+                         # controller in normal mode: the adapter then ACKs frames on the bus,
+                         # and sends only requests and transport-protocol replies (CTS, EndOfMsgAck)
+  enabled: true
+  source_address: 0xF9          # off-board diagnostic-service tool #1
+  destination_address: 0x00     # engine ECU
+  pgns: [65253, 65260, 65259, 65242, 65227]   # engine hours, VIN, component ID, software ID, DM2
+  min_interval_ms: 60000        # per PGN
+  first_delay_ms: 3000          # after start: let the bus be seen first
+  tick_ms: 20                   # request timers
+  counter_valid_ms: 150000      # engine hours, fuel used, odometer, DM1: kept this long (2.5 request intervals)
+
 mcp2515:
   reset_wait_ms: 10      # oscillator start-up after RESET
   mode_timeout_ms: 50    # REQOP -> OPMOD

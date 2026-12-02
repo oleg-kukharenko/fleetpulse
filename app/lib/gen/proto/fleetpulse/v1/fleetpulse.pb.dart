@@ -178,6 +178,9 @@ class VehicleData extends $pb.GeneratedMessage {
     $core.int? framesPerS,
     $core.int? rxErrors,
     $core.bool? listenOnly,
+    $core.String? vin,
+    $core.int? activeDtcs,
+    $core.int? dm1Lamps,
   }) {
     final result = VehicleData._();
     if (bus != null) result.bus = bus;
@@ -192,6 +195,9 @@ class VehicleData extends $pb.GeneratedMessage {
     if (framesPerS != null) result.framesPerS = framesPerS;
     if (rxErrors != null) result.rxErrors = rxErrors;
     if (listenOnly != null) result.listenOnly = listenOnly;
+    if (vin != null) result.vin = vin;
+    if (activeDtcs != null) result.activeDtcs = activeDtcs;
+    if (dm1Lamps != null) result.dm1Lamps = dm1Lamps;
     return result;
   }
 
@@ -222,6 +228,10 @@ class VehicleData extends $pb.GeneratedMessage {
         fieldType: $pb.PbFieldType.OU3)
     ..aI(11, _omitFieldNames ? '' : 'rxErrors', fieldType: $pb.PbFieldType.OU3)
     ..aOB(12, _omitFieldNames ? '' : 'listenOnly')
+    ..aOS(13, _omitFieldNames ? '' : 'vin')
+    ..aI(14, _omitFieldNames ? '' : 'activeDtcs',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(15, _omitFieldNames ? '' : 'dm1Lamps', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -353,6 +363,33 @@ class VehicleData extends $pb.GeneratedMessage {
   $core.bool hasListenOnly() => $_has(11);
   @$pb.TagNumber(12)
   void clearListenOnly() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.String get vin => $_getSZ(12);
+  @$pb.TagNumber(13)
+  set vin($core.String value) => $_setString(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasVin() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearVin() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.int get activeDtcs => $_getIZ(13);
+  @$pb.TagNumber(14)
+  set activeDtcs($core.int value) => $_setUnsignedInt32(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasActiveDtcs() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearActiveDtcs() => $_clearField(14);
+
+  @$pb.TagNumber(15)
+  $core.int get dm1Lamps => $_getIZ(14);
+  @$pb.TagNumber(15)
+  set dm1Lamps($core.int value) => $_setUnsignedInt32(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasDm1Lamps() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearDm1Lamps() => $_clearField(15);
 }
 
 class Summary extends $pb.GeneratedMessage {

@@ -5,6 +5,9 @@ fleetpulse.v1.DeviceInfo.firmware_version  max_size:24
 fleetpulse.v1.DeviceInfo.build_date        max_size:24
 fleetpulse.v1.DeviceInfo.forward_axis      max_size:4
 fleetpulse.v1.Event.reason                 max_size:16
+fleetpulse.v1.VehicleData.vin              max_size:18
+fleetpulse.v1.VehicleData.active_dtcs      int_size:IS_8
+fleetpulse.v1.VehicleData.dm1_lamps        int_size:IS_8
 fleetpulse.v1.Command.axis                 max_size:4
 fleetpulse.v1.Command.driver_ref           max_size:17
 fleetpulse.v1.CommandResult.message        max_size:48

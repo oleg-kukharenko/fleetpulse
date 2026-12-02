@@ -3,3 +3,4 @@
 rules:
   - unique: [gpio.spi_sck, gpio.spi_mosi, gpio.spi_miso, gpio.spi_cs, gpio.mcp_int, gpio.twai_tx, gpio.twai_rx]
   - lt: [selftest.int_timeout_ms, selftest.stats_period_ms]
+  - lt: [requests.min_interval_ms, requests.counter_valid_ms]

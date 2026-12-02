@@ -15,6 +15,7 @@
 #include "ba_config_gen.h"
 #include "ble.h"
 #include "status.h"
+#include "requests.h"
 #include "twai_bus.h"
 #include "web.h"
 #include "wifi.h"
@@ -68,7 +69,7 @@ static void print_vehicle(void) {
     fleetpulse_v1_VehicleData v;
     status_vehicle(&v);
     if (!(v.has_engine_rpm || v.has_speed_kmh || v.has_coolant_c || v.has_fuel_rate_lph || v.has_engine_hours ||
-          v.has_fuel_used_l || v.has_odometer_km))
+          v.has_fuel_used_l || v.has_odometer_km || v.active_dtcs))
         return;
     char line[200];
     int n = snprintf(line, sizeof line, "[veh]");
@@ -83,6 +84,9 @@ static void print_vehicle(void) {
     VAL(v.has_fuel_used_l, v.fuel_used_l, "%.0f L", "used")
     VAL(v.has_odometer_km, v.odometer_km, "%.1f km", "odo")
 #undef VAL
+    if (v.active_dtcs) n += snprintf(line + n, sizeof line - (size_t)n, "  DM1 %u codes, lamps %02X",
+                                     (unsigned)v.active_dtcs, (unsigned)v.dm1_lamps);
+    if (n >= (int)sizeof line) n = sizeof line - 1;
     printf("%s\n", line);
 }
 
@@ -259,9 +263,16 @@ static void monitor(void) {
 static void twai_monitor(void) {
     esp_err_t err = twai_bus_start();
     status_selftest(err == ESP_OK, err == ESP_OK ? 0 : 1);
-    printf("\n=== TWAI listen-only monitor, %d kbit/s, TX GPIO%d RX GPIO%d (%s) ===\n", CFG(CAN_BITRATE_BPS) / 1000,
-           CFG(GPIO_TWAI_TX), CFG(GPIO_TWAI_RX), err == ESP_OK ? "never acknowledges or sends" : esp_err_to_name(err));
+    status_listen_only(twai_bus_listen_only());
+    printf("\n=== TWAI %s monitor, %d kbit/s, TX GPIO%d RX GPIO%d (%s) ===\n",
+           twai_bus_listen_only() ? "listen-only" : "normal-mode", CFG(CAN_BITRATE_BPS) / 1000, CFG(GPIO_TWAI_TX),
+           CFG(GPIO_TWAI_RX),
+           err != ESP_OK              ? esp_err_to_name(err)
+           : twai_bus_listen_only()   ? "never acknowledges or sends"
+                                      : "ACKs frames; sends J1939 requests only");
     if (err != ESP_OK) return;
+    requests_init(twai_bus_send, NULL, status_now_ms());
+    TickType_t last_tick = xTaskGetTickCount();
     uint32_t total = 0, in_period = 0, shown = 0;
     twai_bus_status_t prev = {0};
     TickType_t period_start = xTaskGetTickCount();
@@ -269,6 +280,7 @@ static void twai_monitor(void) {
         mcp2515_frame_t f;
         if (twai_bus_receive(&f, CFG(TWAI_RECEIVE_WAIT_MS))) {
             status_frame(&f);
+            if (f.extended) requests_on_frame(f.id, f.data, f.dlc, status_now_ms());
             total++;
             in_period++;
             if (shown < CFG(SELFTEST_FRAMES_SHOWN_PER_PERIOD)) {
@@ -277,6 +289,10 @@ static void twai_monitor(void) {
             }
         }
         TickType_t now = xTaskGetTickCount();
+        if (now - last_tick >= pdMS_TO_TICKS(CFG(REQUESTS_TICK_MS))) {
+            requests_tick(status_now_ms());
+            last_tick = now;
+        }
         if (now - period_start < pdMS_TO_TICKS(CFG(SELFTEST_STATS_PERIOD_MS))) continue;
         twai_bus_status_t st;
         twai_bus_status(&st);
@@ -299,6 +315,7 @@ static void twai_monitor(void) {
 }
 
 static void mcp2515_backend(void) {
+    status_listen_only(true);  // the MCP2515 backend only listens
     gpio_config_t io = {
         .pin_bit_mask = 1ULL << CFG(GPIO_MCP_INT),
         .mode = GPIO_MODE_INPUT,

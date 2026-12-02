@@ -66,11 +66,17 @@ static esp_err_t page(httpd_req_t *req) {
 }
 
 static esp_err_t api_status(httpd_req_t *req) {
-    enum { CAP = 2048 };
+    enum { CAP = 3072 };
     buf_t b = {.p = malloc(CAP), .cap = CAP};
-    if (b.p == NULL) return httpd_resp_send_500(req);
-    ba_status_t st;
-    status_copy(&st);
+    ba_status_t *stp = malloc(sizeof *stp);
+    if (b.p == NULL || stp == NULL) {
+        free(b.p);
+        free(stp);
+        return httpd_resp_send_500(req);
+    }
+    status_copy(stp);
+    const ba_status_t st = *stp;
+    free(stp);
     fleetpulse_v1_VehicleData v;
     status_vehicle(&v);
     ba_wifi_info_t w;
@@ -90,10 +96,11 @@ static esp_err_t api_status(httpd_req_t *req) {
     put(&b, ",\"ip\":\"%s\",\"rssi\":%d,\"ap_ssid\":", w.ip, w.rssi);
     put_str(&b, w.ap_ssid);
     put(&b, ",\"ap_ip\":\"%s\",\"host\":\"%s\"},", w.ap_ip, w.host);
-    put(&b, "\"bus\":{\"backend\":\"%s\",\"bitrate\":%d,\"listen_only\":true,\"frames_total\":%" PRIu32
+    put(&b, "\"bus\":{\"backend\":\"%s\",\"bitrate\":%d,\"listen_only\":%s,\"frames_total\":%" PRIu32
             ",\"frames_per_s\":%" PRIu32 ",\"rec\":%u,\"eflg\":%u,\"opmode\":%u,\"message_errors\":%" PRIu32
             ",\"rx_overflows\":%" PRIu32 "},",
-        BA_CFG_BUS_ADAPTER_CAN_BACKEND, BA_CFG_BUS_ADAPTER_CAN_BITRATE_BPS, st.frames_total, st.frames_per_s, st.rec,
+        BA_CFG_BUS_ADAPTER_CAN_BACKEND, BA_CFG_BUS_ADAPTER_CAN_BITRATE_BPS, st.listen_only ? "true" : "false",
+        st.frames_total, st.frames_per_s, st.rec,
         st.eflg, st.opmode, st.message_errors, st.rx_overflows);
     put(&b, "\"vehicle\":{");
     put_num(&b, "engine_rpm", v.has_engine_rpm, v.engine_rpm);
@@ -103,7 +110,24 @@ static esp_err_t api_status(httpd_req_t *req) {
     put_num(&b, "engine_hours", v.has_engine_hours, v.engine_hours);
     put_num(&b, "fuel_used_l", v.has_fuel_used_l, v.fuel_used_l);
     put_num(&b, "odometer_km", v.has_odometer_km, v.odometer_km);
-    put(&b, "\"age_ms\":%" PRIu32 "}}", v.age_ms);
+    put(&b, "\"age_ms\":%" PRIu32 ",\"vin\":", v.age_ms);
+    put_str(&b, st.vin);
+    put(&b, ",\"dm1_lamps\":%u,\"dtcs\":[", (unsigned)v.dm1_lamps);
+    ba_dtc_t dtc[BA_DTC_KEPT];
+    int nd = v.active_dtcs ? status_dtcs(dtc, BA_DTC_KEPT) : 0;
+    for (int i = 0; i < nd; i++)
+        put(&b, "%s{\"spn\":%" PRIu32 ",\"fmi\":%u,\"oc\":%u}", i ? "," : "", dtc[i].spn, dtc[i].fmi, dtc[i].oc);
+    put(&b, "]},\"requests\":[");
+    int64_t now = status_now_ms();
+    for (int i = 0; i < BA_REQ_KEPT; i++) {
+        const ba_req_rec_t *r = &st.requests[i];
+        put(&b, "%s{\"pgn\":%" PRIu32 ",\"result\":", i ? "," : "", r->pgn);
+        put_str(&b, r->result ? r->result : "");
+        put(&b, ",\"ago_ms\":%" PRId64 ",\"text\":", r->result ? now - r->at_ms : -1);
+        put_str(&b, r->text);
+        put(&b, "}");
+    }
+    put(&b, "]}");
     esp_err_t err = send_json(req, &b);
     free(b.p);
     return err;

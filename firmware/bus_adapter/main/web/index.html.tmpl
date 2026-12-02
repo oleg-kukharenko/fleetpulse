@@ -56,6 +56,10 @@ button.ghost { background: var(--tile); color: var(--text2); }
     <div class="kv" id="bus"></div>
   </section>
   <section class="card">
+    <h2>Requests (J1939 PGN 59904)</h2>
+    <table><thead><tr><th>PGN</th><th>What</th><th>Result</th><th>Answer</th><th>Age</th></tr></thead><tbody id="requests"></tbody></table>
+  </section>
+  <section class="card">
     <h2>Last frames</h2>
     <table><thead><tr><th>Age</th><th>ID</th><th>PGN</th><th>SA</th><th>Data</th></tr></thead><tbody id="frames"></tbody></table>
     <div class="empty" id="noframes">No frames yet: check CAN H/L, the bus bitrate and that the bus is active.</div>
@@ -77,6 +81,9 @@ const VALUES = [
   ["fuel_rate_lph", "Fuel rate", "L/h", 1], ["engine_hours", "Engine hours", "h", 1],
   ["fuel_used_l", "Fuel used", "L", 0], ["odometer_km", "Odometer", "km", 1],
 ];
+const PGN_NAMES = { 65253: "Engine hours", 65260: "VIN", 65259: "Component ID", 65242: "Software ID",
+  64965: "ECU ID", 65248: "Distance", 65217: "Distance (high res)", 65257: "Fuel consumption", 65226: "DM1", 65227: "DM2" };
+const LAMPS = [["malfunction (MIL)", 6], ["red stop", 4], ["amber warning", 2], ["protect", 0]];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const chip = (id, text, ok) => { const e = $(id); e.textContent = text; e.className = "chip " + (ok ? "ok" : "bad"); };
@@ -104,7 +111,11 @@ async function tick() {
       ["Malformed frames", s.bus.message_errors ? `seen (${s.bus.message_errors} periods)` : "none"],
       ["Lost frames", s.bus.rx_overflows ? `${s.bus.rx_overflows} periods` : "none"],
       ["Values age", s.vehicle.age_ms ? `${(s.vehicle.age_ms / 1000).toFixed(1)} s` : "—"],
+      ["VIN", s.vehicle.vin || "—"],
+      ["Active codes (DM1)", s.vehicle.dtcs.length ? s.vehicle.dtcs.map((d) => `SPN ${d.spn} FMI ${d.fmi}`).join(", ") : "none"],
+      ["Lamps", LAMPS.filter(([, sh]) => ((s.vehicle.dm1_lamps >> sh) & 3) === 1).map(([n]) => n).join(", ") || "off"],
     ]);
+    $("requests").innerHTML = s.requests.map((r) => `<tr><td>${r.pgn}</td><td>${PGN_NAMES[r.pgn] ?? ""}</td><td>${esc(r.result || "waiting")}</td><td>${esc(r.text)}</td><td>${r.ago_ms < 0 ? "—" : (r.ago_ms / 1000).toFixed(0) + " s"}</td></tr>`).join("");
     $("wifi").innerHTML = kv([
       ["Mode", s.wifi.mode], ["Network", s.wifi.configured ? s.wifi.ssid : "not set"],
       ["Address", s.wifi.ip || s.wifi.ap_ip || "—"], ["Signal", s.wifi.connected ? `${s.wifi.rssi} dBm` : "—"],

@@ -571,6 +571,9 @@ type VehicleData struct {
 	FramesPerS    uint32                 `protobuf:"varint,10,opt,name=frames_per_s,json=framesPerS,proto3" json:"frames_per_s,omitempty"`          // bus load seen by the adapter
 	RxErrors      uint32                 `protobuf:"varint,11,opt,name=rx_errors,json=rxErrors,proto3" json:"rx_errors,omitempty"`                  // receive error counter of the CAN controller
 	ListenOnly    bool                   `protobuf:"varint,12,opt,name=listen_only,json=listenOnly,proto3" json:"listen_only,omitempty"`            // the adapter never acknowledges or sends
+	Vin           string                 `protobuf:"bytes,13,opt,name=vin,proto3" json:"vin,omitempty"`                                             // VI 65260 on request (J1939 request PGN 59904); "" until answered
+	ActiveDtcs    uint32                 `protobuf:"varint,14,opt,name=active_dtcs,json=activeDtcs,proto3" json:"active_dtcs,omitempty"`            // DM1 65226: active diagnostic trouble codes (0: none or no DM1)
+	Dm1Lamps      uint32                 `protobuf:"varint,15,opt,name=dm1_lamps,json=dm1Lamps,proto3" json:"dm1_lamps,omitempty"`                  // DM1 lamp byte: MIL bits 7-6, red stop 5-4, amber warning 3-2, protect 1-0
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -687,6 +690,27 @@ func (x *VehicleData) GetListenOnly() bool {
 		return x.ListenOnly
 	}
 	return false
+}
+
+func (x *VehicleData) GetVin() string {
+	if x != nil {
+		return x.Vin
+	}
+	return ""
+}
+
+func (x *VehicleData) GetActiveDtcs() uint32 {
+	if x != nil {
+		return x.ActiveDtcs
+	}
+	return 0
+}
+
+func (x *VehicleData) GetDm1Lamps() uint32 {
+	if x != nil {
+		return x.Dm1Lamps
+	}
+	return 0
 }
 
 type Summary struct {
@@ -1580,7 +1604,7 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"satellites\x18\x06 \x01(\rR\n" +
 	"satellites\x12\x12\n" +
 	"\x04hdop\x18\a \x01(\x02R\x04hdop\x12\x1c\n" +
-	"\tsimulated\x18\b \x01(\bR\tsimulated\"\xa3\x04\n" +
+	"\tsimulated\x18\b \x01(\bR\tsimulated\"\xf3\x04\n" +
 	"\vVehicleData\x12+\n" +
 	"\x03bus\x18\x01 \x01(\x0e2\x19.fleetpulse.v1.VehicleBusR\x03bus\x12\x15\n" +
 	"\x06age_ms\x18\x02 \x01(\rR\x05ageMs\x12\"\n" +
@@ -1598,7 +1622,11 @@ const file_fleetpulse_v1_fleetpulse_proto_rawDesc = "" +
 	"framesPerS\x12\x1b\n" +
 	"\trx_errors\x18\v \x01(\rR\brxErrors\x12\x1f\n" +
 	"\vlisten_only\x18\f \x01(\bR\n" +
-	"listenOnlyB\r\n" +
+	"listenOnly\x12\x10\n" +
+	"\x03vin\x18\r \x01(\tR\x03vin\x12\x1f\n" +
+	"\vactive_dtcs\x18\x0e \x01(\rR\n" +
+	"activeDtcs\x12\x1b\n" +
+	"\tdm1_lamps\x18\x0f \x01(\rR\bdm1LampsB\r\n" +
 	"\v_engine_rpmB\f\n" +
 	"\n" +
 	"_speed_kmhB\f\n" +

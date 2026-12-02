@@ -101,6 +101,9 @@ message VehicleData {
   uint32 frames_per_s = 10; // bus load seen by the adapter
   uint32 rx_errors = 11; // receive error counter of the CAN controller
   bool listen_only = 12; // the adapter never acknowledges or sends
+  string vin = 13; // VI 65260 on request (J1939 request PGN 59904); "" until answered
+  uint32 active_dtcs = 14; // DM1 65226: active diagnostic trouble codes (0: none or no DM1)
+  uint32 dm1_lamps = 15; // DM1 lamp byte: MIL bits 7-6, red stop 5-4, amber warning 3-2, protect 1-0
 }
 
 message Summary {

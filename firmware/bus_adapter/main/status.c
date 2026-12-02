@@ -46,10 +46,12 @@ void status_period(uint32_t frames_per_s, uint8_t eflg, uint8_t rec, const mcp25
 
 void status_vehicle(fleetpulse_v1_VehicleData *out) {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    ba_vehicle_fill(&s_vehicle, status_now_ms(), BA_CFG_PROTOCOL_BLE_ADAPTER_STALE_AFTER_MS, out);
+    ba_vehicle_fill(&s_vehicle, status_now_ms(), BA_CFG_PROTOCOL_BLE_ADAPTER_STALE_AFTER_MS,
+                    BA_CFG_BUS_ADAPTER_REQUESTS_COUNTER_VALID_MS, out);
     out->frames_per_s = s_st.frames_per_s;
     out->rx_errors = s_st.rec;
-    out->listen_only = true;
+    out->listen_only = s_st.listen_only;
+    strncpy(out->vin, s_st.vin, sizeof out->vin - 1);
     xSemaphoreGive(s_lock);
 }
 
@@ -57,4 +59,46 @@ void status_copy(ba_status_t *out) {
     xSemaphoreTake(s_lock, portMAX_DELAY);
     *out = s_st;
     xSemaphoreGive(s_lock);
+}
+
+void status_listen_only(bool on) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s_st.listen_only = on;
+    xSemaphoreGive(s_lock);
+}
+
+void status_request(int slot, uint32_t pgn, const char *result, const char *text) {
+    if (slot < 0 || slot >= BA_REQ_KEPT) return;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    ba_req_rec_t *r = &s_st.requests[slot];
+    r->pgn = pgn;
+    r->result = result;
+    r->at_ms = status_now_ms();
+    if (text != NULL) {
+        strncpy(r->text, text, sizeof r->text - 1);
+        r->text[sizeof r->text - 1] = 0;
+    }
+    xSemaphoreGive(s_lock);
+}
+
+void status_vin(const char *vin) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    strncpy(s_st.vin, vin, sizeof s_st.vin - 1);
+    s_st.vin[sizeof s_st.vin - 1] = 0;
+    xSemaphoreGive(s_lock);
+}
+
+void status_decode(uint32_t id, const uint8_t *data, uint8_t len) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    ba_vehicle_feed(&s_vehicle, id, true, data, len, status_now_ms());
+    xSemaphoreGive(s_lock);
+}
+
+int status_dtcs(ba_dtc_t *out, int cap) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    int n = s_vehicle.dtc_count < cap ? s_vehicle.dtc_count : cap;
+    if (n > BA_DTC_KEPT) n = BA_DTC_KEPT;
+    memcpy(out, s_vehicle.dtc, sizeof out[0] * (size_t)n);
+    xSemaphoreGive(s_lock);
+    return n;
 }

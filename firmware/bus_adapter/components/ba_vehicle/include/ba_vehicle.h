@@ -28,10 +28,28 @@ typedef struct {
     bool seen;
 } ba_value_t;
 
+#define BA_DTC_KEPT 8
+#define BA_BAM_MAX 64  // DM1 payloads up to 15 codes
+
+typedef struct {
+    uint32_t spn;
+    uint8_t fmi, oc;
+} ba_dtc_t;
+
 typedef struct {
     ba_value_t v[BA_VALUE_COUNT];
     int64_t newest_ms;
     bool odometer_high_res;  // VDHR seen: VD no longer overrides it
+    // DM1 (active codes): from a single frame or a BAM session
+    int64_t dm1_at_ms;        // 0: never seen
+    uint8_t dm1_lamps;
+    uint8_t dtc_count;
+    ba_dtc_t dtc[BA_DTC_KEPT];
+    // BAM being received (broadcast transport, J1939-21)
+    uint32_t bam_pgn;         // 0: none
+    uint8_t bam_sa, bam_packets, bam_next;
+    uint16_t bam_size;
+    uint8_t bam_buf[BA_BAM_MAX];
 } ba_vehicle_t;
 
 // J1939 parameter group number of a 29-bit identifier (PDU1: PS is the
@@ -43,8 +61,11 @@ uint32_t ba_j1939_pgn(uint32_t id);
 int ba_vehicle_feed(ba_vehicle_t *s, uint32_t id, bool extended, const uint8_t *data, uint8_t dlc,
                     int64_t now_ms);
 
-// Values not refreshed within stale_ms are left out.
-void ba_vehicle_fill(const ba_vehicle_t *s, int64_t now_ms, uint32_t stale_ms, fleetpulse_v1_VehicleData *out);
+// Values not refreshed within stale_ms are left out; the cumulative counters
+// (engine hours, fuel used, odometer) and DM1 within counter_stale_ms — they
+// come once per request interval or once a second.
+void ba_vehicle_fill(const ba_vehicle_t *s, int64_t now_ms, uint32_t stale_ms, uint32_t counter_stale_ms,
+                     fleetpulse_v1_VehicleData *out);
 
 #ifdef __cplusplus
 }
