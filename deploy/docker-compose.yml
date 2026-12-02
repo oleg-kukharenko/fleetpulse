@@ -17,6 +17,7 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fleetpulse", "-d", "fleetpulse"]
       interval: 2s
       retries: 30
+    mem_limit: ${DB_MEM_LIMIT:-1g}
     restart: unless-stopped
 
   api:
@@ -31,7 +32,9 @@ services:
       INGEST_TOKENS: ${INGEST_TOKENS:?}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?}
-    ports: ["${API_PORT:-8080}:8080"]
+    # loopback only: a reverse proxy (nginx on the VPS) or adb reverse reaches it
+    ports: ["${API_BIND:-127.0.0.1}:${API_PORT:-8080}:8080"]
+    mem_limit: ${API_MEM_LIMIT:-512m}
     volumes: [app_releases:/var/lib/fleetpulse/app]   # = backend.yaml app_releases.dir
     depends_on: {db: {condition: service_healthy}}
     restart: unless-stopped
@@ -43,6 +46,7 @@ services:
     environment:
       SIMULATOR_API_URL: http://api:8080
       SIMULATOR_INGEST_TOKEN: ${SIMULATOR_INGEST_TOKEN:?}
+    mem_limit: ${SIMULATOR_MEM_LIMIT:-256m}
     depends_on: [api]
     restart: unless-stopped
 
