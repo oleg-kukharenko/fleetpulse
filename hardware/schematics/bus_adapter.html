@@ -21,7 +21,7 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
 <section class="sheet">
   <header>
     <h1><span class="f">Fleet</span><span class="p">Pulse</span> · Насадка CAN: C3 → модули</h1>
-    <div class="meta">v1.2 · 2026-12-02 · лист 1/2 · ESP32-C3 CORE + MCP2515/TJA1050 + SN65HVD230</div>
+    <div class="meta">v1.3 · 2026-12-02 · лист 1/2 · ESP32-C3 CORE + MCP2515 (3,3 В) + SN65HVD230 · всё на 3,3 В</div>
   </header>
   <svg viewBox="0 0 1200 590">
     <rect class="box" x="470" y="58" width="180" height="434" rx="8" style="fill:#e9eff7"/>
@@ -58,82 +58,42 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
     <circle cx="650" cy="366" r="5" fill="#2f4058" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="370" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">28</text><text x="616" y="370" class="mono" text-anchor="end" style="font-size:10.5px;font-weight:700">GPIO04</text>
     <circle cx="650" cy="392" r="5" fill="#fff" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="396" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">29</text><text x="616" y="396" class="mono" text-anchor="end" style="font-size:10.5px">GPIO08</text>
     <circle cx="650" cy="418" r="5" fill="#fff" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="422" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">30</text><text x="616" y="422" class="mono" text-anchor="end" style="font-size:10.5px">GPIO09</text>
-    <circle cx="650" cy="444" r="5" fill="#2f4058" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="448" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">31</text><text x="616" y="448" class="mono" text-anchor="end" style="font-size:10.5px;font-weight:700">5V</text>
-    <circle cx="650" cy="470" r="5" fill="#2f4058" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="474" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">32</text><text x="616" y="474" class="mono" text-anchor="end" style="font-size:10.5px;font-weight:700">GND</text>
-    <rect class="box" x="760" y="196" width="140" height="214" rx="6"/>
-    <text x="768" y="214" class="mono" text-anchor="start">LV1</text>
-    <text x="768" y="240" class="mono" text-anchor="start">LV2</text>
-    <text x="768" y="292" class="mono" text-anchor="start">GND</text>
-    <text x="768" y="318" class="mono" text-anchor="start">LV</text>
-    <text x="768" y="344" class="mono" text-anchor="start">LV3</text>
-    <text x="768" y="370" class="mono" text-anchor="start">LV4</text>
-    <text x="892" y="214" class="mono" text-anchor="end">HV1</text>
-    <text x="892" y="240" class="mono" text-anchor="end">HV2</text>
-    <text x="892" y="344" class="mono" text-anchor="end">HV3</text>
-    <text x="892" y="370" class="mono" text-anchor="end">HV4</text>
-    <text x="880" y="402" class="mono" text-anchor="middle">HV</text>
-    <text x="835" y="263" class="wl" text-anchor="middle">Преобразователь</text>
-    <text x="835" y="276" class="sub" text-anchor="middle">уровней 3,3 ↔ 5 В</text>
-    <text x="835" y="300" class="sub" text-anchor="middle">4 кан., BSS138</text>
-    <line x1="650" y1="210" x2="756" y2="210" stroke="#2f6fd6" stroke-width="2.2" fill="none" marker-end="url(#a-mosi)"/>
-    <text x="705" y="203" class="wl" text-anchor="middle" style="fill:#2f6fd6">MOSI</text>
-    <line x1="650" y1="236" x2="756" y2="236" stroke="#8b5cf6" stroke-width="2.2" fill="none" marker-end="url(#a-cs)"/>
-    <text x="705" y="229" class="wl" text-anchor="middle" style="fill:#8b5cf6">CS</text>
-    <line x1="650" y1="288" x2="760" y2="288" stroke="#222" stroke-width="2.2" fill="none"/>
-    <text x="705" y="281" class="wl" text-anchor="middle">GND</text>
-    <line x1="650" y1="314" x2="760" y2="314" stroke="#d62f2f" stroke-width="2.2" fill="none"/>
-    <text x="705" y="307" class="wl" text-anchor="middle" style="fill:#d62f2f">3V3</text>
-    <line x1="760" y1="340" x2="654" y2="340" stroke="#8a96a3" stroke-width="2.2" fill="none" marker-end="url(#a-miso)"/>
-    <text x="705" y="333" class="wl" text-anchor="middle" style="fill:#5f6b78">MISO</text>
-    <line x1="650" y1="366" x2="756" y2="366" stroke="#d4a017" stroke-width="2.2" fill="none" marker-end="url(#a-sck)"/>
-    <text x="705" y="359" class="wl" text-anchor="middle" style="fill:#a67c00">SCK</text>
-    <line x1="900" y1="210" x2="996" y2="210" stroke="#2f6fd6" stroke-width="2.2" fill="none" marker-end="url(#a-mosi)"/>
-    <text x="950" y="203" class="wl" text-anchor="middle" style="fill:#2f6fd6">SI</text>
-    <line x1="900" y1="236" x2="996" y2="236" stroke="#8b5cf6" stroke-width="2.2" fill="none" marker-end="url(#a-cs)"/>
-    <text x="950" y="229" class="wl" text-anchor="middle" style="fill:#8b5cf6">CS</text>
-    <line x1="1000" y1="340" x2="904" y2="340" stroke="#8a96a3" stroke-width="2.2" fill="none" marker-end="url(#a-miso)"/>
-    <text x="950" y="333" class="wl" text-anchor="middle" style="fill:#5f6b78">SO</text>
-    <line x1="900" y1="366" x2="996" y2="366" stroke="#d4a017" stroke-width="2.2" fill="none" marker-end="url(#a-sck)"/>
-    <text x="950" y="359" class="wl" text-anchor="middle" style="fill:#a67c00">SCK</text>
-    <line x1="650" y1="444" x2="1000" y2="444" stroke="#c2185b" stroke-width="2.6" fill="none"/>
-    <text x="705" y="437" class="wl" text-anchor="middle" style="fill:#c2185b">5V</text>
-    <circle cx="880" cy="444" r="3.5" fill="#c2185b"/>
-    <line x1="880" y1="444" x2="880" y2="410" stroke="#c2185b" stroke-width="2.2" fill="none"/>
-    <line x1="650" y1="470" x2="1000" y2="470" stroke="#222" stroke-width="2.6" fill="none"/>
-    <text x="705" y="463" class="wl" text-anchor="middle">GND</text>
-    <line x1="1000" y1="184" x2="970" y2="184" stroke="#e8851f" stroke-width="2.2" fill="none"/>
-    <rect x="930" y="177" width="40" height="14" fill="#fff" stroke="#34495e" stroke-width="1.5"/>
-    <text x="950" y="172" class="sub" text-anchor="middle">10 кΩ</text>
-    <line x1="930" y1="184" x2="654" y2="184" stroke="#e8851f" stroke-width="2.2" fill="none" marker-end="url(#a-int)"/>
-    <text x="820" y="177" class="wl" text-anchor="middle" style="fill:#c86a0a">INT (делитель 5 → 3,3 В)</text>
-    <circle cx="700" cy="184" r="3.5" fill="#e8851f"/>
-    <line x1="700" y1="184" x2="700" y2="160" stroke="#e8851f" stroke-width="2.2" fill="none"/>
-    <rect x="693" y="122" width="14" height="38" fill="#fff" stroke="#34495e" stroke-width="1.5"/>
-    <text x="713" y="145" class="sub" text-anchor="start">20 кΩ</text>
-    <line x1="700" y1="122" x2="700" y2="104" stroke="#222" stroke-width="2.2" fill="none"/>
-    <line x1="690" y1="104" x2="710" y2="104" stroke="#222" stroke-width="2.2"/>
-    <text x="700" y="96" class="mono" text-anchor="middle">GND</text>
-    <rect class="box" x="1000" y="150" width="150" height="350" rx="6"/>
-    <text x="1008" y="188" class="mono" text-anchor="start">INT</text>
-    <text x="1008" y="214" class="mono" text-anchor="start">SI</text>
-    <text x="1008" y="240" class="mono" text-anchor="start">CS</text>
-    <text x="1008" y="344" class="mono" text-anchor="start">SO</text>
-    <text x="1008" y="370" class="mono" text-anchor="start">SCK</text>
-    <text x="1008" y="448" class="mono" text-anchor="start">VCC</text>
-    <text x="1008" y="474" class="mono" text-anchor="start">GND</text>
-    <text x="1095" y="272" class="title" text-anchor="middle">MCP2515</text>
-    <text x="1095" y="288" class="sub" text-anchor="middle">+ TJA1050 · 5 В</text>
-    <text x="1095" y="301" class="sub" text-anchor="middle">кварц 8 МГц</text>
-    <text x="1095" y="404" class="note" text-anchor="middle">J1 = 120 Ω:</text>
-    <text x="1095" y="416" class="note" text-anchor="middle">снять на стенде</text>
-    <text x="1075" y="143" class="wl" text-anchor="middle">Модуль A (SPI)</text>
-    <line x1="1055" y1="500" x2="1055" y2="530" stroke="#b45309" stroke-width="2.4" fill="none"/>
-    <line x1="1105" y1="500" x2="1105" y2="530" stroke="#0e7490" stroke-width="2.4" fill="none"/>
-    <text x="1055" y="494" class="mono" text-anchor="middle">H</text>
-    <text x="1105" y="494" class="mono" text-anchor="middle">L</text>
-    <text x="1055" y="545" class="wl" text-anchor="middle" style="fill:#b45309">CANH</text>
-    <text x="1105" y="545" class="wl" text-anchor="middle" style="fill:#0e7490">CANL</text>
-    <text x="1080" y="560" class="sub" text-anchor="middle">→ стенд CANLOG</text>
+    <circle cx="650" cy="444" r="5" fill="#fff" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="448" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">31</text><text x="616" y="448" class="mono" text-anchor="end" style="font-size:10.5px">5V</text>
+    <circle cx="650" cy="470" r="5" fill="#fff" stroke="#2f4058" stroke-width="1.5"/><text x="638" y="474" class="mono" text-anchor="end" style="font-size:10px;fill:#7d8794">32</text><text x="616" y="474" class="mono" text-anchor="end" style="font-size:10.5px">GND</text>
+    <line x1="900" y1="184" x2="654" y2="184" stroke="#e8851f" stroke-width="2.2" marker-end="url(#a-int)"/>
+    <text x="775" y="177" class="wl" text-anchor="middle" style="fill:#c86a0a">INT (актив. LOW)</text>
+    <line x1="650" y1="210" x2="896" y2="210" stroke="#2f6fd6" stroke-width="2.2" marker-end="url(#a-mosi)"/>
+    <text x="775" y="203" class="wl" text-anchor="middle" style="fill:#2f6fd6">MOSI → SI</text>
+    <line x1="650" y1="236" x2="896" y2="236" stroke="#8b5cf6" stroke-width="2.2" marker-end="url(#a-cs)"/>
+    <text x="775" y="229" class="wl" text-anchor="middle" style="fill:#8b5cf6">CS</text>
+    <line x1="650" y1="288" x2="900" y2="288" stroke="#222" stroke-width="2.6"/>
+    <text x="775" y="281" class="wl" text-anchor="middle">GND</text>
+    <line x1="650" y1="314" x2="900" y2="314" stroke="#d62f2f" stroke-width="2.6"/>
+    <text x="775" y="307" class="wl" text-anchor="middle" style="fill:#d62f2f">3V3</text>
+    <line x1="900" y1="340" x2="654" y2="340" stroke="#8a96a3" stroke-width="2.2" marker-end="url(#a-miso)"/>
+    <text x="775" y="333" class="wl" text-anchor="middle" style="fill:#5f6b78">MISO ← SO</text>
+    <line x1="650" y1="366" x2="896" y2="366" stroke="#d4a017" stroke-width="2.2" marker-end="url(#a-sck)"/>
+    <text x="775" y="359" class="wl" text-anchor="middle" style="fill:#a67c00">SCK</text>
+    <rect class="box" x="900" y="150" width="210" height="270" rx="6"/>
+    <text x="908" y="188" class="mono" text-anchor="start">INT</text>
+    <text x="908" y="214" class="mono" text-anchor="start">SI</text>
+    <text x="908" y="240" class="mono" text-anchor="start">CS</text>
+    <text x="908" y="292" class="mono" text-anchor="start">GND</text>
+    <text x="908" y="318" class="mono" text-anchor="start">VCC</text>
+    <text x="908" y="344" class="mono" text-anchor="start">SO</text>
+    <text x="908" y="370" class="mono" text-anchor="start">SCK</text>
+    <text x="1005" y="143" class="wl" text-anchor="middle">Модуль A (SPI)</text>
+    <text x="1040" y="250" class="title" text-anchor="middle">MCP2515</text>
+    <text x="1040" y="266" class="sub" text-anchor="middle">+ трансивер 3,3 В</text>
+    <text x="1040" y="279" class="sub" text-anchor="middle">(TJA1050 заменён)</text>
+    <text x="1040" y="400" class="note" text-anchor="middle">кварц 8 МГц · J1 = 120 Ω</text>
+    <line x1="1000" y1="420" x2="1000" y2="450" stroke="#b45309" stroke-width="2.4"/>
+    <line x1="1060" y1="420" x2="1060" y2="450" stroke="#0e7490" stroke-width="2.4"/>
+    <text x="1000" y="414" class="mono" text-anchor="middle">H</text>
+    <text x="1060" y="414" class="mono" text-anchor="middle">L</text>
+    <text x="1000" y="466" class="wl" text-anchor="middle" style="fill:#b45309">CANH</text>
+    <text x="1060" y="466" class="wl" text-anchor="middle" style="fill:#0e7490">CANL</text>
+    <text x="1030" y="482" class="sub" text-anchor="middle">→ стенд CANLOG</text>
     <rect class="box" x="110" y="70" width="190" height="170" rx="6"/>
     <text x="292" y="110" class="mono" text-anchor="end">TX</text>
     <text x="292" y="136" class="mono" text-anchor="end">RX</text>
@@ -145,14 +105,14 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
     <text x="200" y="180" class="sub" text-anchor="middle">R3 «121» = 120 Ω впаян</text>
     <text x="118" y="104" class="mono" text-anchor="start">CANH</text>
     <text x="118" y="224" class="mono" text-anchor="start">CANL</text>
-    <line x1="110" y1="100" x2="74" y2="100" stroke="#b45309" stroke-width="2.4" fill="none"/>
-    <line x1="110" y1="220" x2="74" y2="220" stroke="#0e7490" stroke-width="2.4" fill="none"/>
+    <line x1="110" y1="100" x2="74" y2="100" stroke="#b45309" stroke-width="2.4"/>
+    <line x1="110" y1="220" x2="74" y2="220" stroke="#0e7490" stroke-width="2.4"/>
     <text x="70" y="104" class="wl" text-anchor="end" style="fill:#b45309">CANH</text>
     <text x="70" y="224" class="wl" text-anchor="end" style="fill:#0e7490">CANL</text>
     <text x="205" y="258" class="sub" text-anchor="middle">CANH/CANL → стенд CANLOG</text>
-    <line x1="470" y1="106" x2="304" y2="106" stroke="#2fa84f" stroke-width="2.2" fill="none" marker-end="url(#a-tx)"/>
+    <line x1="470" y1="106" x2="304" y2="106" stroke="#2fa84f" stroke-width="2.2" marker-end="url(#a-tx)"/>
     <text x="385" y="99" class="wl" text-anchor="middle" style="fill:#2fa84f">TWAI TX → TX</text>
-    <line x1="300" y1="132" x2="466" y2="132" stroke="#8a96a3" stroke-width="2.2" fill="none" marker-end="url(#a-miso)"/>
+    <line x1="300" y1="132" x2="466" y2="132" stroke="#8a96a3" stroke-width="2.2" marker-end="url(#a-miso)"/>
     <text x="385" y="125" class="wl" text-anchor="middle" style="fill:#5f6b78">TWAI RX ← RX</text>
     <polyline points="470,392 380,392 380,170 300,170" fill="none" stroke="#d62f2f" stroke-width="2.4"/>
     <text x="386" y="300" class="wl" text-anchor="start" style="fill:#d62f2f">3V3</text>
@@ -160,43 +120,42 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
     <text x="344" y="330" class="wl" text-anchor="end">GND</text>
   </svg>
   <div class="legend">
-    <span style="--c:#d62f2f">3V3</span><span style="--c:#c2185b">5V</span><span style="--c:#222">GND</span>
+    <span style="--c:#d62f2f">3V3</span><span style="--c:#222">GND</span>
     <span style="--c:#8b5cf6">CS</span><span style="--c:#2f6fd6">MOSI → SI</span><span style="--c:#8a96a3">MISO ← SO / RX</span>
     <span style="--c:#d4a017">SCK</span><span style="--c:#e8851f">INT</span><span style="--c:#2fa84f">TWAI TX</span>
     <span style="--c:#b45309">CANH</span><span style="--c:#0e7490">CANL</span>
   </div>
   <div class="notes">
-    <p><b>Модуль A (MCP2515) питается от 5 В:</b> его трансивер TJA1050 не работает от 3,3 В. Выводы C3 не выдерживают 5 В, а входы MCP2515 при 5 В не воспринимают уровень 3,3 В. Поэтому CS, MOSI, MISO и SCK идут через 4-канальный преобразователь уровней (BSS138: LV = 3,3 В, HV = 5 В). INT идёт через делитель 10 кΩ / 20 кΩ.</p>
-    <p><b>Модуль B (SN65HVD230)</b> питается от 3,3 В и подключается напрямую. TX модуля — вход (от C3), RX — выход (к C3). Номера 01–32 — выводы платы, по картинке Pin Definition. Закрашенные кружки — используемые выводы.</p>
-    <p><b>SPI на GPIO 4/5/6/7</b>, а не на 2/3/10 из шелкографии: GPIO2 — strapping-вывод, GPIO10 занят под INT. В C3 SPI выводится на любые выводы.</p>
-    <p><b>Оба модуля можно держать в сокетах:</b> их выводы не пересекаются. Прошивка работает с одним (<span class="mono">can_bus</span>), неактивный TX держит в «1». Терминаторы: J1 на модуле A снять, R3 на модуле B впаян. Стенд уже терминирован, без питания между H и L должно быть ≈ 60 Ω.</p>
+    <p><b>Всё на 3,3 В, напрямую.</b> На модуле A трансивер TJA1050 заменён на 3,3-вольтовый, поэтому модуль питается от 3,3 В (вывод 26), и SPI с INT подключаются к C3 без преобразователя. Модуль B (SN65HVD230) тоже 3,3 В.</p>
+    <p><b>5 В на модули не подавать:</b> при 5 В выход SO модуля A выдаст 5 В в GPIO5, а он не выдерживает 5 В. Номера 01–32 — выводы платы по картинке Pin Definition; закрашены используемые выводы.</p>
+    <p><b>SPI на GPIO 4/5/6/7</b>, а не на 2/3/10 из шелкографии: GPIO2 — strapping, GPIO10 занят под INT. В C3 SPI выводится на любые выводы.</p>
+    <p><b>Оба модуля можно держать в сокетах:</b> их выводы не пересекаются. Прошивка работает с одним (<span class="mono">can_bus</span>), неактивный TX держит в «1». Терминаторы: J1 на модуле A на стенде снять, R3 на модуле B впаян. Без питания между H и L должно быть ≈ 60 Ω.</p>
   </div>
 </section>
 
 <section class="sheet">
   <header>
     <h1><span class="f">Fleet</span><span class="p">Pulse</span> · Насадка CAN: таблица соединений</h1>
-    <div class="meta">v1.2 · 2026-12-02 · лист 2/2 · выводы платы ESP32-C3 CORE</div>
+    <div class="meta">v1.3 · 2026-12-02 · лист 2/2 · выводы платы ESP32-C3 CORE</div>
   </header>
   <table>
-    <tr><th>Модуль</th><th>C3</th><th>Вывод платы</th><th>Сигнал</th><th>Куда</th><th>Примечание</th></tr>
-<tr><td>A</td><td class='m'>3.3V</td><td class='m'>26</td><td>—</td><td>LV преобразователя</td><td>питание 3,3 В стороны C3</td></tr>
-<tr><td>A</td><td class='m'>5V</td><td class='m'>31</td><td>—</td><td>HV преобразователя + VCC модуля</td><td>модуль только 5 В (TJA1050)</td></tr>
-<tr><td>A</td><td class='m'>GND</td><td class='m'>25, 32</td><td>—</td><td>GND преобразователя, GND модуля</td><td>общая земля</td></tr>
-<tr><td>A</td><td class='m'>GPIO07</td><td class='m'>23</td><td>CS</td><td>LV2 → HV2 → CS</td><td></td></tr>
-<tr><td>A</td><td class='m'>GPIO06</td><td class='m'>22</td><td>MOSI</td><td>LV1 → HV1 → SI</td><td></td></tr>
-<tr><td>A</td><td class='m'>GPIO05</td><td class='m'>27</td><td>MISO</td><td>LV3 ← HV3 ← SO</td><td>5 В с модуля — только через преобразователь</td></tr>
-<tr><td>A</td><td class='m'>GPIO04</td><td class='m'>28</td><td>SCK</td><td>LV4 → HV4 → SCK</td><td>SPI ≤ 1–2 МГц через BSS138</td></tr>
-<tr><td>A</td><td class='m'>GPIO10</td><td class='m'>21</td><td>INT</td><td>INT → 10 кΩ → GPIO10, 20 кΩ на GND</td><td>делитель 5 → 3,3 В</td></tr>
-<tr><td>B</td><td class='m'>GPIO00</td><td class='m'>02</td><td>TWAI TX</td><td>→ TX модуля SN65HVD230</td><td>прямо, 3,3 В</td></tr>
-<tr><td>B</td><td class='m'>GPIO01</td><td class='m'>03</td><td>TWAI RX</td><td>← RX модуля SN65HVD230</td><td>прямо, 3,3 В</td></tr>
+    <tr><th>Модуль</th><th>C3</th><th>Вывод платы</th><th>Сигнал</th><th>Модуль</th><th>Примечание</th></tr>
+<tr><td>A</td><td class='m'>3.3V</td><td class='m'>26</td><td>—</td><td>VCC модуля</td><td></td></tr>
+<tr><td>A</td><td class='m'>GND</td><td class='m'>25</td><td>—</td><td>GND модуля</td><td></td></tr>
+<tr><td>A</td><td class='m'>GPIO07</td><td class='m'>23</td><td>CS</td><td>→ CS</td><td>актив. LOW</td></tr>
+<tr><td>A</td><td class='m'>GPIO06</td><td class='m'>22</td><td>MOSI</td><td>→ SI</td><td></td></tr>
+<tr><td>A</td><td class='m'>GPIO05</td><td class='m'>27</td><td>MISO</td><td>← SO</td><td></td></tr>
+<tr><td>A</td><td class='m'>GPIO04</td><td class='m'>28</td><td>SCK</td><td>→ SCK</td><td>SPI до 10 МГц</td></tr>
+<tr><td>A</td><td class='m'>GPIO10</td><td class='m'>21</td><td>INT</td><td>← INT</td><td>актив. LOW</td></tr>
+<tr><td>B</td><td class='m'>GPIO00</td><td class='m'>02</td><td>TWAI TX</td><td>→ TX модуля</td><td></td></tr>
+<tr><td>B</td><td class='m'>GPIO01</td><td class='m'>03</td><td>TWAI RX</td><td>← RX модуля</td><td></td></tr>
 <tr><td>B</td><td class='m'>3.3V</td><td class='m'>13</td><td>—</td><td>VCC модуля</td><td></td></tr>
 <tr><td>B</td><td class='m'>GND</td><td class='m'>14</td><td>—</td><td>GND модуля</td><td></td></tr>
   </table>
   <div class="notes" style="margin-top:14px">
     <p><b>Не использовать:</b> GPIO2, GPIO8, GPIO9 (strapping; 09 — кнопка BOOT); GPIO18/19 (USB); GPIO12/13 (flash QIO на части плат); UART0 (выводы 08/09) — консоль.</p>
-    <p><b>Проверить перед включением:</b> нет КЗ 3,3 В–GND и 5 В–GND. VCC модуля A = 5 В, VCC модуля B = 3,3 В. LV преобразователя = 3,3 В, HV = 5 В. CANH и CANL не перепутаны (в покое ≈ 2,5 В). Прошивка стартует в listen-only.</p>
-    <p>Сами модули: A — MCP2515 + TJA1050 с кварцем 8 МГц (плата V2139, разъём J4: VCC GND CS SO SI SCK INT); B — SN65HVD230 (разъём: GND RX TX VCC; CANH CANL).</p>
+    <p><b>Проверить перед включением:</b> нет КЗ 3,3 В–GND; VCC обоих модулей = 3,3 В; на модуле A вывод 8 нового трансивера (Rs/S) на GND; CANH и CANL не перепутаны (в покое ≈ 2,5 В). Прошивка стартует в listen-only.</p>
+    <p>Модули: A — MCP2515 + трансивер 3,3 В вместо TJA1050, кварц 8 МГц (плата V2139, разъём J4: VCC GND CS SO SI SCK INT); B — SN65HVD230 (разъём GND RX TX VCC; CANH CANL).</p>
   </div>
 </section>
 </body>

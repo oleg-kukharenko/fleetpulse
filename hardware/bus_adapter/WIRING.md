@@ -3,37 +3,32 @@
 Controller: **ESP32-C3 CORE** board (32-pin, USB-C; board pins 01–32 as on its
 "Pin Definition" picture). Two ready-made CAN modules, either reaches the bus:
 
-- **A. MCP2515 module** (V2139 board: MCP2515 + **TJA1050**, 8 MHz crystal;
-  header J4 `VCC GND CS SO SI SCK INT`, terminal H/L, J1 = 120 Ω jumper).
-  SPI controller + transceiver on one board — **5 V only** (TJA1050).
+- **A. MCP2515 module** (V2139 board, 8 MHz crystal; header J4
+  `VCC GND CS SO SI SCK INT`, terminal H/L, J1 = 120 Ω jumper). Its TJA1050
+  (5 V only) was **replaced with a pin-compatible 3.3 V transceiver**, so the
+  whole module runs at 3.3 V and connects to the C3 directly.
 - **B. SN65HVD230 module** (header `GND RX TX VCC`, pins CANH/CANL,
   R3 = 120 Ω soldered). 3.3 V transceiver for the C3's built-in TWAI.
 
 The firmware selects the backend in its config (`can_bus: mcp2515 | twai`);
-the pins below are its defaults.
+the pins below are its defaults. Everything is 3.3 V — never feed 5 V to a
+module (SO would drive 5 V into the C3).
 
 ## Pin map
 
-| Module | C3 | Board pin | Signal | To |
+| Module | C3 | Board pin | Signal | Module pin |
 |---|---|---|---|---|
-| A | 3.3V | 26 | supply | level shifter LV |
-| A | 5V | 31 | supply | level shifter HV + module VCC |
-| A | GND | 25, 32 | ground | level shifter GND, module GND |
-| A | GPIO7 | 23 | CS | LV2 → HV2 → CS |
-| A | GPIO6 | 22 | MOSI | LV1 → HV1 → SI |
-| A | GPIO5 | 27 | MISO | LV3 ← HV3 ← SO |
-| A | GPIO4 | 28 | SCK | LV4 → HV4 → SCK |
-| A | GPIO10 | 21 | INT | INT → 10 kΩ → GPIO10, 20 kΩ to GND |
-| B | GPIO0 | 02 | TWAI TX | → module TX (transceiver D) |
-| B | GPIO1 | 03 | TWAI RX | ← module RX (transceiver R) |
-| B | 3.3V | 13 | supply | module VCC |
-| B | GND | 14 | ground | module GND |
-
-Why the level shifter: the module runs at 5 V (TJA1050 does not work at 3.3 V).
-At 5 V the MCP2515 inputs need ≈ 4 V (0.8 VDD) and SO drives 5 V, while C3 pins
-are 3.3 V and not 5 V tolerant. A 4-channel BSS138 shifter (LV = 3.3 V,
-HV = 5 V) takes CS/MOSI/MISO/SCK; INT (push-pull) goes through a 10 k/20 k
-divider. SPI clock ≤ 1–2 MHz through BSS138 — plenty for 250/500 kbit/s CAN.
+| A | 3.3V | 26 | supply | VCC |
+| A | GND | 25 | ground | GND |
+| A | GPIO7 | 23 | CS | CS |
+| A | GPIO6 | 22 | MOSI | SI |
+| A | GPIO5 | 27 | MISO | SO |
+| A | GPIO4 | 28 | SCK | SCK |
+| A | GPIO10 | 21 | INT (active low) | INT |
+| B | GPIO0 | 02 | TWAI TX | TX (transceiver D) |
+| B | GPIO1 | 03 | TWAI RX | RX (transceiver R) |
+| B | 3.3V | 13 | supply | VCC |
+| B | GND | 14 | ground | GND |
 
 SPI is on GPIO 4/5/6/7 rather than the silkscreen's 2/3/10/7: GPIO2 is a
 strapping pin and GPIO10 is INT; the C3 routes SPI to any pin. Avoided:
@@ -56,7 +51,7 @@ drives one and holds the other's TX recessive. Safer: fit one.
 ## Checks before power
 
 1. No short 3.3 V–GND or 5 V–GND.
-2. Module A VCC = 5 V; module B VCC = 3.3 V; shifter LV = 3.3 V, HV = 5 V.
+2. Both modules' VCC = 3.3 V; module A's new transceiver pin 8 (Rs/S) to GND.
 3. H/L not swapped (both ≈ 2.5 V recessive).
 
 ## Diagram
