@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # tools/app.sh build|install|run — the driver app (ADR 0004).
 #   build    debug APK; API URL and ingest token baked in as defaults
-#            (local stack: deploy/.env, APP_INGEST_TOKEN)
+#            (local stack: deploy/.env, APP_INGEST_TOKEN). For a server, set
+#            APP_API_URL and APP_INGEST_TOKEN in the environment.
 #   install  build + adb install -r + adb reverse for the local API (the APK
 #            path is shared with CI gate 70-app, whose build has no defaults)
 #   run      install + start the app
@@ -14,10 +15,14 @@ source "$(dirname "$0")/../ci/lib.sh"
 adb="$(cfg app.adb)"
 adb="${adb/#\~/$HOME}"
 apk="$(cfg app.apk)"
-api_url="$(cfg app.dev_api_url)"
+api_url="${APP_API_URL:-$(cfg app.dev_api_url)}"
 port="${api_url##*:}"
 
 token() {
+    if [ -n "${APP_INGEST_TOKEN:-}" ]; then
+        printf '%s\n' "$APP_INGEST_TOKEN"
+        return
+    fi
     local env_file
     env_file="$(cfg stack.env_file)"
     [ -f "$env_file" ] || { echo "$env_file is missing (tools/stack.sh)" >&2; return 1; }
@@ -63,7 +68,9 @@ PY
 
 install() {
     "$adb" install -r "$apk"
-    "$adb" reverse "tcp:$port" "tcp:$port"
+    case "$api_url" in  # the local stack is reached through adb reverse
+        http://localhost:* | http://127.0.0.1:*) "$adb" reverse "tcp:$port" "tcp:$port" ;;
+    esac
 }
 
 case "${1:-}" in
