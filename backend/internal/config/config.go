@@ -75,9 +75,10 @@ type Ingest struct {
 
 // Fleet configures the vehicle status.
 type Fleet struct {
-	OnlineThresholdMs  int `yaml:"online_threshold_ms"`
-	HistoryMaxWindowMs int `yaml:"history_max_window_ms"`
-	HistoryMaxRows     int `yaml:"history_max_rows"`
+	RegistryFile       string `yaml:"registry_file"` // relative to the config dir; "" = none
+	OnlineThresholdMs  int    `yaml:"online_threshold_ms"`
+	HistoryMaxWindowMs int    `yaml:"history_max_window_ms"`
+	HistoryMaxRows     int    `yaml:"history_max_rows"`
 }
 
 // Releases is where the driver app's APKs are published.
@@ -114,12 +115,14 @@ type Scoring struct {
 
 // Drivers configures who drives which vehicle (the app and the simulator tell it in the batch).
 type Drivers struct {
-	SeedFile       string `yaml:"seed_file"`        // relative to the config dir; "" = none
-	ActiveWindowMs int    `yaml:"active_window_ms"` // a driver with data this recent is "driving now"
-	ShiftWindowMs  int    `yaml:"shift_window_ms"`  // "this shift" on the driver's card: the last this long
-	PhotosDir      string `yaml:"photos_dir"`       // relative to the config dir
-	MinPhoneDigits int    `yaml:"min_phone_digits"` // sign-in: a shorter number is refused
-	MaxPhotoBytes  int    `yaml:"max_photo_bytes"`
+	SeedFile         string `yaml:"seed_file"`        // relative to the config dir; "" = none
+	SeedPhotosDir    string `yaml:"seed_photos_dir"`  // the seed's photo files, relative to the config dir
+	ActiveWindowMs   int    `yaml:"active_window_ms"` // a driver with data this recent is "driving now"
+	ShiftWindowMs    int    `yaml:"shift_window_ms"`  // "this shift" on the driver's card: the last this long
+	PhotosDir        string `yaml:"photos_dir"`       // relative to the config dir
+	MinPhoneDigits   int    `yaml:"min_phone_digits"` // sign-in: a shorter number is refused
+	MaxPhotoBytes    int    `yaml:"max_photo_bytes"`
+	MaxRegisterBytes int    `yaml:"max_register_bytes"` // sign-in request body
 }
 
 // AlertRule is one rule of ТЗ §8.6; the fields used depend on Kind.
@@ -137,6 +140,7 @@ type AlertRule struct {
 	TimeoutMs          int      `yaml:"timeout_ms"`
 	InsightKinds       []string `yaml:"insight_kinds"`
 	MinInsightSeverity string   `yaml:"min_insight_severity"`
+	CooldownMs         int      `yaml:"cooldown_ms"` // insight: no new alert this long after the last one
 	Severity           string   `yaml:"severity"`
 }
 
@@ -191,6 +195,12 @@ func LoadWith(dir, env string, lookup func(string) (string, bool)) (*Backend, er
 	}
 	if f := b.Drivers.SeedFile; f != "" && !filepath.IsAbs(f) {
 		b.Drivers.SeedFile = filepath.Join(dir, f)
+	}
+	if f := b.Fleet.RegistryFile; f != "" && !filepath.IsAbs(f) {
+		b.Fleet.RegistryFile = filepath.Join(dir, f)
+	}
+	if f := b.Drivers.SeedPhotosDir; f != "" && !filepath.IsAbs(f) {
+		b.Drivers.SeedPhotosDir = filepath.Join(dir, f)
 	}
 	if f := b.Drivers.PhotosDir; f != "" && !filepath.IsAbs(f) {
 		b.Drivers.PhotosDir = filepath.Join(dir, f)

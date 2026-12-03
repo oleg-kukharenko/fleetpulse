@@ -121,7 +121,6 @@ export const dashboard = {
     alerts_path: "/api/v1/alerts",
     insights_path: "/api/v1/insights",
     app_version_path: "/api/v1/app/version",
-    app_apk_path: "/api/v1/app/apk",
     drivers_path: "/api/v1/drivers",
     driver_photo_path: "/api/v1/drivers/{id}/photo",
     drivers_poll_ms: 15000,

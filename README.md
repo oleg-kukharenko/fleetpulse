@@ -15,7 +15,7 @@ gone, the module switches to its own LTE modem. The server stores the data,
 runs alert rules and predictive analytics, and feeds a live fleet dashboard
 and the driver app.
 
-![Dashboard](docs/portfolio/img/dashboard.png)
+![Dashboard](docs/description/img/dashboard.png)
 
 ## What it does
 
@@ -129,5 +129,5 @@ dashboard, and hardware-in-the-loop.
 
 | Driver app | Dashboard and adapter |
 |---|---|
-| ![App — Monitor](docs/portfolio/img/app_monitor.png) | ![App — Analytics](docs/portfolio/img/app_analytics.png) |
-| ![Dashboard — vehicle](docs/portfolio/img/dashboard_vehicle.png) | ![Bus adapter page](docs/portfolio/img/adapter_page.png) |
+| ![App — Monitor](docs/description/img/app_monitor.png) | ![App — Analytics](docs/description/img/app_analytics.png) |
+| ![Dashboard — vehicle](docs/description/img/dashboard_vehicle.png) | ![Bus adapter page](docs/description/img/adapter_page.png) |

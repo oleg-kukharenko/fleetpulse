@@ -18,7 +18,7 @@ SELECT EXISTS (SELECT 1 FROM alerts WHERE vehicle_id = $1 AND rule = $2 AND acke
 
 -- name: SilentInStates :many
 -- Vehicles whose last summary is in one of the states and that sent nothing since @before.
-SELECT v.id, v.device_id, v.is_simulated
+SELECT v.id, v.device_id, v.is_simulated, v.last_seen_at
 FROM vehicles v
 JOIN LATERAL (
     SELECT trip_state FROM summaries s WHERE s.vehicle_id = v.id ORDER BY time DESC LIMIT 1
@@ -27,7 +27,7 @@ WHERE v.last_seen_at < @before::timestamptz AND last.trip_state = ANY(@states::s
 
 -- name: ListAlerts :many
 SELECT a.id, a.created_at, a.vehicle_id, a.event_id, a.rule, a.severity, a.message, a.acked_at,
-       v.device_id, v.is_simulated
+       a.closed_reason, v.device_id, v.is_simulated, v.name AS vehicle_name, v.license_plate
 FROM alerts a JOIN vehicles v ON v.id = a.vehicle_id
 WHERE (NOT @open_only::boolean OR a.acked_at IS NULL)
 ORDER BY a.created_at DESC
@@ -38,7 +38,8 @@ UPDATE alerts SET acked_at = now(), closed_reason = 'ack'
 WHERE id = $1 AND acked_at IS NULL
 RETURNING id, acked_at;
 
--- name: ExpireAlerts :execrows
+-- name: ExpireAlerts :many
 -- Open alerts nobody acknowledged within the configured time are closed.
 UPDATE alerts SET acked_at = now(), closed_reason = 'expired'
-WHERE acked_at IS NULL AND created_at < @before::timestamptz;
+WHERE acked_at IS NULL AND created_at < @before::timestamptz
+RETURNING id, acked_at;

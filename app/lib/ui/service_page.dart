@@ -114,19 +114,8 @@ class _ServicePageState extends State<ServicePage> {
                               style: TextStyle(color: Palette.text3),
                             ),
                           )
-                        : LayoutBuilder(
-                            builder: (_, c) {
-                              final rows = (_results!.length / 2).ceil();
-                              return GridView.count(
-                                physics: const NeverScrollableScrollPhysics(),
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 4,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: (c.maxWidth / 2) / (c.maxHeight / rows - 4),
-                                children: [for (final x in _results!) _row(x)],
-                              );
-                            },
-                          ),
+                        // one check per row: the details wrap instead of overlapping
+                        : ListView(children: [for (final x in _results!) _row(x)]),
                   ),
                 ],
               ),
@@ -231,8 +220,8 @@ class _ServicePageState extends State<ServicePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(c.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                Text(c.detail, style: TextStyle(fontSize: 15, color: Palette.text2)),
+                Text(c.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                Text(c.detail, style: TextStyle(fontSize: 14, color: Palette.text2)),
               ],
             ),
           ),

@@ -4,6 +4,7 @@ package ingest
 import (
 	"errors"
 	"fmt"
+	"regexp"
 
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
@@ -14,7 +15,9 @@ var ErrInvalid = errors.New("invalid batch")
 // ErrUnknownDevice means the device is not registered and auto_register is off (HTTP 404).
 var ErrUnknownDevice = errors.New("unknown device")
 
-const maxDeviceIDLen = 64
+// deviceID is the form of a device id ("fp-7c4fadbbe828", "sim-01"): it is
+// shown on the dashboards and must stay plain text.
+var deviceID = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
 
 // anchor is the clock of one boot: epoch_ms = uptime_ms + offsetMs.
 type anchor struct {
@@ -25,7 +28,7 @@ type anchor struct {
 // validate rejects batches that are malformed as a whole.
 func validate(b *fpv1.TelemetryBatch) error {
 	switch {
-	case b.DeviceId == "" || len(b.DeviceId) > maxDeviceIDLen:
+	case !deviceID.MatchString(b.DeviceId):
 		return fmt.Errorf("%w: device_id", ErrInvalid)
 	case b.SeqEpoch == 0:
 		return fmt.Errorf("%w: seq_epoch", ErrInvalid)

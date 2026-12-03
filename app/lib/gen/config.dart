@@ -276,7 +276,6 @@ class DashboardApi {
   final String alertsPath = "/api/v1/alerts";
   final String insightsPath = "/api/v1/insights";
   final String appVersionPath = "/api/v1/app/version";
-  final String appApkPath = "/api/v1/app/apk";
   final String driversPath = "/api/v1/drivers";
   final String driverPhotoPath = "/api/v1/drivers/{id}/photo";
   final int driversPollMs = 15000;

@@ -36,7 +36,7 @@ func TestDriverSignInAndPhoto(t *testing.T) {
 	if _, err := pool.Exec(ctx, `TRUNCATE insights, notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
 		t.Fatal(err)
 	}
-	h := &DriversHandler{Pool: pool, Tokens: []string{"tok"}, MinPhoneDigits: 8, MaxPhotoBytes: 1 << 20, Now: time.Now,
+	h := &DriversHandler{Pool: pool, Tokens: []string{"tok"}, MinPhoneDigits: 8, MaxPhotoBytes: 1 << 20, MaxRegisterBytes: 4096, Now: time.Now,
 		Scoring: config.Scoring{PeriodDays: 30, PenaltyScale: 10, DriverHoursFloor: 1},
 		Drivers: config.Drivers{PhotosDir: t.TempDir(), ActiveWindowMs: 300000, ShiftWindowMs: 3600000}}
 	r := chi.NewRouter()

@@ -12,6 +12,19 @@ import (
 	"github.com/google/uuid"
 )
 
+const deleteStaleInsights = `-- name: DeleteStaleInsights :execrows
+DELETE FROM insights WHERE computed_at < $1::timestamptz
+`
+
+// Vehicles that went quiet are no longer evaluated: drop their last insights.
+func (q *Queries) DeleteStaleInsights(ctx context.Context, before time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteStaleInsights, before)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const harshCounts = `-- name: HarshCounts :many
 SELECT v.id, v.device_id, v.is_simulated,
        count(e.id) FILTER (WHERE e.time > $1::timestamptz)   AS recent,

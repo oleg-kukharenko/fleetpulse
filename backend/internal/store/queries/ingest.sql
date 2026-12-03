@@ -11,7 +11,8 @@ RETURNING id, is_simulated;
 UPDATE vehicles SET last_seen_at = now(), link = $2 WHERE id = $1;
 
 -- name: SetVehicleVIN :exec
-UPDATE vehicles SET vin = $2 WHERE id = $1 AND vin IS DISTINCT FROM $2;
+-- The VIN from the vehicle bus, when the fleet registry has none.
+UPDATE vehicles SET vin = $2 WHERE id = $1 AND vin IS NULL;
 
 -- name: DriverExists :one
 SELECT EXISTS (SELECT 1 FROM drivers WHERE id = $1);
@@ -58,3 +59,11 @@ INSERT INTO events (
 )
 ON CONFLICT DO NOTHING
 RETURNING id, time, device_seq, event_type, severity;
+
+-- name: UpsertVehicle :exec
+-- The fleet registry (data/vehicles/fleet.yaml) names each module's vehicle;
+-- its VIN wins over one read from the vehicle bus.
+INSERT INTO vehicles (device_id, name, license_plate, vin, is_simulated)
+VALUES (@device_id, @name, @license_plate, @vin, @is_simulated)
+ON CONFLICT (device_id) DO UPDATE SET name = EXCLUDED.name, license_plate = EXCLUDED.license_plate,
+    vin = COALESCE(EXCLUDED.vin, vehicles.vin), is_simulated = EXCLUDED.is_simulated;

@@ -77,6 +77,9 @@ func (r *Runner) Once(ctx context.Context) error {
 	for _, v := range rows {
 		rates = append(rates, perHour(v.Recent, r.Cfg.RecentWindowMs))
 	}
+	if _, err := q.DeleteStaleInsights(ctx, ms(r.Cfg.ActiveWindowMs)); err != nil {
+		return err
+	}
 	median := Median(rates)
 	for _, v := range rows {
 		for _, in := range Compute(r.Cfg, Counts{Recent: v.Recent, Baseline: v.Baseline, Burst: v.Burst}, median) {

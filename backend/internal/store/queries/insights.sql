@@ -24,3 +24,7 @@ SELECT i.vehicle_id, v.device_id, v.is_simulated, i.kind, i.severity, i.value, i
 FROM insights i JOIN vehicles v ON v.id = i.vehicle_id
 WHERE (@vehicle_id::uuid = '00000000-0000-0000-0000-000000000000'::uuid OR i.vehicle_id = @vehicle_id::uuid)
 ORDER BY v.is_simulated, v.device_id, i.kind;
+
+-- name: DeleteStaleInsights :execrows
+-- Vehicles that went quiet are no longer evaluated: drop their last insights.
+DELETE FROM insights WHERE computed_at < @before::timestamptz;

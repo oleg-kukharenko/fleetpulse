@@ -110,7 +110,7 @@ func (q *Queries) InsertClockAnchor(ctx context.Context, arg InsertClockAnchorPa
 }
 
 const setVehicleVIN = `-- name: SetVehicleVIN :exec
-UPDATE vehicles SET vin = $2 WHERE id = $1 AND vin IS DISTINCT FROM $2
+UPDATE vehicles SET vin = $2 WHERE id = $1 AND vin IS NULL
 `
 
 type SetVehicleVINParams struct {
@@ -118,6 +118,7 @@ type SetVehicleVINParams struct {
 	Vin *string   `json:"vin"`
 }
 
+// The VIN from the vehicle bus, when the fleet registry has none.
 func (q *Queries) SetVehicleVIN(ctx context.Context, arg SetVehicleVINParams) error {
 	_, err := q.db.Exec(ctx, setVehicleVIN, arg.ID, arg.Vin)
 	return err
@@ -134,6 +135,34 @@ type TouchVehicleParams struct {
 
 func (q *Queries) TouchVehicle(ctx context.Context, arg TouchVehicleParams) error {
 	_, err := q.db.Exec(ctx, touchVehicle, arg.ID, arg.Link)
+	return err
+}
+
+const upsertVehicle = `-- name: UpsertVehicle :exec
+INSERT INTO vehicles (device_id, name, license_plate, vin, is_simulated)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (device_id) DO UPDATE SET name = EXCLUDED.name, license_plate = EXCLUDED.license_plate,
+    vin = COALESCE(EXCLUDED.vin, vehicles.vin), is_simulated = EXCLUDED.is_simulated
+`
+
+type UpsertVehicleParams struct {
+	DeviceID     string  `json:"device_id"`
+	Name         string  `json:"name"`
+	LicensePlate *string `json:"license_plate"`
+	Vin          *string `json:"vin"`
+	IsSimulated  bool    `json:"is_simulated"`
+}
+
+// The fleet registry (data/vehicles/fleet.yaml) names each module's vehicle;
+// its VIN wins over one read from the vehicle bus.
+func (q *Queries) UpsertVehicle(ctx context.Context, arg UpsertVehicleParams) error {
+	_, err := q.db.Exec(ctx, upsertVehicle,
+		arg.DeviceID,
+		arg.Name,
+		arg.LicensePlate,
+		arg.Vin,
+		arg.IsSimulated,
+	)
 	return err
 }
 

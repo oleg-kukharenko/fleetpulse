@@ -2,7 +2,7 @@
   import L from 'leaflet';
   import { onDestroy, onMount } from 'svelte';
   import { statusColor } from './colors';
-  import { lerp } from './fleet';
+  import { lerp, vehicleShort } from './fleet';
   import type { Fleet } from './fleet.svelte';
   import { dashboard } from './gen/config';
 
@@ -16,13 +16,18 @@
   type Glide = { marker: L.Marker; from: [number, number]; to: [number, number]; start: number; key: string };
   const glides = new Map<string, Glide>();
 
+  // device_id comes from the batch: never put it into the marker's HTML as is.
+  function escapeHtml(s: string): string {
+    return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  }
+
   function icon(id: string): L.DivIcon {
     const v = fleet.vehicles[id];
     const s = fleet.last[id];
     const color = statusColor[fleet.statusOf(id)];
     const heading = s?.heading_deg ?? 0;
     const selected = fleet.selected === id;
-    const label = v ? (v.is_simulated ? v.device_id.toUpperCase() : 'REAL') : '';
+    const label = escapeHtml(vehicleShort(v));
     const ring = selected ? `stroke="${color}" stroke-width="3" fill="none"` : 'fill="none"';
     return L.divIcon({
       className: '',

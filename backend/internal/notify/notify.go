@@ -13,16 +13,21 @@ import (
 
 // Alert is what a channel delivers.
 type Alert struct {
-	ID          uuid.UUID  `json:"id"`
-	CreatedAt   time.Time  `json:"created_at"`
-	VehicleID   uuid.UUID  `json:"vehicle_id"`
-	DeviceID    string     `json:"device_id"`
-	IsSimulated bool       `json:"is_simulated"`
-	EventID     *uuid.UUID `json:"event_id,omitempty"`
-	Rule        string     `json:"rule"`
-	Severity    string     `json:"severity"`
-	Message     string     `json:"message"` // the conclusion: what happened, with the numbers
-	AckedAt     *time.Time `json:"acked_at,omitempty"`
+	ID          uuid.UUID `json:"id"`
+	CreatedAt   time.Time `json:"created_at"`
+	VehicleID   uuid.UUID `json:"vehicle_id"`
+	DeviceID    string    `json:"device_id"`
+	IsSimulated bool      `json:"is_simulated"`
+	// VehicleName and LicensePlate come from the fleet registry (lists only).
+	VehicleName  string     `json:"vehicle_name,omitempty"`
+	LicensePlate *string    `json:"license_plate,omitempty"`
+	EventID      *uuid.UUID `json:"event_id,omitempty"`
+	Rule         string     `json:"rule"`
+	Severity     string     `json:"severity"`
+	Message      string     `json:"message"` // the conclusion: what happened, with the numbers
+	AckedAt      *time.Time `json:"acked_at,omitempty"`
+	// ClosedReason is "expired" when nobody acknowledged it in time.
+	ClosedReason string `json:"closed_reason,omitempty"`
 	// From the rule (backend.yaml): shown when an alert is opened.
 	Title          string `json:"title,omitempty"`
 	Description    string `json:"description,omitempty"`

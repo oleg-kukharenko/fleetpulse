@@ -132,7 +132,7 @@ func TestUnacknowledgedAlertsExpire(t *testing.T) {
 		       ($1, 'impact', 'CRITICAL', 'new', now())`, v); err != nil {
 		t.Fatal(err)
 	}
-	e := &Engine{Pool: p, Now: time.Now, ExpireAfter: 30 * time.Minute}
+	e := &Engine{Pool: p, Notify: &notify.Dispatcher{}, Now: time.Now, ExpireAfter: 30 * time.Minute}
 	e.Expire(ctx)
 	var open, expired int
 	if err := p.QueryRow(ctx, `SELECT count(*) FILTER (WHERE acked_at IS NULL),

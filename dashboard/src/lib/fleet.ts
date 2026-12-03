@@ -1,4 +1,4 @@
-import type { FleetEvent, Summary } from './types';
+import type { FleetEvent, Summary, Vehicle } from './types';
 
 /** Status of a vehicle on the map and in the list. */
 export type Status = 'alarm' | 'trip' | 'parked' | 'offline';
@@ -88,4 +88,16 @@ export function demoImu(list: Summary[], cfg: DemoImu): Summary[] {
       a_peak: Math.hypot(Math.max(Math.abs(lon - lo1), Math.abs(lon + hi1)), Math.max(Math.abs(lat - lo2), Math.abs(lat + hi2))),
     };
   });
+}
+
+/** The vehicle's name: make and model from the fleet registry, else its module's id. */
+export function vehicleName(v: Pick<Vehicle, 'name' | 'device_id' | 'license_plate'> | undefined): string {
+  if (!v) return '—';
+  return v.license_plate ? v.name : v.device_id;
+}
+
+/** Short label for lists and the map: the registration plate, else the module's id. */
+export function vehicleShort(v: Pick<Vehicle, 'device_id' | 'license_plate'> | undefined): string {
+  if (!v) return '—';
+  return v.license_plate ?? v.device_id;
 }

@@ -1,13 +1,14 @@
 <script lang="ts">
   import BusPanel from './BusPanel.svelte';
   import { severityColor, statusColor } from './colors';
-  import { demoImu } from './fleet';
+  import { demoImu, vehicleName } from './fleet';
   import type { Fleet } from './fleet.svelte';
   import FleetMap from './FleetMap.svelte';
   import ImuChart from './ImuChart.svelte';
   import DriverAvatar from './DriverAvatar.svelte';
   import LinkBadge from './LinkBadge.svelte';
   import Panel from './Panel.svelte';
+  import Plate from './Plate.svelte';
   import { dashboard } from './gen/config';
 
   let { fleet }: { fleet: Fleet } = $props();
@@ -50,6 +51,9 @@
     </Panel>
 
     <Panel title="Vehicle bus" hint="J1939 / OBD-II via the bus adapter">
+      {#snippet actions()}
+        <span class="flex items-center gap-2 whitespace-nowrap text-sm"><Plate plate={v.license_plate} />{vehicleName(v)}</span>
+      {/snippet}
       <BusPanel bus={s?.bus ?? v.bus} vin={v.vin} />
     </Panel>
 

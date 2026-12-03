@@ -1,6 +1,8 @@
 <script lang="ts">
   import DriverAvatar from './DriverAvatar.svelte';
+  import { vehicleName } from './fleet';
   import type { Fleet } from './fleet.svelte';
+  import Plate from './Plate.svelte';
   import type { Driver } from './types';
 
   /** The driver's card: who they are, their record and their driving now and over the period. */
@@ -34,7 +36,7 @@
       </div>
       <div class="mt-1 text-sm">
         {#if vehicle}
-          <span class="pill">Driving now · {vehicle.is_simulated ? vehicle.device_id : 'Real module'}</span>
+          <span class="pill">Driving now</span>
         {:else}
           <span class="pill muted">Off duty{driver.last_seen_at ? ` · last drove ${since(driver.last_seen_at)}` : ''}</span>
         {/if}
@@ -45,6 +47,17 @@
       <div class="text-xs text-hint">{driver.low_data ? 'not enough driving yet' : `score, last ${board?.period_days ?? ''} days`}</div>
     </div>
   </div>
+
+  {#if vehicle}
+    <button class="tile flex w-full items-center gap-4 text-left" title="Open the vehicle" onclick={() => fleet.open(vehicle.id)}>
+      <Plate plate={vehicle.license_plate} size="lg" />
+      <span class="min-w-0">
+        <span class="block text-lg font-semibold">{vehicleName(vehicle)}</span>
+        <span class="block text-sm text-text-2">VIN <span class="font-mono text-text">{vehicle.vin ?? '—'}</span>{#if vehicle.is_simulated}<span class="ml-2 text-xs text-hint">SIM</span>{/if}</span>
+      </span>
+      <span class="ml-auto text-sm" style="color:var(--fp-primary)">Open ›</span>
+    </button>
+  {/if}
 
   <div class="grid grid-cols-2 gap-3 xl:grid-cols-3">
     <div class="tile"><div class="k">Driving experience</div><div class="v">{driver.experience_years ?? '—'} years</div><div class="h">licence since {driver.licensed_since ?? '—'}</div></div>

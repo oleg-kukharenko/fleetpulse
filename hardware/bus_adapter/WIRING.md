@@ -1,4 +1,4 @@
-# Bus adapter — wiring (ТЗ §6.14)
+# Bus adapter — wiring
 
 The adapter reads the vehicle bus and gives the values to the module (the
 ESP32-S3 block) over BLE.
@@ -31,7 +31,7 @@ The pins are in `config/bus_adapter.yaml`.
 |---|---|---|---|---|
 | Car or van, OBD-II (SAE J1962, 16 pins) | 6 | 14 | 4 / 5 | 16 |
 | Truck, J1939 (Deutsch 9-pin) | C | D | A | — |
-| CANLOG stand, bus B (generator) | H | L | GND | — |
+| Test bench CAN generator, bus B | H | L | GND | — |
 
 - **Termination.** A bus needs 120 Ω at each end; with power off, H–L should
   measure about 60 Ω. The stand and vehicles already have both terminators.

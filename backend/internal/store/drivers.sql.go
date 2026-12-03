@@ -185,6 +185,7 @@ func (q *Queries) ListDrivers(ctx context.Context) ([]ListDriversRow, error) {
 }
 
 const registerDriver = `-- name: RegisterDriver :one
+
 INSERT INTO drivers (phone, name, is_simulated, hired_on) VALUES ($1, $2, FALSE, CURRENT_DATE)
 ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name
 RETURNING id, phone, name, photo
@@ -202,6 +203,7 @@ type RegisterDriverRow struct {
 	Photo *string   `json:"photo"`
 }
 
+// a photo uploaded from the app wins
 // The app signs in: a known phone gets its name updated, a new one a new driver.
 func (q *Queries) RegisterDriver(ctx context.Context, arg RegisterDriverParams) (RegisterDriverRow, error) {
 	row := q.db.QueryRow(ctx, registerDriver, arg.Phone, arg.Name)
@@ -215,7 +217,7 @@ func (q *Queries) RegisterDriver(ctx context.Context, arg RegisterDriverParams) 
 	return i, err
 }
 
-const setDriverPhoto = `-- name: SetDriverPhoto :exec
+const setDriverPhoto = `-- name: SetDriverPhoto :execrows
 UPDATE drivers SET photo = $2 WHERE id = $1
 `
 
@@ -224,9 +226,12 @@ type SetDriverPhotoParams struct {
 	Photo *string   `json:"photo"`
 }
 
-func (q *Queries) SetDriverPhoto(ctx context.Context, arg SetDriverPhotoParams) error {
-	_, err := q.db.Exec(ctx, setDriverPhoto, arg.ID, arg.Photo)
-	return err
+func (q *Queries) SetDriverPhoto(ctx context.Context, arg SetDriverPhotoParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setDriverPhoto, arg.ID, arg.Photo)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const upsertDriver = `-- name: UpsertDriver :exec
@@ -234,7 +239,8 @@ INSERT INTO drivers (phone, name, is_simulated, licensed_since, hired_on, histor
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, is_simulated = EXCLUDED.is_simulated, licensed_since = EXCLUDED.licensed_since,
     hired_on = EXCLUDED.hired_on, history_km = EXCLUDED.history_km,
-    history_incidents = EXCLUDED.history_incidents, photo = EXCLUDED.photo
+    history_incidents = EXCLUDED.history_incidents,
+    photo = COALESCE(drivers.photo, EXCLUDED.photo)
 `
 
 type UpsertDriverParams struct {
@@ -248,7 +254,7 @@ type UpsertDriverParams struct {
 	Photo            *string     `json:"photo"`
 }
 
-// The seed file keeps the HR record of its drivers current.
+// The seed file (keyed by phone) keeps the HR record of its drivers current.
 func (q *Queries) UpsertDriver(ctx context.Context, arg UpsertDriverParams) error {
 	_, err := q.db.Exec(ctx, upsertDriver,
 		arg.Phone,

@@ -53,11 +53,15 @@ func ReadSeed(path string) ([]SeedDriver, error) {
 	return doc.Drivers, nil
 }
 
-// Seed adds the drivers of the seed file that are missing (by name) and keeps
-// their HR record current.
-func Seed(ctx context.Context, pool *pgxpool.Pool, path string) error {
+// Seed upserts the drivers of the seed file (keyed by phone) and keeps their
+// HR record current. Their photos are copied from photosSrc into photosDir; a
+// photo uploaded from the app wins over the seed's.
+func Seed(ctx context.Context, pool *pgxpool.Pool, path, photosSrc, photosDir string) error {
 	list, err := ReadSeed(path)
 	if err != nil {
+		return err
+	}
+	if err := copyPhotos(list, photosSrc, photosDir); err != nil {
 		return err
 	}
 	q := store.New(pool)
@@ -83,6 +87,26 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, path string) error {
 		}
 		if err := q.UpsertDriver(ctx, p); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// copyPhotos puts the seed's photo files where the API serves photos from.
+func copyPhotos(list []SeedDriver, src, dst string) error {
+	for _, d := range list {
+		if d.Photo == "" {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(src, filepath.Base(d.Photo)))
+		if err != nil {
+			return fmt.Errorf("%s: photo: %w", d.Name, err)
+		}
+		if err := os.MkdirAll(dst, 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dst, filepath.Base(d.Photo)), raw, 0o644); err != nil {
+			return fmt.Errorf("%s: photo: %w", d.Name, err)
 		}
 	}
 	return nil

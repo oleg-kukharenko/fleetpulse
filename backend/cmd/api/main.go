@@ -1,5 +1,5 @@
-// Command api is the FleetPulse backend process (ТЗ §8.1): ingest, REST,
-// (next: WebSocket hub, trips, alerts). Settings: config/backend.yaml.
+// Command api is the FleetPulse backend process (ТЗ §8.1): ingest, REST, the
+// WebSocket hub, alerts, insights and drivers. Settings: config/backend.yaml.
 //
 //	api --config-dir config --env dev
 package main
@@ -28,6 +28,7 @@ import (
 	"fleetpulse/backend/internal/insights"
 	"fleetpulse/backend/internal/live"
 	"fleetpulse/backend/internal/notify"
+	"fleetpulse/backend/internal/vehicles"
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
 
@@ -82,18 +83,24 @@ func run(dir, env string) error {
 		OnStored: func(res *ingest.Result, b *fpv1.TelemetryBatch) {
 			events := publish(hub, res, b)
 			// after the response path: the gateway does not wait for the rules
-			go engine.OnEvents(context.WithoutCancel(ctx), events)
+			engine.OnEventsAsync(context.WithoutCancel(ctx), events)
 		},
 	}
 
+	if f := cfg.Fleet.RegistryFile; f != "" {
+		if err := vehicles.Seed(ctx, pool, f); err != nil {
+			return fmt.Errorf("fleet registry: %w", err)
+		}
+	}
 	if f := cfg.Drivers.SeedFile; f != "" {
-		if err := drivers.Seed(ctx, pool, f); err != nil {
+		if err := drivers.Seed(ctx, pool, f, cfg.Drivers.SeedPhotosDir, cfg.Drivers.PhotosDir); err != nil {
 			return fmt.Errorf("drivers seed: %w", err)
 		}
 	}
 	driversH := &httpx.DriversHandler{Pool: pool, Scoring: cfg.Scoring, Drivers: cfg.Drivers,
 		Tokens: cfg.Auth.Tokens(), MinPhoneDigits: cfg.Drivers.MinPhoneDigits,
-		MaxPhotoBytes: int64(cfg.Drivers.MaxPhotoBytes), Now: time.Now}
+		MaxPhotoBytes: int64(cfg.Drivers.MaxPhotoBytes), MaxRegisterBytes: int64(cfg.Drivers.MaxRegisterBytes),
+		Now: time.Now}
 
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
@@ -133,7 +140,9 @@ func run(dir, env string) error {
 	shutdown, cancel := context.WithTimeout(context.Background(),
 		time.Duration(cfg.Server.ShutdownTimeoutMs)*time.Millisecond)
 	defer cancel()
-	if err := srv.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	err = srv.Shutdown(shutdown)
+	engine.Wait() // alert rules of the last batches, before the pool closes
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil

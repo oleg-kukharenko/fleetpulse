@@ -26,6 +26,7 @@ ingest:
   max_body_bytes: 1048576          # one TelemetryBatch
 
 fleet:
+  registry_file: ../data/vehicles/fleet.yaml  # make, model, plate, VIN of each module's vehicle; upserted at start
   online_threshold_ms: 10000       # last_seen_at newer than this -> online
   history_max_window_ms: 3600000   # GET .../summaries|events?since=: at most this far back
   history_max_rows: 7200
@@ -59,12 +60,14 @@ scoring:                           # score = clamp(100 - scale * penalty / max(h
     OVERREV: 3
 
 drivers:                           # who drives: the app (driver's choice) and the simulator put driver_id in the batch
-  seed_file: ../data/drivers/drivers.yaml  # the demo company's drivers, added at start when missing
+  seed_file: ../data/drivers/drivers.yaml  # the demo company's drivers (keyed by phone), upserted at start
+  seed_photos_dir: ../data/drivers/photos  # the seed's photos, copied into photos_dir at start
   active_window_ms: 300000         # data from a driver this recent -> "driving now" (vehicle shown)
   shift_window_ms: 43200000        # the driver's card: time and distance "this shift" = the last 12 h
   photos_dir: /var/lib/fleetpulse/photos  # uploaded from the app (a volume in deploy/docker-compose.yml)
   min_phone_digits: 8              # sign-in from the app: phone number (no SMS check in the prototype)
   max_photo_bytes: 2097152
+  max_register_bytes: 4096         # sign-in request body
 
 alerts:
   ack_requires_admin: false        # true: Ack asks for the admin password (production)
@@ -103,6 +106,7 @@ alerts:
       kind: insight
       insight_kinds: [incident_risk]
       min_insight_severity: CRITICAL
+      cooldown_ms: 1800000         # one alert per 30 min while the risk stays HIGH, acknowledged or not
       severity: CRITICAL
     - name: offline_in_trip
       title: "Vehicle silent during a trip"

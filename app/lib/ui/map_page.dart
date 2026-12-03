@@ -140,6 +140,7 @@ class _VehicleCard extends StatelessWidget {
                   ),
               ],
             ),
+            Text(v.model, style: TextStyle(fontSize: 16, color: Palette.text2)),
             const SizedBox(height: 8),
             Text(
               '${(v.tripState ?? 'unknown').replaceAll('_', ' ').toLowerCase()} · $speed · '

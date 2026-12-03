@@ -105,7 +105,7 @@ export interface Insight {
 export interface AppRelease {
   version: string;
   build: number;
-  file: string;
+  apk_url: string; // served by the API
 }
 
 /** A driver: the card and the leaderboard row (GET /api/v1/drivers). */

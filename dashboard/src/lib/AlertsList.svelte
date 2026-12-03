@@ -1,6 +1,8 @@
 <script lang="ts">
   import { severityColor } from './colors';
+  import { vehicleShort } from './fleet';
   import type { Fleet } from './fleet.svelte';
+  import Plate from './Plate.svelte';
 
   /** Open alerts: compact (title, vehicle, time, Ack) or full (with description and recommendation). */
   let { fleet, compact = false }: { fleet: Fleet; compact?: boolean } = $props();
@@ -16,10 +18,7 @@
     error = pw ? await fleet.ack(id, pw) : null;
     if (error === 'unauthorized') error = 'Wrong admin password';
   }
-  const nameOf = (id?: string) => {
-    const v = id ? fleet.vehicles[id] : undefined;
-    return v ? (v.is_simulated ? v.device_id : 'Real module') : '—';
-  };
+  const vehicle = (id?: string) => (id ? fleet.vehicles[id] : undefined);
   const time = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString() : '');
 </script>
 
@@ -37,7 +36,7 @@
     {#each fleet.alerts as a (a.id)}
       <tr class="click" onclick={() => (compact ? a.vehicle_id && fleet.open(a.vehicle_id) : (expanded = expanded === a.id ? null : a.id))}>
         <td class="whitespace-nowrap text-text-2">{time(a.created_at)}</td>
-        <td class="whitespace-nowrap">{nameOf(a.vehicle_id)}</td>
+        <td class="whitespace-nowrap" title={vehicleShort(vehicle(a.vehicle_id))}><Plate plate={vehicle(a.vehicle_id)?.license_plate} /></td>
         <td class:truncate={compact} title={compact ? a.message : undefined}>
           <span class="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style="background:{severityColor(a.severity ?? '')}"></span>
           <span class="font-medium">{a.title ?? a.rule}</span>

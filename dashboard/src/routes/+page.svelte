@@ -3,6 +3,7 @@
   import AlertsPage from '#lib/AlertsPage.svelte';
   import DriversPage from '#lib/DriversPage.svelte';
   import FleetPage from '#lib/FleetPage.svelte';
+  import { vehicleName, vehicleShort } from '#lib/fleet.ts';
   import { Fleet, type Tab } from '#lib/fleet.svelte.ts';
   import { dashboard } from '#lib/gen/config.ts';
   import Toasts from '#lib/Toasts.svelte';
@@ -35,7 +36,7 @@
     <select class="btn" value={fleet.selected ?? ''} onchange={(e) => fleet.open((e.currentTarget as HTMLSelectElement).value)}>
       <option value="" disabled>Choose a vehicle</option>
       {#each fleet.list as v (v.id)}
-        <option value={v.id}>{v.is_simulated ? v.device_id : 'Real module'}</option>
+        <option value={v.id}>{vehicleShort(v)} · {vehicleName(v)}</option>
       {/each}
     </select>
     <span class="pill">Online {online}/{fleet.list.length}</span>
@@ -48,7 +49,7 @@
     <div class="ml-auto flex items-center gap-3">
       <button class="btn round" title="About" onclick={() => about.showModal()}>i</button>
       {#if fleet.release}
-        <a class="btn primary" href="{dashboard.api.app_apk_path}/{fleet.release.file}" title="Driver app, build {fleet.release.build}">⬇ App</a>
+        <a class="btn primary" href={fleet.release.apk_url} title="Driver app, build {fleet.release.build}">⬇ App</a>
       {/if}
       <span class="clock">{clock}</span>
     </div>
@@ -71,8 +72,8 @@
   <div class="panel-head"><h2>About FleetPulse</h2></div>
   <div class="space-y-2 p-4 text-sm text-text-2">
     <p>Driver-behaviour and vehicle telemetry for a small fleet: an on-board module (IMU, GPS), a bus adapter (OBD-II / J1939) and the driver's phone as the gateway, with LTE when the phone is gone.</p>
-    <p><b class="text-text">Fleet</b> — the map, vehicles and open alerts. <b class="text-text">Vehicle</b> — the live acceleration chart, location, vehicle bus data, predictions and events. <b class="text-text">Alerts &amp; Analytics</b> — every open alert with what it means and what to do, predictions for the whole fleet, live events.</p>
-    <p>One real module and nine simulated vehicles (SIM) driving London streets.</p>
+    <p><b class="text-text">Fleet</b> — the map, vehicles and open alerts. <b class="text-text">Vehicle</b> — the live acceleration chart, location, vehicle bus data, predictions and events. <b class="text-text">Drivers</b> — the leaderboard by driving score and each driver's card: record, this shift, mileage, statistics. <b class="text-text">Alerts &amp; Analytics</b> — every open alert with what it means and what to do, predictions for the whole fleet, live events.</p>
+    <p>{fleet.list.filter((v) => !v.is_simulated).length} real and {fleet.list.filter((v) => v.is_simulated).length} simulated vehicles (SIM) on London streets; the drivers are fictional.</p>
     <form method="dialog" class="pt-2 text-right"><button class="btn primary">Close</button></form>
   </div>
 </dialog>

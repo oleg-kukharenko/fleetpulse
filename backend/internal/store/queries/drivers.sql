@@ -1,10 +1,11 @@
 -- name: UpsertDriver :exec
--- The seed file keeps the HR record of its drivers current.
+-- The seed file (keyed by phone) keeps the HR record of its drivers current.
 INSERT INTO drivers (phone, name, is_simulated, licensed_since, hired_on, history_km, history_incidents, photo)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, is_simulated = EXCLUDED.is_simulated, licensed_since = EXCLUDED.licensed_since,
     hired_on = EXCLUDED.hired_on, history_km = EXCLUDED.history_km,
-    history_incidents = EXCLUDED.history_incidents, photo = EXCLUDED.photo;
+    history_incidents = EXCLUDED.history_incidents,
+    photo = COALESCE(drivers.photo, EXCLUDED.photo); -- a photo uploaded from the app wins
 
 -- name: RegisterDriver :one
 -- The app signs in: a known phone gets its name updated, a new one a new driver.
@@ -12,7 +13,7 @@ INSERT INTO drivers (phone, name, is_simulated, hired_on) VALUES ($1, $2, FALSE,
 ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name
 RETURNING id, phone, name, photo;
 
--- name: SetDriverPhoto :exec
+-- name: SetDriverPhoto :execrows
 UPDATE drivers SET photo = $2 WHERE id = $1;
 
 -- name: ListDrivers :many

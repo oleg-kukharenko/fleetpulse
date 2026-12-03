@@ -12,7 +12,9 @@
       .join('')
       .toUpperCase(),
   );
-  let failed = $state(false);
+  // the photo that failed to load (by URL): another driver's photo is tried afresh
+  let failedSrc = $state('');
+  const src = $derived(driver?.has_photo ? dashboard.api.driver_photo_path.replace('{id}', driver.id) : '');
 </script>
 
 <span
@@ -20,8 +22,8 @@
   style="width:{size}px;height:{size}px;background:var(--fp-pale);color:var(--fp-primary);font-size:{Math.round(size * 0.38)}px"
   title={driver?.name ?? ''}
 >
-  {#if driver?.has_photo && !failed}
-    <img src={dashboard.api.driver_photo_path.replace('{id}', driver.id)} alt={driver.name} class="h-full w-full object-cover" onerror={() => (failed = true)} />
+  {#if src && src !== failedSrc}
+    <img {src} alt={driver?.name} class="h-full w-full object-cover" onerror={() => (failedSrc = src)} />
   {:else}
     {initials}
   {/if}

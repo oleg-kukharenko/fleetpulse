@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>FleetPulse bus adapter wiring</title>
@@ -20,14 +20,14 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
 
 <section class="sheet">
   <header>
-    <h1><span class="f">Fleet</span><span class="p">Pulse</span> · Насадка CAN: C3 → модули</h1>
-    <div class="meta">v1.4 · 2026-12-02 · лист 1/2 · ESP32-C3 CORE + MCP2515 (3,3 В) + SN65HVD230 · всё на 3,3 В</div>
+    <h1><span class="f">Fleet</span><span class="p">Pulse</span> · CAN adapter: C3 → modules</h1>
+    <div class="meta">v1.4 · 2026-12-02 · sheet 1/2 · ESP32-C3 CORE + MCP2515 (3.3 V) + SN65HVD230 · all at 3.3 V</div>
   </header>
   <svg viewBox="0 0 1200 590">
     <rect class="box" x="470" y="58" width="180" height="434" rx="8" style="fill:#e9eff7"/>
     <text x="560" y="44" class="title" text-anchor="middle" style="font-size:15px">ESP32-C3 CORE</text>
     <rect x="532" y="492" width="56" height="16" rx="3" fill="#c9d2dc" stroke="#34495e" stroke-width="1.2"/>
-    <text x="560" y="524" class="sub" text-anchor="middle">USB-C 5 В</text>
+    <text x="560" y="524" class="sub" text-anchor="middle">USB-C 5 V</text>
     <circle cx="470" cy="80" r="5" fill="#fff" stroke="#2f4058" stroke-width="1.5"/><text x="482" y="84" class="mono" style="font-size:10px;fill:#7d8794">01</text><text x="504" y="84" class="mono" style="font-size:10.5px">GND</text>
     <circle cx="470" cy="106" r="5" fill="#2f4058" stroke="#2f4058" stroke-width="1.5"/><text x="482" y="110" class="mono" style="font-size:10px;fill:#7d8794">02</text><text x="504" y="110" class="mono" style="font-size:10.5px;font-weight:700">GPIO00</text>
     <circle cx="470" cy="132" r="5" fill="#2f4058" stroke="#2f4058" stroke-width="1.5"/><text x="482" y="136" class="mono" style="font-size:10px;fill:#7d8794">03</text><text x="504" y="136" class="mono" style="font-size:10.5px;font-weight:700">GPIO01</text>
@@ -73,7 +73,7 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
     <line x1="650" y1="314" x2="900" y2="314" stroke="#d62f2f" stroke-width="2.6"/>
     <text x="775" y="307" class="wl" text-anchor="middle" style="fill:#d62f2f">3V3</text>
     <line x1="900" y1="340" x2="654" y2="340" stroke="#e8851f" stroke-width="2.2" marker-end="url(#a-int)"/>
-    <text x="775" y="333" class="wl" text-anchor="middle" style="fill:#c86a0a">INT (актив. LOW)</text>
+    <text x="775" y="333" class="wl" text-anchor="middle" style="fill:#c86a0a">INT (active LOW)</text>
     <rect class="box" x="900" y="130" width="210" height="270" rx="6"/>
     <text x="908" y="162" class="mono" text-anchor="start">SCK</text>
     <text x="908" y="188" class="mono" text-anchor="start">SO</text>
@@ -82,33 +82,33 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
     <text x="908" y="292" class="mono" text-anchor="start">GND</text>
     <text x="908" y="318" class="mono" text-anchor="start">VCC</text>
     <text x="908" y="344" class="mono" text-anchor="start">INT</text>
-    <text x="1005" y="123" class="wl" text-anchor="middle">Модуль A (SPI)</text>
+    <text x="1005" y="123" class="wl" text-anchor="middle">Module A (SPI)</text>
     <text x="1040" y="258" class="title" text-anchor="middle">MCP2515</text>
-    <text x="1040" y="274" class="sub" text-anchor="middle">+ трансивер 3,3 В</text>
-    <text x="1040" y="382" class="note" text-anchor="middle">кварц 8 МГц · J1 = 120 Ω</text>
+    <text x="1040" y="274" class="sub" text-anchor="middle">+ 3.3 V transceiver</text>
+    <text x="1040" y="382" class="note" text-anchor="middle">8 MHz crystal · J1 = 120 Ω</text>
     <line x1="1000" y1="400" x2="1000" y2="430" stroke="#b45309" stroke-width="2.4"/>
     <line x1="1060" y1="400" x2="1060" y2="430" stroke="#0e7490" stroke-width="2.4"/>
     <text x="1000" y="394" class="mono" text-anchor="middle">H</text>
     <text x="1060" y="394" class="mono" text-anchor="middle">L</text>
     <text x="1000" y="446" class="wl" text-anchor="middle" style="fill:#b45309">CANH</text>
     <text x="1060" y="446" class="wl" text-anchor="middle" style="fill:#0e7490">CANL</text>
-    <text x="1030" y="462" class="sub" text-anchor="middle">→ стенд CANLOG</text>
+    <text x="1030" y="462" class="sub" text-anchor="middle">→ test bench</text>
     <rect class="box" x="110" y="70" width="190" height="170" rx="6"/>
     <text x="292" y="110" class="mono" text-anchor="end">TX</text>
     <text x="292" y="136" class="mono" text-anchor="end">RX</text>
     <text x="292" y="174" class="mono" text-anchor="end">VCC</text>
     <text x="292" y="200" class="mono" text-anchor="end">GND</text>
-    <text x="190" y="62" class="wl" text-anchor="middle">Модуль B (TWAI)</text>
+    <text x="190" y="62" class="wl" text-anchor="middle">Module B (TWAI)</text>
     <text x="200" y="150" class="title" text-anchor="middle">SN65HVD230</text>
-    <text x="200" y="166" class="sub" text-anchor="middle">трансивер · 3,3 В</text>
-    <text x="200" y="180" class="sub" text-anchor="middle">R3 «121» = 120 Ω впаян</text>
+    <text x="200" y="166" class="sub" text-anchor="middle">transceiver · 3.3 V</text>
+    <text x="200" y="180" class="sub" text-anchor="middle">R3 “121” = 120 Ω fitted</text>
     <text x="118" y="104" class="mono" text-anchor="start">CANH</text>
     <text x="118" y="224" class="mono" text-anchor="start">CANL</text>
     <line x1="110" y1="100" x2="74" y2="100" stroke="#b45309" stroke-width="2.4"/>
     <line x1="110" y1="220" x2="74" y2="220" stroke="#0e7490" stroke-width="2.4"/>
     <text x="70" y="104" class="wl" text-anchor="end" style="fill:#b45309">CANH</text>
     <text x="70" y="224" class="wl" text-anchor="end" style="fill:#0e7490">CANL</text>
-    <text x="205" y="258" class="sub" text-anchor="middle">CANH/CANL → стенд CANLOG</text>
+    <text x="205" y="258" class="sub" text-anchor="middle">CANH/CANL → test bench</text>
     <line x1="470" y1="106" x2="304" y2="106" stroke="#2fa84f" stroke-width="2.2" marker-end="url(#a-tx)"/>
     <text x="385" y="99" class="wl" text-anchor="middle" style="fill:#2fa84f">TWAI TX → TX</text>
     <line x1="300" y1="132" x2="466" y2="132" stroke="#8a96a3" stroke-width="2.2" marker-end="url(#a-miso)"/>
@@ -125,36 +125,36 @@ tr td:first-child { font-weight: 700; color: #e07a2f; }
     <span style="--c:#b45309">CANH</span><span style="--c:#0e7490">CANL</span>
   </div>
   <div class="notes">
-    <p><b>Всё на 3,3 В, напрямую.</b> На модуле A трансивер TJA1050 заменён на 3,3-вольтовый, поэтому модуль питается от 3,3 В (вывод 26), и SPI с INT подключаются к C3 без преобразователя. Модуль B (SN65HVD230) тоже 3,3 В.</p>
-    <p><b>5 В на модули не подавать:</b> при 5 В выход SO модуля A выдаст 5 В в GPIO5, а он не выдерживает 5 В. Номера 01–32 — выводы платы по картинке Pin Definition; закрашены используемые выводы.</p>
-    <p><b>SPI: SCK GPIO3, SI GPIO6, SO GPIO10, CS GPIO7; INT GPIO5</b> (выводы 20, 22, 21, 23, 27) — так спаяна насадка, самотест 2026-12-02 пройден. SPI в C3 выводится на любые выводы через матрицу GPIO. GPIO2 (strapping) и GPIO11 (питание флеш, VDD_SPI) не используются.</p>
-    <p><b>Оба модуля можно держать в сокетах:</b> их выводы не пересекаются. Прошивка работает с одним (<span class="mono">can_bus</span>), неактивный TX держит в «1». Терминаторы: J1 на модуле A на стенде снять, R3 на модуле B впаян. Без питания между H и L должно быть ≈ 60 Ω.</p>
+    <p><b>All at 3.3 V, direct.</b> On module A the TJA1050 transceiver is replaced with a 3.3 V one, so the module runs from 3.3 V (pin 26) and SPI and INT connect to the C3 without a level shifter. Module B (SN65HVD230) is 3.3 V as well.</p>
+    <p><b>Do not feed 5 V to the modules:</b> at 5 V, module A’s SO output would drive 5 V into GPIO5, which is not 5 V tolerant. Numbers 01–32 are board pins per the Pin Definition picture; filled dots mark the pins in use.</p>
+    <p><b>SPI: SCK GPIO3, SI GPIO6, SO GPIO10, CS GPIO7; INT GPIO5</b> (pins 20, 22, 21, 23, 27) — this is how the adapter is soldered; self-test passed 2026-12-02. The C3 routes SPI to any pins through the GPIO matrix. GPIO2 (strapping) and GPIO11 (flash supply, VDD_SPI) are not used.</p>
+    <p><b>Both modules can stay in their sockets:</b> their pins do not overlap. The firmware uses one of them (<span class="mono">can_bus</span>) and holds the inactive TX at “1”. Terminators: remove J1 on module A on the bench; R3 on module B is fitted. With power off, H–L should measure ≈ 60 Ω.</p>
   </div>
 </section>
 
 <section class="sheet">
   <header>
-    <h1><span class="f">Fleet</span><span class="p">Pulse</span> · Насадка CAN: таблица соединений</h1>
-    <div class="meta">v1.4 · 2026-12-02 · лист 2/2 · выводы платы ESP32-C3 CORE</div>
+    <h1><span class="f">Fleet</span><span class="p">Pulse</span> · CAN adapter: connection table</h1>
+    <div class="meta">v1.4 · 2026-12-02 · sheet 2/2 · ESP32-C3 CORE board pins</div>
   </header>
   <table>
-    <tr><th>Модуль</th><th>C3</th><th>Вывод платы</th><th>Сигнал</th><th>Модуль</th><th>Примечание</th></tr>
-<tr><td>A</td><td class='m'>3.3V</td><td class='m'>26</td><td>—</td><td>VCC модуля</td><td></td></tr>
-<tr><td>A</td><td class='m'>GND</td><td class='m'>25</td><td>—</td><td>GND модуля</td><td></td></tr>
-<tr><td>A</td><td class='m'>GPIO03</td><td class='m'>20</td><td>SCK</td><td>→ SCK</td><td>SPI 4 МГц (до 10)</td></tr>
+    <tr><th>Module</th><th>C3</th><th>Board pin</th><th>Signal</th><th>Module</th><th>Note</th></tr>
+<tr><td>A</td><td class='m'>3.3V</td><td class='m'>26</td><td>—</td><td>module VCC</td><td></td></tr>
+<tr><td>A</td><td class='m'>GND</td><td class='m'>25</td><td>—</td><td>module GND</td><td></td></tr>
+<tr><td>A</td><td class='m'>GPIO03</td><td class='m'>20</td><td>SCK</td><td>→ SCK</td><td>SPI 4 MHz (up to 10)</td></tr>
 <tr><td>A</td><td class='m'>GPIO10</td><td class='m'>21</td><td>MISO</td><td>← SO</td><td></td></tr>
 <tr><td>A</td><td class='m'>GPIO06</td><td class='m'>22</td><td>MOSI</td><td>→ SI</td><td></td></tr>
-<tr><td>A</td><td class='m'>GPIO07</td><td class='m'>23</td><td>CS</td><td>→ CS</td><td>актив. LOW</td></tr>
-<tr><td>A</td><td class='m'>GPIO05</td><td class='m'>27</td><td>INT</td><td>← INT</td><td>актив. LOW</td></tr>
-<tr><td>B</td><td class='m'>GPIO00</td><td class='m'>02</td><td>TWAI TX</td><td>→ TX модуля</td><td></td></tr>
-<tr><td>B</td><td class='m'>GPIO01</td><td class='m'>03</td><td>TWAI RX</td><td>← RX модуля</td><td></td></tr>
-<tr><td>B</td><td class='m'>3.3V</td><td class='m'>13</td><td>—</td><td>VCC модуля</td><td></td></tr>
-<tr><td>B</td><td class='m'>GND</td><td class='m'>14</td><td>—</td><td>GND модуля</td><td></td></tr>
+<tr><td>A</td><td class='m'>GPIO07</td><td class='m'>23</td><td>CS</td><td>→ CS</td><td>active LOW</td></tr>
+<tr><td>A</td><td class='m'>GPIO05</td><td class='m'>27</td><td>INT</td><td>← INT</td><td>active LOW</td></tr>
+<tr><td>B</td><td class='m'>GPIO00</td><td class='m'>02</td><td>TWAI TX</td><td>→ module TX</td><td></td></tr>
+<tr><td>B</td><td class='m'>GPIO01</td><td class='m'>03</td><td>TWAI RX</td><td>← module RX</td><td></td></tr>
+<tr><td>B</td><td class='m'>3.3V</td><td class='m'>13</td><td>—</td><td>module VCC</td><td></td></tr>
+<tr><td>B</td><td class='m'>GND</td><td class='m'>14</td><td>—</td><td>module GND</td><td></td></tr>
   </table>
   <div class="notes" style="margin-top:14px">
-    <p><b>Не использовать:</b> GPIO2, GPIO8, GPIO9 (strapping; 09 — кнопка BOOT); GPIO11 (VDD_SPI — питание флеш); GPIO18/19 (USB); GPIO12/13 (flash QIO на части плат); UART0 (выводы 08/09) — консоль.</p>
-    <p><b>Проверить перед включением:</b> нет КЗ 3,3 В–GND; VCC обоих модулей = 3,3 В; на модуле A вывод 8 нового трансивера (Rs/S) на GND; CANH и CANL не перепутаны (в покое ≈ 2,5 В). Прошивка стартует в listen-only.</p>
-    <p>Модули: A — MCP2515 + трансивер 3,3 В вместо TJA1050, кварц 8 МГц (плата V2139, разъём J4: VCC GND CS SO SI SCK INT); B — SN65HVD230 (разъём GND RX TX VCC; CANH CANL).</p>
+    <p><b>Do not use:</b> GPIO2, GPIO8, GPIO9 (strapping; 09 is the BOOT button); GPIO11 (VDD_SPI, flash supply); GPIO18/19 (USB); GPIO12/13 (flash QIO on some boards); UART0 (pins 08/09) is the console.</p>
+    <p><b>Check before power-up:</b> no short between 3.3 V and GND; VCC of both modules = 3.3 V; on module A, pin 8 of the new transceiver (Rs/S) is tied to GND; CANH and CANL are not swapped (≈ 2.5 V at idle). The firmware starts in listen-only mode.</p>
+    <p>Modules: A — MCP2515 + 3.3 V transceiver instead of TJA1050, 8 MHz crystal (board V2139, header J4: VCC GND CS SO SI SCK INT); B — SN65HVD230 (header GND RX TX VCC; CANH CANL).</p>
   </div>
 </section>
 </body>

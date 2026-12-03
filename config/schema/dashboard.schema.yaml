@@ -12,7 +12,7 @@ properties:
   api:
     type: object
     additionalProperties: false
-    required: [vehicles_path, ws_path, alerts_path, insights_path, app_version_path, app_apk_path, drivers_path,
+    required: [vehicles_path, ws_path, alerts_path, insights_path, app_version_path, drivers_path,
                driver_photo_path, drivers_poll_ms, ws_reconnect_ms]
     properties:
       vehicles_path: {$ref: "#/$defs/path"}
@@ -20,7 +20,6 @@ properties:
       alerts_path: {$ref: "#/$defs/path"}
       insights_path: {$ref: "#/$defs/path"}
       app_version_path: {$ref: "#/$defs/path"}
-      app_apk_path: {$ref: "#/$defs/path"}
       drivers_path: {$ref: "#/$defs/path"}
       driver_photo_path: {type: string, pattern: "^/[a-z0-9/_-]+/\\{id\\}/[a-z]+$"}
       drivers_poll_ms: {$ref: "#/$defs/ms"}

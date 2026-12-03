@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -38,14 +39,24 @@ var severityRank = map[string]int{"INFO": 1, "WARN": 2, "CRITICAL": 3}
 
 // Engine evaluates the rules and hands new alerts to the dispatcher.
 type Engine struct {
-	Pool      *pgxpool.Pool
-	Rules     []config.AlertRule
-	Notify    *notify.Dispatcher
-	Simulated func(vehicle uuid.UUID) bool
-	Now       func() time.Time
+	Pool   *pgxpool.Pool
+	Rules  []config.AlertRule
+	Notify *notify.Dispatcher
+	Now    func() time.Time
 	// ExpireAfter closes unacknowledged alerts (config alerts.expire_after_ms).
 	ExpireAfter time.Duration
+
+	burstMu sync.Mutex     // the burst check and its insert run as one step
+	running sync.WaitGroup // OnEventsAsync calls in flight
 }
+
+// OnEventsAsync evaluates the events in the background; Wait waits for them.
+func (e *Engine) OnEventsAsync(ctx context.Context, events []Event) {
+	e.running.Go(func() { e.OnEvents(ctx, events) })
+}
+
+// Wait returns when every OnEventsAsync call has finished (shutdown).
+func (e *Engine) Wait() { e.running.Wait() }
 
 // OnEvents evaluates the event and burst rules for new events of one batch.
 func (e *Engine) OnEvents(ctx context.Context, events []Event) {
@@ -58,7 +69,7 @@ func (e *Engine) OnEvents(ctx context.Context, events []Event) {
 			switch r.Kind {
 			case "event":
 				if severityRank[ev.Severity] >= severityRank[r.MinEventSeverity] {
-					err = e.raise(ctx, r, ev.VehicleID, ev.DeviceID, ev.Simulated, &ev.ID, message(r, ev))
+					err = e.raise(ctx, r, ev.VehicleID, ev.DeviceID, ev.Simulated, &ev.ID, message(ev))
 				}
 			case "burst":
 				err = e.burst(ctx, r, ev)
@@ -70,7 +81,7 @@ func (e *Engine) OnEvents(ctx context.Context, events []Event) {
 	}
 }
 
-func message(r config.AlertRule, ev Event) string {
+func message(ev Event) string {
 	m := fmt.Sprintf("%s on %s", ev.Type, ev.DeviceID)
 	if ev.PeakG > 0 {
 		m += fmt.Sprintf(", peak %.2f g", ev.PeakG)
@@ -78,13 +89,15 @@ func message(r config.AlertRule, ev Event) string {
 	if ev.Injected {
 		m += " (demo injection)"
 	}
-	_ = r
 	return m
 }
 
 // burst: count events of the rule's types in its window; at most one alert
-// per vehicle and rule per window.
+// per vehicle and rule per window (two batches of a vehicle arriving together
+// must not both raise it, hence the lock).
 func (e *Engine) burst(ctx context.Context, r config.AlertRule, ev Event) error {
+	e.burstMu.Lock()
+	defer e.burstMu.Unlock()
 	q := store.New(e.Pool)
 	since := e.Now().Add(-time.Duration(r.WindowMs) * time.Millisecond)
 	n, err := q.CountEventsSince(ctx, store.CountEventsSinceParams{VehicleID: ev.VehicleID, Types: r.EventTypes, Since: since})
@@ -96,11 +109,11 @@ func (e *Engine) burst(ctx context.Context, r config.AlertRule, ev Event) error 
 		return err
 	}
 	return e.raise(ctx, r, ev.VehicleID, ev.DeviceID, ev.Simulated, &ev.ID,
-		fmt.Sprintf("%d harsh events on %s within %d min", n, ev.DeviceID, r.WindowMs/60000))
+		fmt.Sprintf("%d harsh events on %s within %s", n, ev.DeviceID, minutes(r.WindowMs)))
 }
 
-// OnInsight evaluates the insight rules for a recomputed insight; one open
-// alert per vehicle and rule.
+// OnInsight evaluates the insight rules for a recomputed insight: at most one
+// alert per vehicle and rule within the rule's cooldown, acknowledged or not.
 func (e *Engine) OnInsight(ctx context.Context, vehicle uuid.UUID, device string, simulated bool, kind, severity,
 	message string) {
 	for _, r := range e.Rules {
@@ -108,8 +121,9 @@ func (e *Engine) OnInsight(ctx context.Context, vehicle uuid.UUID, device string
 			severityRank[severity] < severityRank[r.MinInsightSeverity] {
 			continue
 		}
-		open, err := store.New(e.Pool).OpenAlertExists(ctx, store.OpenAlertExistsParams{VehicleID: vehicle, Rule: r.Name})
-		if err != nil || open {
+		since := e.Now().Add(-time.Duration(r.CooldownMs) * time.Millisecond)
+		recent, err := store.New(e.Pool).AlertSince(ctx, store.AlertSinceParams{VehicleID: vehicle, Rule: r.Name, Since: since})
+		if err != nil || recent {
 			continue
 		}
 		if err := e.raise(ctx, r, vehicle, device, simulated, nil, "Predicted: "+message); err != nil {
@@ -118,7 +132,8 @@ func (e *Engine) OnInsight(ctx context.Context, vehicle uuid.UUID, device string
 	}
 }
 
-// CheckOffline evaluates the offline rules (run periodically).
+// CheckOffline evaluates the offline rules (run periodically): one alert per
+// silence, acknowledged or not, until the vehicle sends data again.
 func (e *Engine) CheckOffline(ctx context.Context) {
 	q := store.New(e.Pool)
 	for _, r := range e.Rules {
@@ -136,11 +151,14 @@ func (e *Engine) CheckOffline(ctx context.Context) {
 			continue
 		}
 		for _, v := range rows {
-			open, err := q.OpenAlertExists(ctx, store.OpenAlertExistsParams{VehicleID: v.ID, Rule: r.Name})
-			if err != nil || open {
+			if v.LastSeenAt == nil {
+				continue // never sent anything: not silent in a trip
+			}
+			raised, err := q.AlertSince(ctx, store.AlertSinceParams{VehicleID: v.ID, Rule: r.Name, Since: *v.LastSeenAt})
+			if err != nil || raised {
 				continue
 			}
-			msg := fmt.Sprintf("%s silent for %d min while in a trip", v.DeviceID, r.TimeoutMs/60000)
+			msg := fmt.Sprintf("%s silent for %s while in a trip", v.DeviceID, minutes(r.TimeoutMs))
 			if err := e.raise(ctx, r, v.ID, v.DeviceID, v.IsSimulated, nil, msg); err != nil {
 				slog.Error("offline rule", "vehicle", v.DeviceID, "err", err)
 			}
@@ -169,14 +187,22 @@ func (e *Engine) Expire(ctx context.Context) {
 	if e.ExpireAfter <= 0 {
 		return
 	}
-	n, err := store.New(e.Pool).ExpireAlerts(ctx, e.Now().Add(-e.ExpireAfter))
+	rows, err := store.New(e.Pool).ExpireAlerts(ctx, e.Now().Add(-e.ExpireAfter))
 	if err != nil {
 		slog.Error("alerts: expire", "err", err)
 		return
 	}
-	if n > 0 {
-		slog.Info("alerts expired", "count", n)
+	for _, a := range rows {
+		e.Notify.Update(ctx, notify.Alert{ID: a.ID, AckedAt: a.AckedAt, ClosedReason: "expired"})
 	}
+	if len(rows) > 0 {
+		slog.Info("alerts expired", "count", len(rows))
+	}
+}
+
+// minutes formats a rule window for a message: "10 min", "1.5 min".
+func minutes(ms int) string {
+	return fmt.Sprintf("%g min", float64(ms)/60000)
 }
 
 func (e *Engine) raise(ctx context.Context, r config.AlertRule, vehicle uuid.UUID, device string, simulated bool,

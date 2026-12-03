@@ -153,7 +153,7 @@ func TestBusAdapterDataIsStored(t *testing.T) {
 	b.Summaries[0].Vehicle = &fpv1.VehicleData{
 		Bus: fpv1.VehicleBus_J1939, EngineRpm: proto.Float32(1200), EngineHours: proto.Float32(18734.35),
 		OdometerKm: proto.Float32(812464.6), FramesPerS: 198, ActiveDtcs: 3, Dm1Lamps: 0x04,
-		Vin: "WMA06XZZ7PM418503",
+		Vin: "NM0GE7SX6PA418230",
 	}
 	r, err := NewService(p, true).Ingest(ctx, b)
 	if err != nil {
@@ -174,7 +174,7 @@ func TestBusAdapterDataIsStored(t *testing.T) {
 	if err := p.QueryRow(ctx, `SELECT vin FROM vehicles WHERE id = $1`, r.VehicleID).Scan(&vin); err != nil {
 		t.Fatal(err)
 	}
-	if vin == nil || *vin != "WMA06XZZ7PM418503" {
+	if vin == nil || *vin != "NM0GE7SX6PA418230" {
 		t.Fatalf("vin %v", vin)
 	}
 }

@@ -1,0 +1,22 @@
+# Illustrated avatars of the demo company's drivers (fictional people, not
+# photos): tools/avatars draws one PNG per entry into data/drivers/photos/.
+#   skin, hair    colours (#rrggbb)
+#   style         hair: short | buzz | side | long | bun | curly | bald
+#   beard, glasses, shirt (uniform colour), bg (background)
+size: 512
+drivers:
+  Daniel Hughes:  {skin: '#e8b996', hair: '#5a3a22', style: side, beard: true, glasses: false, shirt: '#2e6fb5', bg: '#dce8f5'}
+  Priya Shah:     {skin: '#b97a57', hair: '#1d1512', style: long, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#f3e3d3'}
+  Tom Walsh:      {skin: '#f1c7a5', hair: '#9a9a9a', style: short, beard: false, glasses: true, shirt: '#2e6fb5', bg: '#e1ecdf'}
+  Amelia Clarke:  {skin: '#f3cfb3', hair: '#c9a063', style: bun, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#f4e6ee'}
+  Oliver Bennett: {skin: '#ecc19c', hair: '#7a4b2a', style: curly, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#e3e7f6'}
+  Sofia Rossi:    {skin: '#d9a47e', hair: '#2b1b14', style: long, beard: false, glasses: true, shirt: '#2e6fb5', bg: '#f6ecd8'}
+  Jack Turner:    {skin: '#eab892', hair: '#3b2a20', style: buzz, beard: true, glasses: false, shirt: '#2e6fb5', bg: '#dfeef0'}
+  Grace Okafor:   {skin: '#7a4a32', hair: '#16100d', style: curly, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#f5e2d6'}
+  Liam Murphy:    {skin: '#f2c9a8', hair: '#b5562a', style: side, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#e4f0e2'}
+  Chloe Martin:   {skin: '#f0c6a6', hair: '#6b3f25', style: bun, beard: false, glasses: true, shirt: '#2e6fb5', bg: '#e8e3f4'}
+  Noah Patel:     {skin: '#a8704f', hair: '#14100e', style: short, beard: true, glasses: false, shirt: '#2e6fb5', bg: '#dde9f3'}
+  Emily Davies:   {skin: '#f4d2b8', hair: '#d8b77a', style: long, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#f3e5e0'}
+  Lucas Novak:    {skin: '#e9bb98', hair: '#4a3324', style: bald, beard: true, glasses: true, shirt: '#2e6fb5', bg: '#e6eddc'}
+  Hannah Price:   {skin: '#5e3a28', hair: '#120d0b', style: bun, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#efe2f0'}
+  Ethan Brooks:   {skin: '#c68b64', hair: '#22170f', style: buzz, beard: false, glasses: false, shirt: '#2e6fb5', bg: '#e2ecf6'}

@@ -79,23 +79,23 @@ static void test_other_ids_and_negative_answers_are_ignored(void) {
 
 static void test_vin_over_isotp_sends_flow_control(void) {
     obd2_tick(&c, 0);  // VIN request
-    // 49 02 01 + "WMA06XZZ7PM418503" = 20 bytes
-    const uint8_t ff[8] = {0x10, 0x14, 0x49, 0x02, 0x01, 'W', 'M', 'A'};
-    const uint8_t cf1[8] = {0x21, '0', '6', 'X', 'Z', 'Z', '7', 'P'};
-    const uint8_t cf2[8] = {0x22, 'M', '4', '1', '8', '5', '0', '3'};
+    // 49 02 01 + "NM0GE7SX6PA418230" (synthetic) = 20 bytes
+    const uint8_t ff[8] = {0x10, 0x14, 0x49, 0x02, 0x01, 'N', 'M', '0'};
+    const uint8_t cf1[8] = {0x21, 'G', 'E', '7', 'S', 'X', '6', 'P'};
+    const uint8_t cf2[8] = {0x22, 'A', '4', '1', '8', '2', '3', '0'};
     TEST_ASSERT_FALSE(rx(ff, 5));
     TEST_ASSERT_EQUAL_INT(2, nsent);
     TEST_ASSERT_EQUAL_HEX32(0x7E0, sent[1].id);  // flow control to the ECU's physical address
     TEST_ASSERT_EQUAL_HEX8(0x30, sent[1].d[0]);
     TEST_ASSERT_FALSE(rx(cf1, 8));
     TEST_ASSERT_TRUE(rx(cf2, 11));
-    TEST_ASSERT_EQUAL_STRING("WMA06XZZ7PM418503", c.vin);
+    TEST_ASSERT_EQUAL_STRING("NM0GE7SX6PA418230", c.vin);
     TEST_ASSERT_FALSE(c.waiting);
 }
 
 static void test_isotp_out_of_order_drops_the_session(void) {
-    const uint8_t ff[8] = {0x10, 0x14, 0x49, 0x02, 0x01, 'W', 'M', 'A'};
-    const uint8_t cf2[8] = {0x22, 'M', '4', '1', '8', '5', '0', '3'};
+    const uint8_t ff[8] = {0x10, 0x14, 0x49, 0x02, 0x01, 'N', 'M', '0'};
+    const uint8_t cf2[8] = {0x22, 'A', '4', '1', '8', '2', '3', '0'};
     rx(ff, 0);
     TEST_ASSERT_FALSE(rx(cf2, 1));
     TEST_ASSERT_EQUAL_STRING("", c.vin);

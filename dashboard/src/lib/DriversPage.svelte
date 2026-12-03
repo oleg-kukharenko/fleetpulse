@@ -3,16 +3,14 @@
   import DriverCard from './DriverCard.svelte';
   import type { Fleet } from './fleet.svelte';
   import Panel from './Panel.svelte';
+  import Plate from './Plate.svelte';
 
   let { fleet }: { fleet: Fleet } = $props();
   const board = $derived(fleet.board);
   const ranked = $derived(board?.drivers.filter((d) => !d.low_data) ?? []);
   const lowData = $derived(board?.drivers.filter((d) => d.low_data) ?? []);
   const selected = $derived(fleet.driver(fleet.selectedDriver ?? undefined) ?? ranked[0] ?? lowData[0]);
-  const vehicleName = (id?: string) => {
-    const v = id ? fleet.vehicles[id] : undefined;
-    return v ? (v.is_simulated ? v.device_id : 'Real module') : '';
-  };
+  const vehicle = (id?: string) => (id ? fleet.vehicles[id] : undefined);
   const scoreColor = (s: number) => (s >= 80 ? 'var(--fp-primary)' : s >= 50 ? 'var(--fp-warn)' : 'var(--fp-alarm)');
 </script>
 
@@ -33,7 +31,7 @@
             </td>
             <td class="num">{d.hours.toFixed(1)}</td>
             <td class="num">{Object.values(d.events).reduce((a, b) => a + b, 0)}</td>
-            <td class="whitespace-nowrap text-text-2">{vehicleName(d.vehicle_id)}</td>
+            <td class="whitespace-nowrap text-text-2"><Plate plate={vehicle(d.vehicle_id)?.license_plate} /></td>
           </tr>
         {/each}
         {#if lowData.length}
@@ -45,7 +43,7 @@
               <td class="text-hint">—</td>
               <td class="num">{d.hours.toFixed(1)}</td>
               <td class="num">{Object.values(d.events).reduce((a, b) => a + b, 0)}</td>
-              <td class="whitespace-nowrap text-text-2">{vehicleName(d.vehicle_id)}</td>
+              <td class="whitespace-nowrap text-text-2"><Plate plate={vehicle(d.vehicle_id)?.license_plate} /></td>
             </tr>
           {/each}
         {/if}

@@ -53,7 +53,8 @@ func (h *AlertsHandler) List(w http.ResponseWriter, r *http.Request) {
 	for _, a := range rows {
 		out = append(out, notify.Alert{ID: a.ID, CreatedAt: a.CreatedAt, VehicleID: a.VehicleID, DeviceID: a.DeviceID,
 			IsSimulated: a.IsSimulated, EventID: a.EventID, Rule: a.Rule, Severity: a.Severity, Message: a.Message,
-			AckedAt: a.AckedAt, Title: h.Rules[a.Rule].Title, Description: h.Rules[a.Rule].Description,
+			AckedAt: a.AckedAt, VehicleName: a.VehicleName, LicensePlate: a.LicensePlate, ClosedReason: deref(a.ClosedReason),
+			Title: h.Rules[a.Rule].Title, Description: h.Rules[a.Rule].Description,
 			Recommendation: h.Rules[a.Rule].Recommendation})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"alerts": out})
@@ -82,4 +83,11 @@ func (h *AlertsHandler) Ack(w http.ResponseWriter, r *http.Request) {
 	}
 	h.Notify.Update(r.Context(), notify.Alert{ID: row.ID, AckedAt: row.AckedAt})
 	writeJSON(w, http.StatusOK, map[string]any{"id": row.ID, "acked_at": row.AckedAt})
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }

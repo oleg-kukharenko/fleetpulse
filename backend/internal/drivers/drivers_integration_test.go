@@ -29,10 +29,10 @@ func TestLeaderboard(t *testing.T) {
 	if _, err := pool.Exec(ctx, `TRUNCATE insights, notifications, alerts, events, summaries, clock_anchors, trips, drivers, vehicles`); err != nil {
 		t.Fatal(err)
 	}
-	if err := Seed(ctx, pool, "../../../data/drivers/drivers.yaml"); err != nil {
+	if err := Seed(ctx, pool, "../../../data/drivers/drivers.yaml", "../../../data/drivers/photos", t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
-	if err := Seed(ctx, pool, "../../../data/drivers/drivers.yaml"); err != nil { // idempotent
+	if err := Seed(ctx, pool, "../../../data/drivers/drivers.yaml", "../../../data/drivers/photos", t.TempDir()); err != nil { // idempotent
 		t.Fatal(err)
 	}
 	var calm, wild, veh string

@@ -1,0 +1,25 @@
+# Vehicles of the demo delivery company: the van each module is fitted to.
+# The API upserts them by device_id at start (backend.yaml fleet.registry_file),
+# the dashboards show make, model and registration plate instead of device ids.
+# Plates are fictional (London "L" area codes). VINs are fictional but valid
+# by ISO 3779: the maker's real WMI (NM0 Ford Otosan, W1V Mercedes-Benz vans,
+# W0V Vauxhall/Opel, WV1 VW Commercial Vehicles, VF1 Renault, VF7 Citroën,
+# VF3 Peugeot, YAR Toyota Motor Europe), the check digit in position 9 and the
+# model year in position 10 matching the plate's age identifier. A VIN read
+# from the vehicle bus is used only when the registry has none.
+#   device_id   the module's id (fp-<mac> for real modules, sim-NN in the simulator)
+#   make, model shown as "<make> <model>"
+#   plate       UK registration
+#   vin         optional
+#   simulated   vehicles of the simulator
+vehicles:
+  - {device_id: fp-7c4fadbbe828, make: Ford, model: Transit Custom, plate: LN73 FPV, vin: NM0GE7SX6PA418230, simulated: false}
+  - {device_id: sim-01, make: Ford, model: Transit Custom, plate: LB72 KXF, vin: NM0GE7SX9NA302517, simulated: true}
+  - {device_id: sim-02, make: Mercedes-Benz, model: Sprinter, plate: LC22 RWO, vin: W1V907640NP516084, simulated: true}
+  - {device_id: sim-03, make: Vauxhall, model: Vivaro, plate: LD71 HPU, vin: W0VF7Y317ML120963, simulated: true}
+  - {device_id: sim-04, make: Volkswagen, model: Transporter, plate: LE23 TZN, vin: WV1ZZZSG3PH047312, simulated: true}
+  - {device_id: sim-05, make: Ford, model: E-Transit, plate: LF73 BMK, vin: NM0EE7AX5RA061845, simulated: true}
+  - {device_id: sim-06, make: Renault, model: Trafic, plate: LG21 VYD, vin: VF1FL0008MS785426, simulated: true}
+  - {device_id: sim-07, make: Citroën, model: ë-Dispatch, plate: LH72 OEC, vin: VF7VZZKX4NJ248607, simulated: true}
+  - {device_id: sim-08, make: Peugeot, model: Expert, plate: LJ22 NSA, vin: VF3VEAHXXNJ339158, simulated: true}
+  - {device_id: sim-09, make: Toyota, model: Proace, plate: LK73 GDX, vin: YARVFAHX5RJ072391, simulated: true}

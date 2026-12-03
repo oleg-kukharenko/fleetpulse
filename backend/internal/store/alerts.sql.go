@@ -67,18 +67,36 @@ func (q *Queries) CountEventsSince(ctx context.Context, arg CountEventsSincePara
 	return count, err
 }
 
-const expireAlerts = `-- name: ExpireAlerts :execrows
+const expireAlerts = `-- name: ExpireAlerts :many
 UPDATE alerts SET acked_at = now(), closed_reason = 'expired'
 WHERE acked_at IS NULL AND created_at < $1::timestamptz
+RETURNING id, acked_at
 `
 
+type ExpireAlertsRow struct {
+	ID      uuid.UUID  `json:"id"`
+	AckedAt *time.Time `json:"acked_at"`
+}
+
 // Open alerts nobody acknowledged within the configured time are closed.
-func (q *Queries) ExpireAlerts(ctx context.Context, before time.Time) (int64, error) {
-	result, err := q.db.Exec(ctx, expireAlerts, before)
+func (q *Queries) ExpireAlerts(ctx context.Context, before time.Time) ([]ExpireAlertsRow, error) {
+	rows, err := q.db.Query(ctx, expireAlerts, before)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	return result.RowsAffected(), nil
+	defer rows.Close()
+	var items []ExpireAlertsRow
+	for rows.Next() {
+		var i ExpireAlertsRow
+		if err := rows.Scan(&i.ID, &i.AckedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const insertAlert = `-- name: InsertAlert :one
@@ -131,7 +149,7 @@ func (q *Queries) InsertAlert(ctx context.Context, arg InsertAlertParams) (Inser
 
 const listAlerts = `-- name: ListAlerts :many
 SELECT a.id, a.created_at, a.vehicle_id, a.event_id, a.rule, a.severity, a.message, a.acked_at,
-       v.device_id, v.is_simulated
+       a.closed_reason, v.device_id, v.is_simulated, v.name AS vehicle_name, v.license_plate
 FROM alerts a JOIN vehicles v ON v.id = a.vehicle_id
 WHERE (NOT $1::boolean OR a.acked_at IS NULL)
 ORDER BY a.created_at DESC
@@ -144,16 +162,19 @@ type ListAlertsParams struct {
 }
 
 type ListAlertsRow struct {
-	ID          uuid.UUID  `json:"id"`
-	CreatedAt   time.Time  `json:"created_at"`
-	VehicleID   uuid.UUID  `json:"vehicle_id"`
-	EventID     *uuid.UUID `json:"event_id"`
-	Rule        string     `json:"rule"`
-	Severity    string     `json:"severity"`
-	Message     string     `json:"message"`
-	AckedAt     *time.Time `json:"acked_at"`
-	DeviceID    string     `json:"device_id"`
-	IsSimulated bool       `json:"is_simulated"`
+	ID           uuid.UUID  `json:"id"`
+	CreatedAt    time.Time  `json:"created_at"`
+	VehicleID    uuid.UUID  `json:"vehicle_id"`
+	EventID      *uuid.UUID `json:"event_id"`
+	Rule         string     `json:"rule"`
+	Severity     string     `json:"severity"`
+	Message      string     `json:"message"`
+	AckedAt      *time.Time `json:"acked_at"`
+	ClosedReason *string    `json:"closed_reason"`
+	DeviceID     string     `json:"device_id"`
+	IsSimulated  bool       `json:"is_simulated"`
+	VehicleName  string     `json:"vehicle_name"`
+	LicensePlate *string    `json:"license_plate"`
 }
 
 func (q *Queries) ListAlerts(ctx context.Context, arg ListAlertsParams) ([]ListAlertsRow, error) {
@@ -174,8 +195,11 @@ func (q *Queries) ListAlerts(ctx context.Context, arg ListAlertsParams) ([]ListA
 			&i.Severity,
 			&i.Message,
 			&i.AckedAt,
+			&i.ClosedReason,
 			&i.DeviceID,
 			&i.IsSimulated,
+			&i.VehicleName,
+			&i.LicensePlate,
 		); err != nil {
 			return nil, err
 		}
@@ -204,7 +228,7 @@ func (q *Queries) OpenAlertExists(ctx context.Context, arg OpenAlertExistsParams
 }
 
 const silentInStates = `-- name: SilentInStates :many
-SELECT v.id, v.device_id, v.is_simulated
+SELECT v.id, v.device_id, v.is_simulated, v.last_seen_at
 FROM vehicles v
 JOIN LATERAL (
     SELECT trip_state FROM summaries s WHERE s.vehicle_id = v.id ORDER BY time DESC LIMIT 1
@@ -218,9 +242,10 @@ type SilentInStatesParams struct {
 }
 
 type SilentInStatesRow struct {
-	ID          uuid.UUID `json:"id"`
-	DeviceID    string    `json:"device_id"`
-	IsSimulated bool      `json:"is_simulated"`
+	ID          uuid.UUID  `json:"id"`
+	DeviceID    string     `json:"device_id"`
+	IsSimulated bool       `json:"is_simulated"`
+	LastSeenAt  *time.Time `json:"last_seen_at"`
 }
 
 // Vehicles whose last summary is in one of the states and that sent nothing since @before.
@@ -233,7 +258,12 @@ func (q *Queries) SilentInStates(ctx context.Context, arg SilentInStatesParams) 
 	var items []SilentInStatesRow
 	for rows.Next() {
 		var i SilentInStatesRow
-		if err := rows.Scan(&i.ID, &i.DeviceID, &i.IsSimulated); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.DeviceID,
+			&i.IsSimulated,
+			&i.LastSeenAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

@@ -12,6 +12,8 @@ class FleetVehicle {
     required this.deviceId,
     required this.isSimulated,
     required this.online,
+    this.name = '',
+    this.plate,
     this.tripState,
     this.lat,
     this.lon,
@@ -27,6 +29,8 @@ class FleetVehicle {
       deviceId: j['device_id'] as String,
       isSimulated: j['is_simulated'] as bool? ?? false,
       online: j['online'] as bool? ?? false,
+      name: j['name'] as String? ?? '',
+      plate: j['license_plate'] as String?,
       tripState: j['trip_state'] as String?,
       lat: (pos?['lat'] as num?)?.toDouble(),
       lon: (pos?['lon'] as num?)?.toDouble(),
@@ -40,6 +44,8 @@ class FleetVehicle {
   final String deviceId;
   final bool isSimulated;
   final bool online;
+  final String name; // make and model from the fleet registry
+  final String? plate; // registration plate
   final String? tripState;
   final double? lat;
   final double? lon;
@@ -48,7 +54,12 @@ class FleetVehicle {
   final DateTime? lastSeenAt;
 
   bool get hasPosition => lat != null && lon != null;
-  String get label => isSimulated ? deviceId.toUpperCase() : 'Real module';
+
+  /// The registration plate, else the module's id.
+  String get label => plate ?? deviceId;
+
+  /// Make and model, else the module's id.
+  String get model => plate == null ? deviceId : name;
 }
 
 /// An open alert of the fleet (GET /api/v1/alerts?open=1), with the texts of
@@ -59,6 +70,7 @@ class FleetAlert {
     required this.vehicleId,
     required this.deviceId,
     required this.isSimulated,
+    this.plate,
     required this.rule,
     required this.severity,
     required this.message,
@@ -73,6 +85,7 @@ class FleetAlert {
     vehicleId: j['vehicle_id'] as String? ?? '',
     deviceId: j['device_id'] as String? ?? '',
     isSimulated: j['is_simulated'] as bool? ?? false,
+    plate: j['license_plate'] as String?,
     rule: j['rule'] as String? ?? '',
     severity: j['severity'] as String? ?? '',
     message: j['message'] as String? ?? '',
@@ -86,6 +99,7 @@ class FleetAlert {
   final String vehicleId;
   final String deviceId;
   final bool isSimulated;
+  final String? plate;
   final String rule;
   final String severity;
   final String message; // the conclusion, with the numbers
@@ -94,10 +108,10 @@ class FleetAlert {
   final String recommendation;
   final DateTime? createdAt;
 
-  String get vehicleLabel => isSimulated ? deviceId.toUpperCase() : 'Real module';
+  String get vehicleLabel => plate ?? deviceId;
 }
 
-/// A prediction of the VPS (GET /api/v1/insights, ТЗ §8.6.2).
+/// A prediction of the server (GET /api/v1/insights, spec §8.6.2).
 class FleetInsight {
   const FleetInsight({
     required this.vehicleId,

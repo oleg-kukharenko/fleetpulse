@@ -1,4 +1,4 @@
-# LTE channel — ESP32-S3 module ↔ SIM7600E HAT (ТЗ R16)
+# LTE channel — ESP32-S3 module ↔ SIM7600E HAT
 
 The LTE channel is optional. With it, the module still sends its data when
 the driver's phone is gone:

@@ -1,5 +1,5 @@
-# Drivers of the demo delivery company (fictional people). The API adds the
-# missing ones at start and keeps their record current (backend.yaml
+# Drivers of the demo delivery company (fictional people). The API upserts
+# them by phone at start and keeps their record current (backend.yaml
 # drivers.seed_file); drivers sign in from the app with their phone number
 # (POST /api/v1/drivers/register). Phones are from Ofcom's drama range.
 #   simulated   driven by the virtual fleet, behaviour from profile
@@ -9,21 +9,23 @@
 #   hired       with the company since
 #   history     before FleetPulse was fitted: km driven for the company and
 #               road incidents on record; the card adds what FleetPulse measures
-#   photo       file in drivers.photos_dir (optional: initials otherwise)
+#   photo       file in drivers.seed_photos_dir, copied into drivers.photos_dir
+#               at start (optional: initials otherwise); the illustrated
+#               avatars come from tools/avatars (data/drivers/avatars.yaml)
 #   phone       the driver's key (the app signs in with it)
 drivers:
-  - {name: Daniel Hughes, phone: '+44 7700 900101', simulated: false, licensed: 2009, hired: 2021-03-15, history: {km: 112400, incidents: 1}}
-  - {name: Priya Shah, phone: '+44 7700 900102', simulated: false, licensed: 2014, hired: 2022-06-01, history: {km: 68900, incidents: 0}}
-  - {name: Tom Walsh, phone: '+44 7700 900103', simulated: false, licensed: 2002, hired: 2019-09-09, history: {km: 187300, incidents: 2}}
-  - {name: Amelia Clarke, phone: '+44 7700 900104', simulated: true, profile: calm, licensed: 2011, hired: 2020-02-03, history: {km: 143800, incidents: 0}}
-  - {name: Oliver Bennett, phone: '+44 7700 900105', simulated: true, profile: normal, licensed: 2016, hired: 2022-11-14, history: {km: 51200, incidents: 1}}
-  - {name: Sofia Rossi, phone: '+44 7700 900106', simulated: true, profile: aggressive, licensed: 2019, hired: 2024-04-22, history: {km: 23900, incidents: 2}}
-  - {name: Jack Turner, phone: '+44 7700 900107', simulated: true, profile: normal, licensed: 2008, hired: 2018-05-07, history: {km: 201500, incidents: 1}}
-  - {name: Grace Okafor, phone: '+44 7700 900108', simulated: true, profile: calm, licensed: 2013, hired: 2021-08-30, history: {km: 97600, incidents: 0}}
-  - {name: Liam Murphy, phone: '+44 7700 900109', simulated: true, profile: aggressive, licensed: 2020, hired: 2024-09-02, history: {km: 15700, incidents: 1}}
-  - {name: Chloe Martin, phone: '+44 7700 900110', simulated: true, profile: normal, licensed: 2015, hired: 2023-01-16, history: {km: 44300, incidents: 0}}
-  - {name: Noah Patel, phone: '+44 7700 900111', simulated: true, profile: calm, licensed: 2005, hired: 2017-10-23, history: {km: 236900, incidents: 1}}
-  - {name: Emily Davies, phone: '+44 7700 900112', simulated: true, profile: normal, licensed: 2012, hired: 2022-03-28, history: {km: 73100, incidents: 0}}
-  - {name: Lucas Novak, phone: '+44 7700 900113', simulated: true, profile: normal, licensed: 2010, hired: 2020-07-13, history: {km: 129400, incidents: 1}}
-  - {name: Hannah Price, phone: '+44 7700 900114', simulated: true, profile: calm, licensed: 2017, hired: 2023-05-08, history: {km: 38600, incidents: 0}}
-  - {name: Ethan Brooks, phone: '+44 7700 900115', simulated: true, profile: aggressive, licensed: 2018, hired: 2024-01-29, history: {km: 29800, incidents: 2}}
+  - {name: Daniel Hughes, phone: '+44 7700 900101', simulated: false, licensed: 2009, hired: 2021-03-15, history: {km: 112400, incidents: 1}, photo: daniel_hughes.png}
+  - {name: Priya Shah, phone: '+44 7700 900102', simulated: false, licensed: 2014, hired: 2022-06-01, history: {km: 68900, incidents: 0}, photo: priya_shah.png}
+  - {name: Tom Walsh, phone: '+44 7700 900103', simulated: false, licensed: 2002, hired: 2019-09-09, history: {km: 187300, incidents: 2}, photo: tom_walsh.png}
+  - {name: Amelia Clarke, phone: '+44 7700 900104', simulated: true, profile: calm, licensed: 2011, hired: 2020-02-03, history: {km: 143800, incidents: 0}, photo: amelia_clarke.png}
+  - {name: Oliver Bennett, phone: '+44 7700 900105', simulated: true, profile: normal, licensed: 2016, hired: 2022-11-14, history: {km: 51200, incidents: 1}, photo: oliver_bennett.png}
+  - {name: Sofia Rossi, phone: '+44 7700 900106', simulated: true, profile: aggressive, licensed: 2019, hired: 2024-04-22, history: {km: 23900, incidents: 2}, photo: sofia_rossi.png}
+  - {name: Jack Turner, phone: '+44 7700 900107', simulated: true, profile: normal, licensed: 2008, hired: 2018-05-07, history: {km: 201500, incidents: 1}, photo: jack_turner.png}
+  - {name: Grace Okafor, phone: '+44 7700 900108', simulated: true, profile: calm, licensed: 2013, hired: 2021-08-30, history: {km: 97600, incidents: 0}, photo: grace_okafor.png}
+  - {name: Liam Murphy, phone: '+44 7700 900109', simulated: true, profile: aggressive, licensed: 2020, hired: 2024-09-02, history: {km: 15700, incidents: 1}, photo: liam_murphy.png}
+  - {name: Chloe Martin, phone: '+44 7700 900110', simulated: true, profile: normal, licensed: 2015, hired: 2023-01-16, history: {km: 44300, incidents: 0}, photo: chloe_martin.png}
+  - {name: Noah Patel, phone: '+44 7700 900111', simulated: true, profile: calm, licensed: 2005, hired: 2017-10-23, history: {km: 236900, incidents: 1}, photo: noah_patel.png}
+  - {name: Emily Davies, phone: '+44 7700 900112', simulated: true, profile: normal, licensed: 2012, hired: 2022-03-28, history: {km: 73100, incidents: 0}, photo: emily_davies.png}
+  - {name: Lucas Novak, phone: '+44 7700 900113', simulated: true, profile: normal, licensed: 2010, hired: 2020-07-13, history: {km: 129400, incidents: 1}, photo: lucas_novak.png}
+  - {name: Hannah Price, phone: '+44 7700 900114', simulated: true, profile: calm, licensed: 2017, hired: 2023-05-08, history: {km: 38600, incidents: 0}, photo: hannah_price.png}
+  - {name: Ethan Brooks, phone: '+44 7700 900115', simulated: true, profile: aggressive, licensed: 2018, hired: 2024-01-29, history: {km: 29800, incidents: 2}, photo: ethan_brooks.png}

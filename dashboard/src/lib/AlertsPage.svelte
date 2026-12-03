@@ -1,15 +1,14 @@
 <script lang="ts">
   import AlertsList from './AlertsList.svelte';
   import { severityColor } from './colors';
+  import { vehicleName } from './fleet';
   import type { Fleet } from './fleet.svelte';
   import Panel from './Panel.svelte';
+  import Plate from './Plate.svelte';
   import type { Insight } from './types';
 
   let { fleet }: { fleet: Fleet } = $props();
-  const nameOf = (id: string) => {
-    const v = fleet.vehicles[id];
-    return v ? (v.is_simulated ? v.device_id : 'Real module') : '…';
-  };
+  const vehicle = (id: string) => fleet.vehicles[id];
   const RANK: Record<string, number> = { CRITICAL: 0, WARN: 1, INFO: 2 };
   // One row per vehicle: the three predictions side by side, riskiest first.
   const rows = $derived.by(() => {
@@ -32,7 +31,7 @@
       <tbody>
         {#each rows as r (r.id)}
           <tr class="click" onclick={() => fleet.open(r.id)}>
-            <td class="whitespace-nowrap font-medium">{nameOf(r.id)}</td>
+            <td class="whitespace-nowrap"><Plate plate={vehicle(r.id)?.license_plate} /><div class="text-xs text-text-2">{vehicleName(vehicle(r.id))}</div></td>
             {#each [r.risk, r.trend, r.anomaly] as i, n (n)}
               <td class="text-sm" title={i?.message ?? ''}>
                 {#if i}<span style="color:{severityColor(i.severity)}">●</span> {i.message.split(':')[0]}{:else}—{/if}
@@ -52,7 +51,7 @@
         {#each fleet.recent as e (e.id)}
           <tr class="click" onclick={() => fleet.open(e.vehicle_id)}>
             <td class="whitespace-nowrap text-text-2">{new Date(e.time).toLocaleTimeString()}</td>
-            <td class="whitespace-nowrap">{nameOf(e.vehicle_id)}</td>
+            <td class="whitespace-nowrap"><Plate plate={vehicle(e.vehicle_id)?.license_plate} /></td>
             <td><span style="color:{severityColor(e.severity)}">●</span> {e.type.replaceAll('_', ' ').toLowerCase()}</td>
           </tr>
         {:else}

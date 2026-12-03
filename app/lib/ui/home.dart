@@ -10,8 +10,8 @@ import 'monitor_page.dart';
 import 'service_page.dart';
 import 'theme.dart';
 
-/// The app shell (as the CANLOG app): logo header with info, three pages —
-/// Monitor, Map, Service — behind a bottom navigation bar.
+/// The app shell: logo header with alerts, info and the account, four pages —
+/// Monitor, Map, Analytics, Service — behind a bottom navigation bar.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.session});
   final Session session;
@@ -155,7 +155,9 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 12),
             const Text('Monitor — this vehicle: module status, trip, acceleration, vehicle bus, warnings, events.'),
             const Text('Map — the whole fleet; tap a marker for its data.'),
+            const Text('Analytics — predictions for this vehicle and the fleet\'s open alerts.'),
             const Text('Service — app update, module health check, server settings.'),
+            const Text('Your initials (top right) — your account: phone, name and photo.'),
             const SizedBox(height: 12),
             const Text(
               'Keep the app running: it works with the screen off. No network? Data waits on the '

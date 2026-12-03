@@ -75,8 +75,9 @@ properties:
   fleet:
     type: object
     additionalProperties: false
-    required: [online_threshold_ms, history_max_window_ms, history_max_rows]
+    required: [registry_file, online_threshold_ms, history_max_window_ms, history_max_rows]
     properties:
+      registry_file: {type: string}
       online_threshold_ms: {$ref: "#/$defs/ms"}
       history_max_window_ms: {$ref: "#/$defs/ms"}
       history_max_rows: {type: integer, minimum: 1}
@@ -113,14 +114,17 @@ properties:
   drivers:
     type: object
     additionalProperties: false
-    required: [seed_file, active_window_ms, shift_window_ms, photos_dir, min_phone_digits, max_photo_bytes]
+    required: [seed_file, seed_photos_dir, active_window_ms, shift_window_ms, photos_dir, min_phone_digits, max_photo_bytes,
+               max_register_bytes]
     properties:
       seed_file: {type: string}
+      seed_photos_dir: {type: string}
       active_window_ms: {$ref: "#/$defs/ms"}
       shift_window_ms: {$ref: "#/$defs/ms"}
       photos_dir: {type: string}
       min_phone_digits: {type: integer, minimum: 1}
       max_photo_bytes: {type: integer, minimum: 1024}
+      max_register_bytes: {type: integer, minimum: 256}
   alerts:
     type: object
     additionalProperties: false
@@ -178,7 +182,8 @@ properties:
                 severity: {$ref: "#/$defs/severity"}
             - type: object
               additionalProperties: false
-              required: [name, title, description, recommendation, kind, insight_kinds, min_insight_severity, severity]
+              required: [name, title, description, recommendation, kind, insight_kinds, min_insight_severity, cooldown_ms,
+                         severity]
               properties:
                 name: {$ref: "#/$defs/rule_name"}
                 title: {type: string, minLength: 1}
@@ -190,6 +195,7 @@ properties:
                   minItems: 1
                   items: {enum: [risk_trend, incident_risk, anomaly]}
                 min_insight_severity: {$ref: "#/$defs/severity"}
+                cooldown_ms: {$ref: "#/$defs/ms"}
                 severity: {$ref: "#/$defs/severity"}
   insights:
     type: object

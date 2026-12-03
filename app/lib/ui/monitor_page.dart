@@ -4,8 +4,17 @@ import '../gen/config.dart';
 import '../gen/proto/fleetpulse/v1/fleetpulse.pb.dart';
 import '../session.dart';
 import 'accel_chart.dart';
+import 'demo_imu.dart';
 import 'theme.dart';
 import 'widgets.dart';
+
+/// The chart's windows: the demo route's accelerations when the module is in
+/// demo mode (it sits on the bench), else what its IMU measured.
+List<Summary> _chart(List<Summary> history) {
+  final list = List.of(history);
+  final demo = list.isNotEmpty && list.last.demoMode && dashboard.chart.demoImu.enabled;
+  return demo ? demoImu(list, dashboard.chart.demoImu) : list;
+}
 
 /// Page 1 — the vehicle this phone rides in: module status, trip,
 /// acceleration, vehicle bus, warnings to the driver, events.
@@ -68,11 +77,8 @@ class MonitorPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Expanded(
                     child: LayoutBuilder(
-                      builder: (_, c) => AccelChart(
-                        summaries: List.of(s.history),
-                        limitG: dashboard.chart.gLimit,
-                        height: c.maxHeight,
-                      ),
+                      builder: (_, c) =>
+                          AccelChart(summaries: _chart(s.history), limitG: dashboard.chart.gLimit, height: c.maxHeight),
                     ),
                   ),
                 ],
