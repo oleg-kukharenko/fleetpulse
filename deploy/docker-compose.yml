@@ -53,6 +53,21 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
+  # The dashboard as a container (quick start): http://localhost:${WEB_PORT}.
+  # On a server the static build can also be served by the host's nginx
+  # (docs/deployment.md).
+  dashboard:
+    profiles: [web]
+    build:
+      context: ..
+      dockerfile: dashboard/Dockerfile
+      args: {NODE_IMAGE: "${NODE_IMAGE:?}", WEB_IMAGE: "${WEB_IMAGE:?}"}
+    image: fleetpulse/dashboard:local
+    ports: ["${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}:80"]
+    mem_limit: ${WEB_MEM_LIMIT:-64m}
+    depends_on: [api]
+    restart: unless-stopped
+
   # Public demo: a human check (Anubis, proof of work in the browser) in front
   # of the guest entry /guest?t=<token>; nginx sends /guest and Anubis's own
   # paths here, Anubis passes humans on to GUARD_TARGET (nginx checks the token

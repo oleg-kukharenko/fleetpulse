@@ -2,9 +2,9 @@
 
 FleetPulse is a prototype. It was built to show the whole chain from the vehicle bus to the dashboard, not to be deployed unchanged in production. This file lists what the code protects and what it does not.
 
-## Reporting
+## Support
 
-Report a vulnerability privately through GitHub's "Report a vulnerability" (Security tab), not in a public issue. Expect an answer within a week.
+No security support is provided. Do not deploy this code in production without your own review.
 
 ## What is protected
 

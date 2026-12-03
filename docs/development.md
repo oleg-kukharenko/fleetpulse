@@ -1,6 +1,6 @@
-# Contributing
+# Development
 
-Issues and pull requests are welcome. Keep changes small and focused, and describe what you tested.
+Notes for anyone who forks the project and changes it. The repository itself is published as is (see [SUPPORT.md](../SUPPORT.md)).
 
 ## Rules of the codebase
 
