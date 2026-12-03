@@ -19,6 +19,7 @@ export interface Summary {
   calibrated: boolean;
   demo_mode: boolean;
   bus?: Bus;
+  link?: 'phone' | 'lte'; // the channel of the batch: the driver's phone or the module's modem
 }
 
 /** Vehicle bus data from the bus adapter (J1939); only the values the bus reported. */
@@ -56,6 +57,7 @@ export interface Vehicle {
   last_seen_at?: string;
   trip_state?: string;
   demo_mode?: boolean;
+  link?: 'phone' | 'lte'; // the channel of the last upload
   position?: { lat: number; lon: number; speed_mps?: number; simulated: boolean };
   vin?: string;
   bus?: Bus;

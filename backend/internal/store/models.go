@@ -154,4 +154,5 @@ type Vehicle struct {
 	LastSeenAt   *time.Time `json:"last_seen_at"`
 	CreatedAt    time.Time  `json:"created_at"`
 	Vin          *string    `json:"vin"`
+	Link         *string    `json:"link"`
 }

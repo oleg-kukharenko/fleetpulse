@@ -124,11 +124,16 @@ func (q *Queries) SetVehicleVIN(ctx context.Context, arg SetVehicleVINParams) er
 }
 
 const touchVehicle = `-- name: TouchVehicle :exec
-UPDATE vehicles SET last_seen_at = now() WHERE id = $1
+UPDATE vehicles SET last_seen_at = now(), link = $2 WHERE id = $1
 `
 
-func (q *Queries) TouchVehicle(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, touchVehicle, id)
+type TouchVehicleParams struct {
+	ID   uuid.UUID `json:"id"`
+	Link *string   `json:"link"`
+}
+
+func (q *Queries) TouchVehicle(ctx context.Context, arg TouchVehicleParams) error {
+	_, err := q.db.Exec(ctx, touchVehicle, arg.ID, arg.Link)
 	return err
 }
 

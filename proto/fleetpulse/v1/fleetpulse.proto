@@ -217,7 +217,7 @@ message TelemetryBatch {
   uint32 seq_epoch = 4;
   repeated Summary summaries = 5;
   repeated Event events = 6;
-  string gateway = 7; // "pwa/<ua-hash>" | "simulator"
+  string gateway = 7; // "app/<version>" (phone) | "lte" (module modem) | "simulator" | "simulator/lte"
   uint32 boot_id = 8; // the boot clock_offset_ms belongs to (ADR 0003)
 }
 

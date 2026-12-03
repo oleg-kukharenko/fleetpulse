@@ -20,6 +20,9 @@ type Node struct {
 	DeviceID string
 	cfg      *Config
 	rng      *rand.Rand
+	linkRng  *rand.Rand // a stream of its own: phone loss does not shift the motion and the events
+
+	phoneLostLeftMs float64 // > 0 while the driver's phone is gone
 
 	seqEpoch, bootID uint32
 	seq, summarySeq  uint32
@@ -85,6 +88,7 @@ func NewNode(cfg *Config, i int, startEpochMs int64) *Node {
 	for n.seqEpoch == 0 {
 		n.seqEpoch = epochRng.Uint32()
 	}
+	n.linkRng = rand.New(rand.NewPCG(uint64(cfg.Fleet.Seed), uint64(cfg.Fleet.Vehicles+i)))
 	n.route = cfg.Routes[i%len(cfg.Routes)]
 	n.s = rng.Float64() * n.route.Length // spread the vehicles of a loop
 	n.cruise = n.uniform(cfg.Motion.SpeedMps)
@@ -113,6 +117,7 @@ func (n *Node) State() fpv1.TripState { return n.state }
 func (n *Node) Step(dtMs float64) {
 	n.uptimeMs += uint64(dtMs)
 	n.phaseLeftMs -= dtMs
+	n.stepPhone(dtMs)
 	if n.phaseLeftMs <= 0 {
 		n.switchPhase()
 	}
@@ -136,6 +141,23 @@ func (n *Node) Step(dtMs float64) {
 }
 
 const gravity = 9.80665
+
+// stepPhone draws the loss of the driver's phone (Poisson) and counts it down.
+func (n *Node) stepPhone(dtMs float64) {
+	pl := n.cfg.PhoneLink
+	if n.phoneLostLeftMs > 0 {
+		n.phoneLostLeftMs -= dtMs
+		return
+	}
+	if n.linkRng.Float64() < pl.LostPerHour*dtMs/msPerHour {
+		r := pl.LostS
+		n.phoneLostLeftMs = (r.Min + n.linkRng.Float64()*(r.Max-r.Min)) * 1000
+	}
+}
+
+// PhoneLinked tells whether the driver's phone is with the vehicle; without
+// it the node uploads over its own modem.
+func (n *Node) PhoneLinked() bool { return n.phoneLostLeftMs <= 0 }
 
 // drive moves the vehicle along its loop for dt seconds and returns the
 // vehicle-frame acceleration (g) and yaw rate (deg/s) of that motion: the

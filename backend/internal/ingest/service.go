@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -69,7 +70,8 @@ func (s *Service) Ingest(ctx context.Context, b *fpv1.TelemetryBatch) (*Result, 
 		if err != nil {
 			return err
 		}
-		if err := q.TouchVehicle(ctx, vehicle); err != nil {
+		link := Link(b.Gateway)
+		if err := q.TouchVehicle(ctx, store.TouchVehicleParams{ID: vehicle, Link: &link}); err != nil {
 			return err
 		}
 		if vin := latestVIN(b); vin != "" {
@@ -95,7 +97,7 @@ func (s *Service) vehicle(ctx context.Context, q *store.Queries, b *fpv1.Telemet
 		return uuid.Nil, fmt.Errorf("%w: %s", ErrUnknownDevice, b.DeviceId)
 	}
 	created, err := q.CreateVehicle(ctx, store.CreateVehicleParams{
-		Name: b.DeviceId, DeviceID: b.DeviceId, IsSimulated: b.Gateway == GatewaySimulator,
+		Name: b.DeviceId, DeviceID: b.DeviceId, IsSimulated: IsSimulator(b.Gateway),
 	})
 	return created.ID, err
 }
@@ -111,8 +113,32 @@ func latestVIN(b *fpv1.TelemetryBatch) string {
 	return ""
 }
 
-// GatewaySimulator is the TelemetryBatch.gateway of the virtual fleet (ТЗ §8.7).
-const GatewaySimulator = "simulator"
+// TelemetryBatch.gateway: the virtual fleet (ТЗ §8.7) sends "simulator", or
+// "simulator/lte" while its phone is gone; the module's own modem sends "lte";
+// the driver app sends "app/<version>".
+const (
+	GatewaySimulator = "simulator"
+	GatewayLTE       = "lte"
+)
+
+// The channel of an upload (vehicles.link).
+const (
+	LinkPhone = "phone"
+	LinkLTE   = "lte"
+)
+
+// IsSimulator tells a batch of the virtual fleet.
+func IsSimulator(gateway string) bool {
+	return gateway == GatewaySimulator || strings.HasPrefix(gateway, GatewaySimulator+"/")
+}
+
+// Link is the channel a batch came over: the module's modem or the driver's phone.
+func Link(gateway string) string {
+	if gateway == GatewayLTE || strings.HasSuffix(gateway, "/"+GatewayLTE) {
+		return LinkLTE
+	}
+	return LinkPhone
+}
 
 func (s *Service) driver(ctx context.Context, q *store.Queries, id string) (*uuid.UUID, error) {
 	if id == "" {

@@ -129,7 +129,9 @@ func run(dir, env string) error {
 // IMU chart) and new events; replays are not re-broadcast.
 func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) []alerts.Event {
 	for _, s := range res.NewSummaries {
-		hub.Publish(live.Message{Type: "summary", Data: live.NewSummary(res.VehicleID, s.Time, s.Summary)})
+		ls := live.NewSummary(res.VehicleID, s.Time, s.Summary)
+		ls.Link = ingest.Link(b.Gateway)
+		hub.Publish(live.Message{Type: "summary", Data: ls})
 	}
 	bySeq := make(map[int64]*fpv1.Event, len(b.Events))
 	for _, e := range b.Events {
@@ -144,7 +146,7 @@ func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) []alerts
 		hub.Publish(live.Message{Type: "event", Data: ev})
 		out = append(out, alerts.Event{ID: ev.ID, VehicleID: ev.VehicleID, DeviceID: b.DeviceId, Time: ev.Time,
 			Type: ev.Type, Severity: ev.Severity, PeakG: ev.PeakG, Injected: ev.Injected,
-			Simulated: b.Gateway == ingest.GatewaySimulator})
+			Simulated: ingest.IsSimulator(b.Gateway)})
 	}
 	return out
 }

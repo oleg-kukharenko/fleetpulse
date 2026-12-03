@@ -66,6 +66,10 @@ type Config struct {
 		HarshDurationMs Range   `yaml:"harsh_duration_ms"`
 		ImpactPeakRatio Range   `yaml:"impact_peak_ratio"`
 	} `yaml:"events"`
+	PhoneLink struct {
+		LostPerHour float64 `yaml:"lost_per_hour"`
+		LostS       Range   `yaml:"lost_s"`
+	} `yaml:"phone_link"`
 
 	Routes  []*Route `yaml:"-"`
 	Device  Device   `yaml:"-"`

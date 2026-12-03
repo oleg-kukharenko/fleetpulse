@@ -1502,7 +1502,7 @@ type TelemetryBatch struct {
 	SeqEpoch      uint32                 `protobuf:"varint,4,opt,name=seq_epoch,json=seqEpoch,proto3" json:"seq_epoch,omitempty"`
 	Summaries     []*Summary             `protobuf:"bytes,5,rep,name=summaries,proto3" json:"summaries,omitempty"`
 	Events        []*Event               `protobuf:"bytes,6,rep,name=events,proto3" json:"events,omitempty"`
-	Gateway       string                 `protobuf:"bytes,7,opt,name=gateway,proto3" json:"gateway,omitempty"`              // "pwa/<ua-hash>" | "simulator"
+	Gateway       string                 `protobuf:"bytes,7,opt,name=gateway,proto3" json:"gateway,omitempty"`              // "app/<version>" (phone) | "lte" (module modem) | "simulator" | "simulator/lte"
 	BootId        uint32                 `protobuf:"varint,8,opt,name=boot_id,json=bootId,proto3" json:"boot_id,omitempty"` // the boot clock_offset_ms belongs to (ADR 0003)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

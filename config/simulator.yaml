@@ -39,3 +39,7 @@ events:                            # Poisson rates while in a trip
   harsh_peak_ratio: {min: 1.05, max: 2.0}  # x the device's enter_g; severity by detector.critical_ratio
   harsh_duration_ms: {min: 250, max: 1200}
   impact_peak_ratio: {min: 1.5, max: 3.0}  # x the device's impact_g
+
+phone_link:                        # the driver's phone goes away (left behind, battery, BLE off):
+  lost_per_hour: 0.5               # the node uploads over its own modem ("simulator/lte") meanwhile
+  lost_s: {min: 120, max: 480}

@@ -1,0 +1,28 @@
+{
+  "url": "https://fleet.starflow.team/",
+  "width": 1600,
+  "height": 960,
+  "scale": 2,
+  "steps": [
+    {"wait": 12000},
+    {"shot": "dashboard_1_fleet.png"},
+
+    {"eval": "(() => { const s = document.querySelector('header select'); const o = [...s.options].find((x) => x.text === 'Real module'); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change')); return true; })()"},
+    {"wait": 8000},
+    {"shot": "dashboard_2_vehicle_real.png"},
+
+    {"clickText": ["nav.seg button", "Alerts"]},
+    {"wait": 3000},
+    {"click": "main section.panel table.tbl tbody tr.click"},
+    {"wait": 1500},
+    {"shot": "dashboard_3_alerts_analytics.png"},
+
+    {"eval": "(() => { const p = [...document.querySelectorAll('section.panel')].find((x) => x.querySelector('h2')?.textContent === 'Predictions'); const r = p?.querySelector('tbody tr.click'); if (!r) return false; r.click(); return true; })()"},
+    {"wait": 8000},
+    {"shot": "dashboard_4_vehicle_riskiest.png"},
+
+    {"click": "button[title=About]"},
+    {"wait": 1000},
+    {"shot": "dashboard_5_about.png"}
+  ]
+}

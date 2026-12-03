@@ -35,7 +35,7 @@ func (q *Queries) CountSummaries(ctx context.Context, vehicleID uuid.UUID) (int6
 }
 
 const listVehicles = `-- name: ListVehicles :many
-SELECT v.id, v.name, v.license_plate, v.device_id, v.is_simulated, v.last_seen_at, v.vin,
+SELECT v.id, v.name, v.license_plate, v.device_id, v.is_simulated, v.last_seen_at, v.vin, v.link,
        s.time AS summary_time, s.ignition, s.trip_state, s.calibrated, s.demo_mode,
        s.lat, s.lon, s.speed_mps, s.gps_simulated,
        s.bus_engine_rpm, s.bus_speed_kmh, s.bus_coolant_c, s.bus_fuel_rate_lph, s.bus_engine_hours,
@@ -61,6 +61,7 @@ type ListVehiclesRow struct {
 	IsSimulated    bool       `json:"is_simulated"`
 	LastSeenAt     *time.Time `json:"last_seen_at"`
 	Vin            *string    `json:"vin"`
+	Link           *string    `json:"link"`
 	SummaryTime    time.Time  `json:"summary_time"`
 	Ignition       *bool      `json:"ignition"`
 	TripState      *int16     `json:"trip_state"`
@@ -99,6 +100,7 @@ func (q *Queries) ListVehicles(ctx context.Context) ([]ListVehiclesRow, error) {
 			&i.IsSimulated,
 			&i.LastSeenAt,
 			&i.Vin,
+			&i.Link,
 			&i.SummaryTime,
 			&i.Ignition,
 			&i.TripState,

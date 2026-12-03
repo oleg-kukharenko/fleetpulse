@@ -180,3 +180,30 @@ func TestDrivingFollowsTheStreets(t *testing.T) {
 		t.Errorf("no slowing for bends: speed %.1f..%.1f m/s", minV, maxV)
 	}
 }
+
+func TestPhoneLossAndReturn(t *testing.T) {
+	cfg := testConfig(t, "dev")
+	cfg.PhoneLink.LostPerHour = 3600 * 10 // lost within the first steps
+	cfg.PhoneLink.LostS = Range{Min: 5, Max: 5}
+	n := NewNode(cfg, 0, 0)
+	if !n.PhoneLinked() {
+		t.Fatal("a new node starts with its phone")
+	}
+	for i := 0; i < 10 && n.PhoneLinked(); i++ {
+		n.Step(100)
+	}
+	if n.PhoneLinked() {
+		t.Fatal("phone never lost")
+	}
+	cfg.PhoneLink.LostPerHour = 0
+	for i := 0; i < 49; i++ {
+		n.Step(100)
+	}
+	if n.PhoneLinked() {
+		t.Fatal("phone back before lost_s")
+	}
+	n.Step(200)
+	if !n.PhoneLinked() {
+		t.Fatal("phone not back after lost_s")
+	}
+}

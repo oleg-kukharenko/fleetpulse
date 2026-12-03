@@ -44,6 +44,7 @@ type Summary struct {
 	Calibrated   bool      `json:"calibrated"`
 	DemoMode     bool      `json:"demo_mode"`
 	Bus          *Bus      `json:"bus,omitempty"`
+	Link         string    `json:"link,omitempty"` // phone | lte: the channel of the batch
 }
 
 // Bus is the vehicle bus data of a summary from the bus adapter (ТЗ §6.14):

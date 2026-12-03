@@ -36,6 +36,14 @@ export function status(
   return last.trip_state === 'IN_TRIP' || last.trip_state === 'STOPPING' ? 'trip' : 'parked';
 }
 
+/** Link of a vehicle: over the driver's phone, over the module's modem (phone lost), none (offline). */
+export type Link = 'phone' | 'lte' | 'none';
+
+export function link(st: Status, last: Summary | undefined, vehicleLink: string | undefined): Link {
+  if (st === 'offline') return 'none';
+  return (last?.link ?? vehicleLink) === 'lte' ? 'lte' : 'phone';
+}
+
 /** Linear position between two fixes for the marker animation (t in 0..1). */
 export function lerp(a: [number, number], b: [number, number], t: number): [number, number] {
   const k = Math.min(1, Math.max(0, t));

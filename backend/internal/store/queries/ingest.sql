@@ -8,7 +8,7 @@ ON CONFLICT (device_id) DO UPDATE SET device_id = EXCLUDED.device_id
 RETURNING id, is_simulated;
 
 -- name: TouchVehicle :exec
-UPDATE vehicles SET last_seen_at = now() WHERE id = $1;
+UPDATE vehicles SET last_seen_at = now(), link = $2 WHERE id = $1;
 
 -- name: SetVehicleVIN :exec
 UPDATE vehicles SET vin = $2 WHERE id = $1 AND vin IS DISTINCT FROM $2;

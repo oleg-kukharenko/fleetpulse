@@ -3,6 +3,7 @@
   import { statusColor } from './colors';
   import type { Fleet } from './fleet.svelte';
   import FleetMap from './FleetMap.svelte';
+  import LinkBadge from './LinkBadge.svelte';
   import Panel from './Panel.svelte';
 
   let { fleet }: { fleet: Fleet } = $props();
@@ -14,13 +15,13 @@
 </script>
 
 <div class="grid h-full min-h-0 grid-cols-1 gap-4 p-4 lg:grid-cols-[1fr_480px] lg:grid-rows-[1fr_1fr]">
-  <Panel title="Fleet map" hint="live positions · SIM = simulated · grey = offline · click a vehicle" class="lg:row-span-2" flush>
+  <Panel title="Fleet map" hint="live positions · SIM = simulated · grey = offline · LTE = phone lost, data over the modem" class="lg:row-span-2" flush>
     <FleetMap {fleet} />
   </Panel>
 
   <Panel title="Vehicles" hint="open one for its chart, bus data and predictions">
     <table class="tbl">
-      <thead><tr><th>Vehicle</th><th>State</th><th class="num">Speed</th><th>Last data</th><th></th></tr></thead>
+      <thead><tr><th>Vehicle</th><th>Link</th><th>State</th><th class="num">Speed</th><th>Last data</th><th></th></tr></thead>
       <tbody>
         {#each fleet.list as v (v.id)}
           {@const st = fleet.statusOf(v.id)}
@@ -31,6 +32,7 @@
               <span class="font-medium">{v.is_simulated ? v.device_id : 'Real module'}</span>
               {#if v.is_simulated}<span class="ml-1 text-xs text-hint">SIM</span>{/if}
             </td>
+            <td><LinkBadge link={fleet.linkOf(v.id)} compact /></td>
             <td class="text-text-2">{s ? s.trip_state.replace('_', ' ').toLowerCase() : st}</td>
             <td class="num">{s ? `${(s.speed_mps * 3.6).toFixed(0)} km/h` : '—'}</td>
             <td class="text-text-2">{ago(s?.time)}</td>

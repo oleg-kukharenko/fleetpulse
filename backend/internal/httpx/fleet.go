@@ -36,6 +36,7 @@ type vehicle struct {
 	IsSimulated bool       `json:"is_simulated"`
 	Online      bool       `json:"online"`
 	LastSeenAt  *time.Time `json:"last_seen_at,omitempty"`
+	Link        *string    `json:"link,omitempty"` // phone | lte: the channel of the last upload
 	Ignition    *bool      `json:"ignition,omitempty"`
 	TripState   string     `json:"trip_state,omitempty"`
 	Calibrated  *bool      `json:"calibrated,omitempty"`
@@ -57,7 +58,7 @@ func (h *FleetHandler) Vehicles(w http.ResponseWriter, r *http.Request) {
 	for _, v := range rows {
 		item := vehicle{
 			ID: v.ID, Name: v.Name, DeviceID: v.DeviceID, Plate: v.LicensePlate, VIN: v.Vin, IsSimulated: v.IsSimulated,
-			LastSeenAt: v.LastSeenAt, Online: v.LastSeenAt != nil && now.Sub(*v.LastSeenAt) < h.OnlineThreshold,
+			LastSeenAt: v.LastSeenAt, Link: v.Link, Online: v.LastSeenAt != nil && now.Sub(*v.LastSeenAt) < h.OnlineThreshold,
 			Ignition: v.Ignition, Calibrated: v.Calibrated, DemoMode: v.DemoMode,
 		}
 		if v.TripState != nil {

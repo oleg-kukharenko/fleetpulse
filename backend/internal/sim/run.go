@@ -107,7 +107,11 @@ func runNode(ctx context.Context, cfg *Config, n *Node, up *Uploader) {
 			if now.Before(nextSend) {
 				continue
 			}
-			b := n.Batch(ingest.GatewaySimulator)
+			gw := ingest.GatewaySimulator
+			if !n.PhoneLinked() {
+				gw += "/" + ingest.GatewayLTE
+			}
+			b := n.Batch(gw)
 			if b == nil {
 				nextSend = now.Add(batchEvery)
 				continue

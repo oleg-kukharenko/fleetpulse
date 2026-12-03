@@ -5,6 +5,7 @@
   import type { Fleet } from './fleet.svelte';
   import FleetMap from './FleetMap.svelte';
   import ImuChart from './ImuChart.svelte';
+  import LinkBadge from './LinkBadge.svelte';
   import Panel from './Panel.svelte';
   import { dashboard } from './gen/config';
 
@@ -30,6 +31,7 @@
   <div class="grid h-full min-h-0 grid-cols-1 gap-4 p-4 lg:grid-cols-[1.45fr_1fr] lg:grid-rows-[1.15fr_1fr]">
     <Panel title="Acceleration, g" hint="each 1 s window: bar min–max, line mean · dashed — events">
       {#snippet actions()}
+        <LinkBadge link={fleet.linkOf(id)} />
         <span class="pill" style="background:transparent;color:{statusColor[fleet.statusOf(id)]}">● {fleet.statusOf(id)}</span>
         {#if s}<span class="pill muted">{s.trip_state.replace('_', ' ').toLowerCase()} · {(s.speed_mps * 3.6).toFixed(0)} km/h · peak {s.a_peak.toFixed(2)} g</span>{/if}
       {/snippet}

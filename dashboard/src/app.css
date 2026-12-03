@@ -37,6 +37,7 @@ body { font-family: var(--fp-font); color: var(--fp-text); background: var(--fp-
 .pill { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .65rem; border-radius: 999px;
   background: var(--fp-pale); color: var(--fp-primary); font-size: 12.5px; white-space: nowrap; }
 .pill.alarm { background: color-mix(in srgb, var(--fp-alarm) 14%, var(--fp-bg)); color: var(--fp-alarm); }
+.pill.warn { background: color-mix(in srgb, var(--fp-warn) 14%, var(--fp-bg)); color: var(--fp-warn); }
 .pill.muted { background: var(--fp-tile); color: var(--fp-text-2); }
 .btn { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--fp-soft-line); border-radius: 6px;
   padding: .3rem .8rem; color: var(--fp-text); background: var(--fp-bg); font-size: 14px; white-space: nowrap; }

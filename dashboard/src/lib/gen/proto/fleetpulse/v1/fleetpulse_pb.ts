@@ -682,7 +682,7 @@ export type TelemetryBatch = Message<"fleetpulse.v1.TelemetryBatch"> & {
   events: Event[];
 
   /**
-   * "pwa/<ua-hash>" | "simulator"
+   * "app/<version>" (phone) | "lte" (module modem) | "simulator" | "simulator/lte"
    *
    * @generated from field: string gateway = 7;
    */

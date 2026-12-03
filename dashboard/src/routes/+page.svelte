@@ -15,6 +15,7 @@
   const statuses = $derived(fleet.list.map((v) => fleet.statusOf(v.id)));
   const online = $derived(statuses.filter((s) => s !== 'offline').length);
   const inTrip = $derived(statuses.filter((s) => s === 'trip' || s === 'alarm').length);
+  const phoneLost = $derived(fleet.list.filter((v) => fleet.linkOf(v.id) === 'lte').length);
   const critical = $derived(fleet.alerts.filter((a) => a.severity === 'CRITICAL').length);
   const clock = $derived(new Date(fleet.now).toLocaleTimeString([], { hour12: false }));
   let about: HTMLDialogElement;
@@ -38,6 +39,7 @@
     </select>
     <span class="pill">Online {online}/{fleet.list.length}</span>
     <span class="pill">In trip {inTrip}</span>
+    {#if phoneLost}<span class="pill warn" title="Vehicles without their driver's phone: data over the module's LTE modem">Phone lost {phoneLost} · LTE</span>{/if}
     <button class="pill" class:alarm={critical > 0} onclick={() => (fleet.tab = 'alerts')}>
       Alerts {fleet.alerts.length}{#if critical} · critical {critical}{/if}
     </button>

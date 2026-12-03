@@ -1,5 +1,5 @@
 import { dashboard } from './gen/config';
-import { insertSummary, status, trimWindow, type Status } from './fleet';
+import { insertSummary, link, status, trimWindow, type Link, type Status } from './fleet';
 import type { Alert, AppRelease, FleetEvent, Insight, Summary, Vehicle, WsMessage } from './types';
 
 export type Tab = 'fleet' | 'vehicle' | 'alerts';
@@ -41,6 +41,10 @@ export class Fleet {
       dashboard.fleet.offline_after_ms,
       dashboard.fleet.alarm_ms,
     );
+  }
+
+  linkOf(id: string): Link {
+    return link(this.statusOf(id), this.last[id], this.vehicles[id]?.link);
   }
 
   async start(): Promise<void> {
@@ -183,6 +187,6 @@ function seed(v: Vehicle): Summary {
     vehicle_id: v.id, time: v.last_seen_at!, lat: v.position?.lat, lon: v.position?.lon,
     speed_mps: v.position?.speed_mps ?? 0, heading_deg: 0, gps_simulated: v.position?.simulated ?? false,
     a_long_min: 0, a_long_max: 0, a_long_mean: 0, a_lat_min: 0, a_lat_max: 0, a_lat_mean: 0, a_peak: 0,
-    trip_state: v.trip_state ?? 'IDLE', ignition: false, calibrated: false, demo_mode: false,
+    trip_state: v.trip_state ?? 'IDLE', ignition: false, calibrated: false, demo_mode: false, link: v.link,
   };
 }
