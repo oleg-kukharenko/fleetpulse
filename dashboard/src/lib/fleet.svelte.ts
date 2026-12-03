@@ -134,7 +134,7 @@ export class Fleet {
       if (!prev || Date.parse(prev.time) <= Date.parse(s.time)) this.last[s.vehicle_id] = s;
       const w = insertSummary(this.windows[s.vehicle_id] ?? [], s);
       this.windows[s.vehicle_id] = trimWindow(w, Date.now(), dashboard.chart.window_ms);
-    } else {
+    } else if (m.type === 'event') {
       const e = m.data;
       const list = this.vehicleEvents[e.vehicle_id] ?? [];
       this.vehicleEvents[e.vehicle_id] = [...list, e].filter(

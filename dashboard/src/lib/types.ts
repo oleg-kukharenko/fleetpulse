@@ -77,4 +77,5 @@ export type WsMessage =
   | { type: 'summary'; data: Summary }
   | { type: 'event'; data: FleetEvent }
   | { type: 'alert'; data: Alert }
-  | { type: 'alert_update'; data: Alert };
+  | { type: 'alert_update'; data: Alert }
+  | { type: 'insight'; data: unknown }; // predictions: not shown in the live lists

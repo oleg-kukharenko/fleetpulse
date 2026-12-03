@@ -86,12 +86,20 @@ func runNode(ctx context.Context, cfg *Config, n *Node, up *Uploader) {
 	backoff := time.Duration(cfg.API.Retry.InitialBackoffMs) * time.Millisecond
 	nextSend := time.Now().Add(batchEvery)
 	lastState := n.State()
+	// The node advances by the time that really passed, in steps of stepMs:
+	// a ticker drops ticks on a busy machine, and a node counting ticks would
+	// fall behind the wall clock (its summaries would look stale).
+	last, behind := time.Now(), 0.0
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case now := <-step.C:
-			n.Step(stepMs)
+			behind += float64(now.Sub(last)) / float64(time.Millisecond)
+			last = now
+			for ; behind >= stepMs; behind -= stepMs {
+				n.Step(stepMs)
+			}
 			if s := n.State(); s != lastState {
 				slog.Info("trip state", "device_id", n.DeviceID, "state", s.String())
 				lastState = s
