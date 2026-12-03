@@ -1,4 +1,4 @@
-// Command simulator runs the virtual fleet (ТЗ §8.7): config/simulator.yaml.
+// Command simulator runs the virtual fleet (spec §8.7): config/simulator.yaml.
 //
 //	simulator --config-dir config --env dev
 package main

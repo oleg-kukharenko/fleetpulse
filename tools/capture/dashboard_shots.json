@@ -11,7 +11,7 @@
       "shot": "dashboard_1_fleet.png"
     },
     {
-      "eval": "(() => { const s = document.querySelector('header select'); const o = [...s.options].find((x) => x.text === 'Real module'); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()"
+      "eval": "(() => { const r = [...document.querySelectorAll('main section.panel table.tbl tbody tr.click')].find((x) => x.dataset.vehicle && !x.textContent.includes('SIM')); const b = r?.querySelector('button.btn'); if (!b) return false; b.click(); return true; })()"
     },
     {
       "clickText": [
@@ -56,13 +56,13 @@
       "wait": 1500
     },
     {
-      "eval": "(() => { const s = document.querySelector('header select'); const o = [...s.options].find((x) => x.text === window.__fpPick); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()"
+      "eval": "(() => { const s = document.querySelector('header select'); const o = [...s.options].find((x) => x.text.startsWith(window.__fpPick)); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()"
     },
     {
       "wait": 8000
     },
     {
-      "shot": "dashboard_4_vehicle_riskiest.png"
+      "shot": "dashboard_4_vehicle_sim.png"
     },
     {
       "click": "button[title=About]"
@@ -71,7 +71,7 @@
       "wait": 1000
     },
     {
-      "shot": "dashboard_5_about.png"
+      "shot": "dashboard_6_about.png"
     }
   ]
 }

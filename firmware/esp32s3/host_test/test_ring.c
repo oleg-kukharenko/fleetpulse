@@ -1,4 +1,4 @@
-/* Host tests of the outbox ring (ТЗ §6.10). */
+/* Host tests of the outbox ring (spec §6.10). */
 #include <stdio.h>
 #include <string.h>
 

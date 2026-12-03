@@ -126,7 +126,7 @@ io:
   poll_period_ms: 10
   debounce_samples: 5              # 50 ms stable
 
-led:                               # on-board WS2812 status (ТЗ §6.7)
+led:                               # on-board WS2812 status (spec §6.7)
   pixels: 1
   rmt_resolution_hz: 10000000
   blink_period_ms: 1000            # advertising: on half, off half
@@ -146,7 +146,7 @@ led:                               # on-board WS2812 status (ТЗ §6.7)
 identity:
   device_id_prefix: "fp-"
 
-adapter:                         # bus adapter link: the module is the BLE central (ТЗ §6.14)
+adapter:                         # bus adapter link: the module is the BLE central (spec §6.14)
   enabled: true
   scan_interval_ms: 300          # passive scan for the adapter service UUID
   scan_window_ms: 60             # short window: advertising to the phone continues
@@ -154,7 +154,7 @@ adapter:                         # bus adapter link: the module is the BLE centr
   retry_ms: 15000                # after a failed search or a lost link
   min_rssi_dbm: -85              # ignore adapters further away (another vehicle)
 
-lte:                             # second uplink: SIM7600E HAT on UART2 (ТЗ R16)
+lte:                             # second uplink: SIM7600E HAT on UART2 (spec R16)
   enabled: true
   uart_num: 2
   baud: 115200

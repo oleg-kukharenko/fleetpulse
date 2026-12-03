@@ -65,14 +65,14 @@ typedef enum _fleetpulse_v1_CommandType {
 } fleetpulse_v1_CommandType;
 
 /* Aggregate of one window (summary_period_ms), notified every window.
- Vehicle bus protocol the adapter reads (ТЗ §6.14). */
+ Vehicle bus protocol the adapter reads (spec §6.14). */
 typedef enum _fleetpulse_v1_VehicleBus {
     fleetpulse_v1_VehicleBus_VEHICLE_BUS_UNSPECIFIED = 0,
     fleetpulse_v1_VehicleBus_J1939 = 1,
     fleetpulse_v1_VehicleBus_OBD2 = 2
 } fleetpulse_v1_VehicleBus;
 
-/* Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12). */
+/* Why a command was refused (wire-compatible with the uint32 of spec §6.12). */
 typedef enum _fleetpulse_v1_CommandError {
     fleetpulse_v1_CommandError_COMMAND_ERROR_UNSPECIFIED = 0, /* no error */
     fleetpulse_v1_CommandError_MALFORMED = 1, /* the Command did not decode */

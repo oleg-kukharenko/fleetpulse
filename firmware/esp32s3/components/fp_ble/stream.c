@@ -1,5 +1,5 @@
 /*
- * Outbox -> phone (ТЗ §6.10, §6.11). One mechanism for replay and live data:
+ * Outbox -> phone (spec §6.10, §6.11). One mechanism for replay and live data:
  * cursors walk the pending records of fp_outbox, events first (indication,
  * one at a time, confirmed), then summaries (notification). A reconnect
  * resets the cursors, so everything not yet ACKed is sent again; ACKs remove

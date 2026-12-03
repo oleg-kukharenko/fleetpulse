@@ -1,6 +1,6 @@
 /*
  * fp_io — local I/O of the module: status LED, DIP-1 IGNITION, DIP-2 DEMO,
- * the CAL button (ТЗ §6.7). Pins, polarity and timings: config/device.yaml.
+ * the CAL button (spec §6.7). Pins, polarity and timings: config/device.yaml.
  */
 #pragma once
 
@@ -10,7 +10,7 @@
 #include "esp_err.h"
 
 /*
- * Status LED (ТЗ §6.7) — layers, highest first:
+ * Status LED (spec §6.7) — layers, highest first:
  *   1. one-shot flash: event (red), calibration OK (white xN) / failed (red xN)
  *   2. not calibrated: yellow
  *   3. in trip: green, breathing

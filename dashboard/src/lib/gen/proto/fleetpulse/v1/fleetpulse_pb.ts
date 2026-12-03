@@ -981,7 +981,7 @@ export const CommandTypeSchema: GenEnum<CommandType> = /*@__PURE__*/
 
 /**
  * Aggregate of one window (summary_period_ms), notified every window.
- * Vehicle bus protocol the adapter reads (ТЗ §6.14).
+ * Vehicle bus protocol the adapter reads (spec §6.14).
  *
  * @generated from enum fleetpulse.v1.VehicleBus
  */
@@ -1009,7 +1009,7 @@ export const VehicleBusSchema: GenEnum<VehicleBus> = /*@__PURE__*/
   enumDesc(file_fleetpulse_v1_fleetpulse, 5);
 
 /**
- * Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).
+ * Why a command was refused (wire-compatible with the uint32 of spec §6.12).
  *
  * @generated from enum fleetpulse.v1.CommandError
  */

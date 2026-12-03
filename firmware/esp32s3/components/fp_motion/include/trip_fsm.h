@@ -1,5 +1,5 @@
 /*
- * Trip state machine (ТЗ §6.8). Pure C, host-tested.
+ * Trip state machine (spec §6.8). Pure C, host-tested.
  *
  *   IDLE --ignition on--> ARMED --moving--> IN_TRIP (TRIP_START)
  *   ARMED --ignition off--> IDLE

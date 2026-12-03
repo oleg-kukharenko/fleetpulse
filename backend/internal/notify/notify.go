@@ -1,4 +1,4 @@
-// Package notify delivers alerts through channels (ТЗ §8.6.1). The alert
+// Package notify delivers alerts through channels (spec §8.6.1). The alert
 // engine knows nothing about channels; a new channel (Telegram, e-mail, SMS)
 // implements Channel and is listed in the dispatcher — no change to alerts.
 package notify

@@ -1,4 +1,4 @@
-# Loops of the virtual fleet in central London (ТЗ §8.7). tools/routegen
+# Loops of the virtual fleet in central London (spec §8.7). tools/routegen
 # turns them into street geometry with OSRM and writes routes/<name>.geojson
 # (the simulator reads only those). Each loop returns to its first point.
 # Waypoints: lat, lon near well-known junctions; OSRM snaps them to roads.

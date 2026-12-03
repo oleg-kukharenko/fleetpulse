@@ -1,5 +1,5 @@
 /*
- * fp_lte — the second uplink (ТЗ R16): SIM7600E HAT on UART2 through
+ * fp_lte — the second uplink (spec R16): SIM7600E HAT on UART2 through
  * esp_modem. The modem is powered on (PWRKEY pulse; the firmware finds which
  * control line is PWR) and watched with AT commands. When the phone gateway
  * has been gone for lte.fallback_after_ms, the module brings up PPP, takes the

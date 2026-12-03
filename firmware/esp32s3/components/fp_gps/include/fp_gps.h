@@ -1,5 +1,5 @@
 /*
- * fp_gps — u-blox NEO-M8N / M10 (NEO-6M compatible) over UART (ТЗ §6.6):
+ * fp_gps — u-blox NEO-M8N / M10 (NEO-6M compatible) over UART (spec §6.6):
  * autobaud, NMEA RMC + GGA, the latest fix for the rest of the firmware.
  * Port, pins, baud rates and timeouts: config/device.yaml.
  */

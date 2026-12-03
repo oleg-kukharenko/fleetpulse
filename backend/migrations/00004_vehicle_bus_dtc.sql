@@ -1,4 +1,4 @@
--- Bus adapter, second step (ТЗ §6.14): DM1 active codes and lamps per summary;
+-- Bus adapter, second step (spec §6.14): DM1 active codes and lamps per summary;
 -- the VIN (requested from the ECU) belongs to the vehicle.
 
 -- +goose Up

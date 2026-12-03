@@ -1,4 +1,4 @@
-# Virtual fleet (ТЗ §8.7): nodes that behave like a module + gateway and send
+# Virtual fleet (spec §8.7): nodes that behave like a module + gateway and send
 # real TelemetryBatches to the same ingest. Summary periods come from
 # device.yaml (summary.*), the ingest path from gateway.yaml (api.*).
 
@@ -43,7 +43,7 @@ events:                            # Poisson rates while in a trip
 drivers:                           # who drives: simulated drivers of the seed file take turns
   seed_file: ../data/drivers/drivers.yaml  # relative to the config dir (the API adds them to the database)
   shift_ms: 3600000                # the vehicle <-> driver assignment rotates every shift
-  profiles:                        # ТЗ §8.7: event rates of a driver's profile while driving
+  profiles:                        # spec §8.7: event rates of a driver's profile while driving
     calm: {harsh_per_hour: 0.3, impact_per_hour: 0.02}        # (they replace events.* above,
     normal: {harsh_per_hour: 1.0, impact_per_hour: 0.05}      # which a vehicle without a
     aggressive: {harsh_per_hour: 4.0, impact_per_hour: 0.25}  # driver keeps)

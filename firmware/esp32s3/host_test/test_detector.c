@@ -1,5 +1,5 @@
 /*
- * Host tests of calibration and the event detector (ТЗ §6.4, §6.5, §8.12)
+ * Host tests of calibration and the event detector (spec §6.4, §6.5, §8.12)
  * with the real thresholds of config/device.yaml (fp_config_gen.h).
  * Signals are physical: the accelerometer reads the specific force in the
  * device frame, a_dev = D^T * f_vehicle, D = device axes in vehicle frame.
@@ -162,7 +162,7 @@ static void test_forward_axis_must_be_horizontal(void)
     TEST_ASSERT_EQUAL(CALIB_BAD_FORWARD, calib_forward_axis("+Z", fwd));
 }
 
-/* ---- detector (ТЗ §8.12) ----------------------------------------------- */
+/* ---- detector (spec §8.12) ----------------------------------------------- */
 
 static void test_tilt_nose_down_25_is_braking(void)
 {

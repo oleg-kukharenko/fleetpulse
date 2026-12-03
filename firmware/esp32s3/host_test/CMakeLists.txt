@@ -1,4 +1,4 @@
-# Host tests of the platform-independent firmware modules (ТЗ §8.12):
+# Host tests of the platform-independent firmware modules (spec §8.12):
 # built with the host compiler, ASan + UBSan, Unity from the ESP-IDF tree.
 # Run by CI gate 65-host-test.
 cmake_minimum_required(VERSION 3.16)

@@ -2,6 +2,7 @@
 #   cp deploy/.env.example deploy/.env      # then set the secrets
 #   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 #   ... --profile demo up -d                 # + the virtual fleet
+# Full instructions: docs/deployment.md.
 # Image versions: the same pins as ci/ci.yaml (tools/stack.sh passes them).
 name: fleetpulse
 
@@ -50,6 +51,26 @@ services:
       SIMULATOR_INGEST_TOKEN: ${SIMULATOR_INGEST_TOKEN:?}
     mem_limit: ${SIMULATOR_MEM_LIMIT:-256m}
     depends_on: [api]
+    restart: unless-stopped
+
+  # Public demo: a human check (Anubis, proof of work in the browser) in front
+  # of the guest entry /guest?t=<token>; nginx sends /guest and Anubis's own
+  # paths here, Anubis passes humans on to GUARD_TARGET (nginx checks the token
+  # and sets the guest cookie). See docs/deployment.md.
+  guard:
+    profiles: [guard]
+    image: ${GUARD_IMAGE:?set by tools/stack.sh}
+    network_mode: host
+    environment:
+      BIND: ${GUARD_BIND:-127.0.0.1:8923}
+      METRICS_BIND: ${GUARD_METRICS_BIND:-127.0.0.1:9091}
+      TARGET: ${GUARD_TARGET:-http://127.0.0.1:8782}
+      POLICY_FNAME: /policy.yaml
+      DIFFICULTY: ${GUARD_DIFFICULTY:-4}
+      SERVE_ROBOTS_TXT: "true"
+      COOKIE_SAME_SITE: Lax
+    volumes: [./anubis/policy.yaml:/policy.yaml:ro]
+    mem_limit: ${GUARD_MEM_LIMIT:-128m}
     restart: unless-stopped
 
 volumes:

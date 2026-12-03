@@ -350,7 +350,7 @@ func (CommandType) EnumDescriptor() ([]byte, []int) {
 }
 
 // Aggregate of one window (summary_period_ms), notified every window.
-// Vehicle bus protocol the adapter reads (ТЗ §6.14).
+// Vehicle bus protocol the adapter reads (spec §6.14).
 type VehicleBus int32
 
 const (
@@ -400,7 +400,7 @@ func (VehicleBus) EnumDescriptor() ([]byte, []int) {
 	return file_fleetpulse_v1_fleetpulse_proto_rawDescGZIP(), []int{5}
 }
 
-// Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).
+// Why a command was refused (wire-compatible with the uint32 of spec §6.12).
 type CommandError int32
 
 const (

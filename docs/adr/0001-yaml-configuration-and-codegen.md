@@ -43,4 +43,4 @@ tunables.
 - Firmware sees `FP_CFG_<DOC>_<PATH>` macros; runtime-tunable values (NVS)
   take their defaults from them.
 - Adding a setting means touching the schema too; that is intended.
-- ТЗ_v1.2 remains the rationale for the numbers, `config/` is where they live.
+- spec v1.2 remains the rationale for the numbers, `config/` is where they live.

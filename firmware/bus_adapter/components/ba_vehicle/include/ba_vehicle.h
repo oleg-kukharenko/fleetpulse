@@ -1,4 +1,4 @@
-// Vehicle values decoded from the bus (ТЗ §6.14). Pure C: fed with CAN frames
+// Vehicle values decoded from the bus (spec §6.14). Pure C: fed with CAN frames
 // and a monotonic clock, rendered into the protocol message VehicleData.
 #pragma once
 

@@ -1,0 +1,22 @@
+# The gates of ci/run.sh that need no host toolchain or hardware (the app gate
+# needs a Flutter/Android SDK, the HIL gate a board). Free on public repos.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --user pyyaml
+      # exit 3 = passed, but a subset of the gates (by design here)
+      - run: ci/run.sh format proto config sqlc lint test integration hygiene host-test firmware dashboard || [ $? -eq 3 ]
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: .cache/ci/*.log

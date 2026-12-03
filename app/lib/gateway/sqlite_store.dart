@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'record.dart';
 
-/// The offline queue on the phone (ТЗ §7.3): survives app restarts.
+/// The offline queue on the phone (spec §7.3): survives app restarts.
 class SqliteOutboxStore implements OutboxStore {
   SqliteOutboxStore._(this._db);
   final Database _db;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Owner dashboard (ТЗ §8.8): locked dependencies, type check (svelte-check,
+# Owner dashboard (spec §8.8): locked dependencies, type check (svelte-check,
 # warnings fail), unit tests (vitest), production build.
 # shellcheck source=ci/lib.sh disable=SC2016  # $1 is expanded by the container sh
 source "$(dirname "$0")/../lib.sh"

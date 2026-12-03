@@ -1,4 +1,4 @@
-// Adapter GATT service (ТЗ §6.14): the module (S3, BLE central) connects,
+// Adapter GATT service (spec §6.14): the module (S3, BLE central) connects,
 // reads VehicleData and subscribes to its notifications. One link at a time.
 #include "ble.h"
 

@@ -1,5 +1,5 @@
 /*
- * Mounting calibration (ТЗ §6.4): the rotation R from the device frame to the
+ * Mounting calibration (spec §6.4): the rotation R from the device frame to the
  * vehicle frame (X forward, Y left, Z up). Pure C, host-tested.
  *
  * At rest an accelerometer reads the specific force, +1 g pointing up; the

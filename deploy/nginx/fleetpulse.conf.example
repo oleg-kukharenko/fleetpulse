@@ -1,0 +1,87 @@
+# nginx for a public FleetPulse demo (example; replace the <placeholders>).
+# Dashboard: a static build in /var/www/fleetpulse. API: docker compose on
+# 127.0.0.1:<API_PORT>. Access to the dashboard:
+#   - without a password from <HOME_IP> (the owner's network) or with the
+#     guest cookie, set by /guest?t=<GUEST_TOKEN> after a human check
+#     (Anubis, docker compose --profile guard);
+#   - a password (htpasswd) otherwise.
+# The API stays open for reads; writes need the gateway token or the admin
+# password (backend.yaml). All of it is rate-limited per client IP.
+
+# --- http context (e.g. /etc/nginx/conf.d/fleetpulse.conf) ---
+geo $fleetpulse_home { default 0; <HOME_IP> 1; }
+map "$fleetpulse_home:$cookie_fp_guest" $fleetpulse_auth { "~^1:" off; "0:<GUEST_TOKEN>" off; default "FleetPulse"; }
+map $arg_t $fleetpulse_guest_ok { "<GUEST_TOKEN>" 1; default 0; }
+limit_req_zone $binary_remote_addr zone=fleetpulse_api:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=fleetpulse_page:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=fleetpulse_guest:10m rate=30r/m;
+limit_req_status 429;
+
+# --- the site ---
+server {
+    listen 443 ssl;
+    server_name <DOMAIN>;
+    ssl_certificate /etc/letsencrypt/live/<DOMAIN>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/<DOMAIN>/privkey.pem;
+
+    root /var/www/fleetpulse;
+    index index.html;
+    client_max_body_size 2m;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    location /api/v1/ws {
+        auth_basic $fleetpulse_auth;
+        auth_basic_user_file /etc/nginx/.htpasswd-fleetpulse;
+        proxy_pass http://127.0.0.1:<API_PORT>;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 3600;
+    }
+    location /api/ {
+        limit_req zone=fleetpulse_api burst=60 nodelay;
+        proxy_pass http://127.0.0.1:<API_PORT>;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # guest entry: the human check first, then the token check below
+    location = /guest {
+        limit_req zone=fleetpulse_guest burst=10 nodelay;
+        proxy_pass http://127.0.0.1:8923;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location ^~ /.within.website/ {
+        limit_req zone=fleetpulse_guest burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8923;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location = /robots.txt { add_header Content-Type text/plain; return 200 "User-agent: *\nDisallow: /\n"; }
+
+    location / {
+        limit_req zone=fleetpulse_page burst=40 nodelay;
+        auth_basic $fleetpulse_auth;
+        auth_basic_user_file /etc/nginx/.htpasswd-fleetpulse;
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# the guest token check, reached only through the human check
+server {
+    listen 127.0.0.1:8782;
+    location = /guest {
+        if ($fleetpulse_guest_ok = 0) { return 403; }
+        add_header Set-Cookie "fp_guest=$arg_t; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax";
+        return 302 https://<DOMAIN>/;
+    }
+    location / { return 404; }
+}

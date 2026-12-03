@@ -1,4 +1,4 @@
--- FleetPulse schema v1 (ТЗ §8.3, ADR 0003). Policies of the summaries
+-- FleetPulse schema v1 (spec §8.3, ADR 0003). Policies of the summaries
 -- hypertable (chunk interval, columnstore, retention) are applied at start-up
 -- from config/backend.yaml: storage — no tunable numbers in migrations.
 

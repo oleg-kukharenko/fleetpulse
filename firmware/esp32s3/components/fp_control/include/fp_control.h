@@ -1,6 +1,6 @@
 /*
  * fp_control — the application side of the GATT service: commands from the
- * phone (ТЗ §6.12) and the DeviceInfo the phone reads (ТЗ §6.13).
+ * phone (spec §6.12) and the DeviceInfo the phone reads (spec §6.13).
  */
 #pragma once
 

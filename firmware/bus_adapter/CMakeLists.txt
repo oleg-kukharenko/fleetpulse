@@ -1,4 +1,4 @@
-# FleetPulse bus adapter firmware (ESP32-S3 + SN65HVD230 on TWAI), ТЗ §6.14.
+# FleetPulse bus adapter firmware (ESP32-S3 + SN65HVD230 on TWAI), spec §6.14.
 # Constants come from config/bus_adapter.yaml via tools/cfggen (main/ba_config_gen.h).
 cmake_minimum_required(VERSION 3.16)
 

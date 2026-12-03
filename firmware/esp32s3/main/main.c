@@ -32,7 +32,7 @@ static void on_ble_state(fp_ble_state_t state, void *ctx)
     fp_io_led_set_ble(state == FP_BLE_STATE_CONNECTED ? FP_LED_BLE_CONNECTED : FP_LED_BLE_ADVERTISING);
 }
 
-/* CAL button (ТЗ §6.7): hold 2..7 s -> level calibration, >= 8 s -> reset,
+/* CAL button (spec §6.7): hold 2..7 s -> level calibration, >= 8 s -> reset,
  * short press -> show the calibration state. */
 static void on_button_release(uint32_t held_ms)
 {
@@ -97,7 +97,7 @@ static void nvs_init(void)
 {
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        /* A layout change: start over; seq_epoch is regenerated (ТЗ §6.10). */
+        /* A layout change: start over; seq_epoch is regenerated (spec §6.10). */
         ESP_ERROR_CHECK(nvs_flash_erase());
         err = nvs_flash_init();
     }

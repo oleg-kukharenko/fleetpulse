@@ -1,5 +1,5 @@
 /*
- * fp_imu — ICM-20948 sampling (ТЗ §6.3): imu_task reads accel + gyro + temp
+ * fp_imu — ICM-20948 sampling (spec §6.3): imu_task reads accel + gyro + temp
  * at the configured rate, keeps the last ring_s seconds in PSRAM and hands
  * every sample to a sink. Pins, ranges and rates: config/device.yaml.
  */

@@ -1,6 +1,6 @@
 # ADR 0003 — `boot_id` and server-side clock anchors
 
-- Status: accepted (changes the protocol of ТЗ_v1.2 §6.13 and schema §8.3)
+- Status: accepted (changes the protocol of spec v1.2 §6.13 and schema §8.3)
 - Date: 2026-11-30
 
 ## Context

@@ -190,7 +190,7 @@ class CommandType extends $pb.ProtobufEnum {
 }
 
 /// Aggregate of one window (summary_period_ms), notified every window.
-/// Vehicle bus protocol the adapter reads (ТЗ §6.14).
+/// Vehicle bus protocol the adapter reads (spec §6.14).
 class VehicleBus extends $pb.ProtobufEnum {
   static const VehicleBus VEHICLE_BUS_UNSPECIFIED =
       VehicleBus._(0, _omitEnumNames ? '' : 'VEHICLE_BUS_UNSPECIFIED');
@@ -212,7 +212,7 @@ class VehicleBus extends $pb.ProtobufEnum {
   const VehicleBus._(super.value, super.name);
 }
 
-/// Why a command was refused (wire-compatible with the uint32 of ТЗ §6.12).
+/// Why a command was refused (wire-compatible with the uint32 of spec §6.12).
 class CommandError extends $pb.ProtobufEnum {
   static const CommandError COMMAND_ERROR_UNSPECIFIED =
       CommandError._(0, _omitEnumNames ? '' : 'COMMAND_ERROR_UNSPECIFIED');

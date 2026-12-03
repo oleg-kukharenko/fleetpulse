@@ -1,4 +1,4 @@
-# Owner dashboard (ТЗ §8.8). Consumed via tools/cfggen -> dashboard/src/lib/gen/config.ts.
+# Owner dashboard (spec §8.8). Consumed via tools/cfggen -> dashboard/src/lib/gen/config.ts.
 
 api:
   vehicles_path: /api/v1/vehicles

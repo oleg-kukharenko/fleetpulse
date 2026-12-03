@@ -1,4 +1,4 @@
--- Predictive analytics (ТЗ §8.6.2, R15): the latest insight of each kind per
+-- Predictive analytics (spec §8.6.2, R15): the latest insight of each kind per
 -- vehicle, recomputed periodically by internal/insights.
 
 -- +goose Up

@@ -12,4 +12,5 @@ env_file="$(cfg stack.env_file)"
 GO_IMAGE="$(cfg containers.images.go.image)" \
 TIMESCALEDB_IMAGE="$(cfg containers.images.timescaledb.image)" \
 RUNTIME_IMAGE="$(cfg stack.runtime_image)" \
+GUARD_IMAGE="$(cfg stack.guard_image)" \
     docker compose -f "$(cfg stack.compose_file)" --env-file "$env_file" "$@"

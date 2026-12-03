@@ -1,6 +1,6 @@
 // Command routegen turns the waypoint loops of
-// data/simulator/route_waypoints.yaml into street geometry with OSRM (as
-// OMNIS osrm_roadgen does) and writes data/simulator/routes/<name>.geojson.
+// data/simulator/route_waypoints.yaml into street geometry with OSRM and
+// writes data/simulator/routes/<name>.geojson.
 // Run once when the waypoints change; the output is committed data.
 //
 //	go run ./tools/routegen -osrm https://router.project-osrm.org

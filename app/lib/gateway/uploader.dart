@@ -17,7 +17,7 @@ class ModuleIdentity {
   final int bootId;
 }
 
-/// Sends queued records to POST /api/v1/ingest (ТЗ §7.3): events right
+/// Sends queued records to POST /api/v1/ingest (spec §7.3): events right
 /// away, summaries every flush interval; exponential backoff on failure;
 /// what the backend acknowledged is removed and reported to [onAcked]
 /// (the session forwards it to the module as CMD_ACK).

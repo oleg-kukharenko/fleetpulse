@@ -4,7 +4,7 @@ import '../gen/proto/fleetpulse/v1/fleetpulse.pb.dart';
 import '../session.dart';
 import 'theme.dart';
 
-/// Developer panel (ТЗ §7.2): commands to the module.
+/// Developer panel (spec §7.2): commands to the module.
 class DevPanel extends StatelessWidget {
   const DevPanel({super.key, required this.session, this.expanded = false});
   final Session session;

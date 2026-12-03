@@ -41,7 +41,7 @@ class MonitorPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // the Fidus look: a pale-blue main card, grey tiles with big numbers
+          // a pale-blue main card, grey tiles with big numbers
           Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
             decoration: BoxDecoration(color: Palette.paleFill, borderRadius: BorderRadius.circular(28)),
@@ -223,8 +223,8 @@ class _TripRow extends StatelessWidget {
   }
 }
 
-/// Vehicle bus (CAN) in one row: filled by the bus adapter (ТЗ §6.14).
-/// Vehicle bus data from the bus adapter (ТЗ §6.14), as the module put it
+/// Vehicle bus (CAN) in one row: filled by the bus adapter (spec §6.14).
+/// Vehicle bus data from the bus adapter (spec §6.14), as the module put it
 /// into its latest summary; tap for every value.
 class _BusRow extends StatelessWidget {
   const _BusRow({required this.vehicle, required this.session});

@@ -71,7 +71,7 @@ class Session extends ChangeNotifier {
   late final AccountService accounts;
   bool started = false;
 
-  // Self-update (ТЗ §7.2, as in telemetry_poc)
+  // Self-update (spec §7.2, as in telemetry_poc)
   late final UpdateService updates;
   AppRelease? release; // a newer APK on the server
   double? updateProgress; // 0..1 while downloading
@@ -115,7 +115,7 @@ class Session extends ChangeNotifier {
     if (photo.existsSync()) photoFile = photo;
     started = true;
     updates = UpdateService(http.Client());
-    fleet = FleetFeed(http.Client(), notifyListeners)..start(apiUrl);
+    fleet = FleetFeed(http.Client(), notifyListeners, () => token)..start(apiUrl);
     appBuild = await UpdateService.currentBuild();
     unawaited(checkForUpdate());
     _updateTimer = Timer.periodic(Duration(milliseconds: gateway.update.checkPeriodMs), (_) => checkForUpdate());
@@ -449,7 +449,7 @@ class Session extends ChangeNotifier {
     }
   }
 
-  /// Developer panel (ТЗ §7.2).
+  /// Developer panel (spec §7.2).
   Future<CommandResult?> send(Command c) => _command((l) => l.command(c));
 
   // ---- foreground service -------------------------------------------------

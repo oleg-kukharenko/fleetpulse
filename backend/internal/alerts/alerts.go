@@ -1,5 +1,5 @@
 // Package alerts turns stored events into alerts by the rules of
-// config/backend.yaml (ТЗ §8.6): event, burst, offline. Detection stays on
+// config/backend.yaml (spec §8.6): event, burst, offline. Detection stays on
 // the device; here only the fleet-level rules run.
 package alerts
 

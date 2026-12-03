@@ -1,5 +1,5 @@
 /*
- * fp_motion — motion_task (ТЗ §6.1, §6.4, §6.5): IMU samples -> mounting
+ * fp_motion — motion_task (spec §6.1, §6.4, §6.5): IMU samples -> mounting
  * calibration (kept in NVS) -> event detector; window statistics for the
  * summaries and the motion level for the trip state machine.
  */

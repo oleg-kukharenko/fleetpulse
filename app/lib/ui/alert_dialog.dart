@@ -124,7 +124,7 @@ class _AlertBeaconState extends State<AlertBeacon> with SingleTickerProviderStat
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          // an outline pill, as the Fidus "On" button
+          // an outline pill button
           decoration: BoxDecoration(
             color: c.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(999),

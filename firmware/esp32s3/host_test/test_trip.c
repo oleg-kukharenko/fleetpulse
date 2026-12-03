@@ -1,4 +1,4 @@
-/* Host tests of the trip state machine (ТЗ §6.8) with config/device.yaml. */
+/* Host tests of the trip state machine (spec §6.8) with config/device.yaml. */
 #include "fp_config_gen.h"
 #include "trip_fsm.h"
 #include "unity.h"

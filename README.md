@@ -1,7 +1,8 @@
 # FleetPulse
 
 FleetPulse is driver-behaviour and vehicle telemetry for small fleets, such as
-a delivery company with 5–20 cars and vans.
+a delivery company with 5–20 vans. It links the vehicle, the driver and the
+fleet operator in one system, with an on-board kit under $50 per vehicle.
 
 Each vehicle carries two small devices:
 
@@ -15,7 +16,7 @@ gone, the module switches to its own LTE modem. The server stores the data,
 runs alert rules and predictive analytics, and feeds a live fleet dashboard
 and the driver app.
 
-![Dashboard](docs/description/img/dashboard.png)
+![Dashboard: fleet](docs/description/img/dashboard_1_fleet.jpg)
 
 ## What it does
 
@@ -24,11 +25,12 @@ and the driver app.
 | **Driving events** | Harsh braking, harsh acceleration, harsh cornering and impacts are detected on the device from 100 Hz IMU data. The device calibrates its own mounting orientation. Trips start and end from ignition and motion. |
 | **Vehicle data** | Engine speed, road speed, coolant temperature, fuel rate and fuel level, odometer, engine hours, VIN, fault codes and warning lamps. They come from **OBD-II (J1962)**, the default for cars and vans, or from **J1939** for trucks, chosen in the app. |
 | **Delivery that does not lose data** | Every record is numbered and kept on the device until the server acknowledges it. The path is device → BLE → phone (with its own offline queue) → server. If the phone is gone, the device uploads over its **LTE modem** and goes back to BLE when the phone returns. Nothing is lost or duplicated. |
-| **Live dashboard** | A map of the whole fleet with moving vehicles. Selecting a vehicle shows its live acceleration chart with events, its bus data, alerts and predictions. |
+| **Live dashboard** | A map of the whole fleet; vehicles are listed by registration plate and model, with their driver and the link to the driver's phone (phone or LTE). Selecting a vehicle shows its live acceleration chart with events, its bus data, alerts and predictions. |
+| **Drivers** | The driver signs in from the app with a phone number, a name and a photo. Every record carries the driver id. A leaderboard ranks drivers by a score over 30 days (weighted events per hour of driving); the driver card shows the record, this shift, total mileage, statistics and the vehicle driven now. |
 | **Alerts** | A rules engine handles impacts, critical harsh events, bursts of events, a vehicle going offline during a trip, and predicted incidents. Each alert carries a description and a recommendation. Notification channels are pluggable. Unacknowledged alerts expire. |
 | **Predictive analytics** | For each vehicle, the server computes a risk trend, the expected incident count over the next 30 minutes with a risk level, and anomalies against the fleet median. A high risk raises a *predicted incident* alert. |
-| **Driver app** | A native Android app (Flutter). **Monitor** shows the vehicle, trip, acceleration chart, CAN data, warnings and events. **Map** shows the fleet. **Analytics** shows alerts and predictions. **Service** covers app self-update, a module health check and settings. It keeps working with the screen off. |
-| **Virtual fleet** | Nine simulated vehicles drive real London streets (OSRM routes) next to the real device. Their IMU signal is derived from their motion, so the dashboard looks like a working fleet. |
+| **Driver app** | A native Android app (Flutter) with driver sign-in and an account page. **Monitor** shows the vehicle, trip, acceleration chart, CAN data, warnings and events. **Map** shows the fleet. **Analytics** shows alerts and predictions. **Service** covers app self-update, a module health check and settings. It keeps working with the screen off. |
+| **Virtual fleet** | Nine simulated vans drive real London streets (OSRM routes) next to the real device, driven by twelve fictional drivers in shifts with calm, normal or aggressive profiles. Vehicles come from a fleet registry (make, model, plate, VIN). |
 
 ## Architecture
 
@@ -73,6 +75,9 @@ flowchart LR
 | Bus adapter | ESP32-S3-DevKitC-1 + SN65HVD230 on the built-in CAN controller (TWAI). BLE to the module and Wi-Fi with its own web page — [wiring](hardware/bus_adapter/WIRING.md) |
 | LTE | SIM7600E HAT on UART2 with PPP; an optional uplink when the phone is gone — [wiring](hardware/lte/WIRING.md) |
 | Power | USB-C 5 V on the bench; a 12–36 V → 5 V DC/DC converter in a vehicle |
+| Enclosures | 3D-printable (PETG/ASA), parametric OpenSCAD: the logger and the bus adapter in two variants — [enclosures](hardware/enclosures/README.md) |
+
+![Hardware](docs/description/img/hardware_hero.jpg)
 
 The bus adapter was checked on a CAN test stand with a J1939 truck emulator.
 It received about 198 frames/s with no errors and decoded engine speed, road
@@ -101,17 +106,22 @@ reached the dashboard and the app.
 | `dashboard/` | Fleet dashboard (SvelteKit) |
 | `proto/` | Wire contract (protobuf v1) and golden vectors |
 | `config/` | All settings: YAML, schemas, rules, code generation |
-| `hardware/` | Wiring diagrams (PDF; HTML sources) |
+| `hardware/` | Wiring diagrams (PDF; HTML sources), 3D-printable enclosures |
+| `data/` | Demo data: simulator routes, the fleet registry, the fictional drivers and their avatars |
+| `deploy/` | Docker Compose stack, nginx example, public demo set-up |
 | `tools/` | Code generator, BLE bench tools, route generator, build and deploy scripts |
 | `ci/` | Local CI: gates, pinned images ([ADR 0002](docs/adr/0002-local-containerized-ci.md)) |
 | `docs/adr/` | Architecture decisions |
+| `docs/description/` | [Full project description](docs/description/FleetPulse_full_description.md), screenshots, renders |
 
 ## Run it
 
 Host requirements: Docker, git, bash, and python3 with PyYAML. Every tool
-runs in a pinned container (`ci/ci.yaml`).
+runs in a pinned container (`ci/ci.yaml`). No hardware is needed to see the
+system: the simulated fleet feeds the dashboard.
 
 ```bash
+cp deploy/.env.example deploy/.env            # set passwords and tokens
 tools/stack.sh --profile demo up -d --build   # database, API and the simulated fleet
 tools/dashboard.sh dev                        # dashboard on http://localhost:5173
 tools/idf.sh -p /dev/ttyACM0 flash            # module firmware
@@ -123,11 +133,26 @@ ci/run.sh                                     # full local CI; ci/run.sh lint te
 A change is done when `ci/run.sh` is green. The CI gates are format, proto,
 config, sqlc, lint, unit and integration tests, hygiene (no hard-coded
 tunables, no secrets), both firmware builds, firmware host tests, app,
-dashboard, and hardware-in-the-loop.
+dashboard, and hardware-in-the-loop. GitHub Actions runs the gates that need
+no SDK on the host or hardware.
+
+Full installation — server, nginx, guest access, app, firmware, verification
+and maintenance: [docs/deployment.md](docs/deployment.md).
 
 ## Screenshots
 
-| Driver app | Dashboard and adapter |
+| Dashboard | |
 |---|---|
-| ![App — Monitor](docs/description/img/app_monitor.png) | ![App — Analytics](docs/description/img/app_analytics.png) |
-| ![Dashboard — vehicle](docs/description/img/dashboard_vehicle.png) | ![Bus adapter page](docs/description/img/adapter_page.png) |
+| ![Vehicle: the real module](docs/description/img/dashboard_2_vehicle_real.jpg) | ![Alerts and analytics](docs/description/img/dashboard_3_alerts_analytics.jpg) |
+| ![Drivers](docs/description/img/dashboard_5_drivers.jpg) | ![Vehicle: a simulated van](docs/description/img/dashboard_4_vehicle_sim.jpg) |
+
+| Driver app | | | |
+|---|---|---|---|
+| ![Sign-in](docs/description/img/app_1_signin.jpg) | ![Monitor](docs/description/img/app_2_monitor.jpg) | ![Map](docs/description/img/app_3_map.jpg) | ![Analytics](docs/description/img/app_4_analytics.jpg) |
+
+## Licence
+
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party
+material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Security notes and
+known limitations: [SECURITY.md](SECURITY.md). Contributing:
+[CONTRIBUTING.md](CONTRIBUTING.md).

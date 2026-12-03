@@ -19,8 +19,8 @@
 html, body { height: 100%; margin: 0; }
 body { font-family: var(--fp-font); color: var(--fp-text); background: var(--fp-bg); }
 
-/* The Fidus look (owner's SENSOR project): panels with a pale title bar,
-   pills, outline buttons, a segmented page switch. Colours: brand tokens only. */
+/* Panels with a pale title bar, pills, outline buttons, a segmented page
+   switch. Colours: brand tokens only. */
 :root {
   --fp-soft-line: color-mix(in srgb, var(--fp-line) 45%, var(--fp-bg));
   --fp-head: color-mix(in srgb, var(--fp-pale) 45%, var(--fp-bg));

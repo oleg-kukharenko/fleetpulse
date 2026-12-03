@@ -1,4 +1,4 @@
--- Vehicle bus data from the bus adapter (ТЗ §6.14): Summary.vehicle, one
+-- Vehicle bus data from the bus adapter (spec §6.14): Summary.vehicle, one
 -- nullable column per value (NULL: the bus did not report it / no adapter).
 -- Typed columns, not JSON: the values feed analytics (fuel, hours, mileage).
 

@@ -5,7 +5,7 @@ import '../gen/config.dart';
 /// "#2E74B5" -> Color: the palette comes from config/brand.yaml.
 Color hex(String s) => Color(int.parse('FF${s.substring(1)}', radix: 16));
 
-/// The brand palette (config/brand.yaml), named as in the CANLOG app.
+/// The brand palette (config/brand.yaml).
 abstract final class Palette {
   static final background = hex(brand.colors.background);
   static final paleFill = hex(brand.colors.fillPale);

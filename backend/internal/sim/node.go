@@ -325,7 +325,7 @@ func (n *Node) Ack(a *fpv1.IngestAck) {
 }
 
 // Trim keeps at most limit records while the API is unreachable: the oldest
-// summaries go first, events are never dropped (ТЗ §7.3).
+// summaries go first, events are never dropped (spec §7.3).
 func (n *Node) Trim(limit int) {
 	if over := len(n.Summaries) + len(n.Events) - limit; over > 0 {
 		n.Summaries = n.Summaries[min(over, len(n.Summaries)):]

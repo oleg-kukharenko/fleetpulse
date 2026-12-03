@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../gen/config.dart';
 import 'theme.dart';
 
-/// A rounded section with a blue title (as in the CANLOG app).
+/// A rounded section with a blue title.
 class Panel extends StatelessWidget {
   const Panel({super.key, this.title, this.trailing, required this.children});
 
@@ -88,7 +88,7 @@ class Chip2 extends StatelessWidget {
   );
 }
 
-/// A big status dot with a soft glow (as the CANLOG recording indicator).
+/// A big status dot with a soft glow.
 class StatusDot extends StatelessWidget {
   const StatusDot(this.color, {super.key});
   final Color color;

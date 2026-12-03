@@ -1,5 +1,5 @@
 /// One record received from the module and kept until the backend
-/// acknowledges it (ТЗ §6.10, §7.3).
+/// acknowledges it (spec §6.10, §7.3).
 enum RecordKind { event, summary }
 
 class Record {

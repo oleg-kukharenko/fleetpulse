@@ -114,7 +114,7 @@ func latestVIN(b *fpv1.TelemetryBatch) string {
 	return ""
 }
 
-// TelemetryBatch.gateway: the virtual fleet (ТЗ §8.7) sends "simulator", or
+// TelemetryBatch.gateway: the virtual fleet (spec §8.7) sends "simulator", or
 // "simulator/lte" while its phone is gone; the module's own modem sends "lte";
 // the driver app sends "app/<version>".
 const (

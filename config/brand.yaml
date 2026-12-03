@@ -1,6 +1,5 @@
-# Visual identity of the PWA and the owner dashboard.
-# Palette: the CANLOG/SENSOR application palette (user decision 2026-11-30):
-# white background, blue for titles, actions and "all is well", pale blue
+# Visual identity of the driver app and the dashboard.
+# Palette: white background, blue for titles, actions and "all is well", pale blue
 # fills and lines, light grey tiles, terracotta only for alarms.
 # Consumed by the dashboard via tools/cfggen.
 
@@ -25,8 +24,7 @@ logo:                      # rendered into assets/brand/*.svg, the favicon, the 
   sail_back: *pale_blue    # the second, smaller sail behind it: a fleet
   wordmark_fleet: *brand_grey
   wordmark_pulse: *blue
-  # Two sails on a disc — a play on the sail of the owner's Fidus app (SENSOR), so the
-  # products look related but distinct. 128 x 128 box; the disc is centred, radius
+  # Two sails on a disc. 128 x 128 box; the disc is centred, radius
   # mark_disc_r; each sail is a closed cubic Bezier path: start x,y, then
   # (c1x, c1y, c2x, c2y, x, y) per segment. One source for the SVGs, PNG icons and the app.
   mark_disc_r: 64

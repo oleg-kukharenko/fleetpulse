@@ -1,4 +1,4 @@
-# BLE GATT contract between the module and the driver PWA (ТЗ §6.11).
+# BLE GATT contract between the module and the driver PWA (spec §6.11).
 # Message payloads are defined in proto/fleetpulse/v1; this file holds the
 # transport parameters. Consumed by the firmware and the PWA via tools/cfggen.
 # UUIDs are lowercase (Web Bluetooth requires it).
@@ -17,7 +17,7 @@ ble:
     debug_stream:   45730008-9a70-41dd-81d8-ae393c8b5e0b   # P2
   mtu:
     preferred: 247
-    min: 128                          # ТЗ minimum; the firmware checks message sizes against preferred at build time
+    min: 128                          # spec minimum; the firmware checks message sizes against preferred at build time
   advertising:
     fast_interval_ms: 100
     fast_duration_ms: 30000
@@ -33,7 +33,7 @@ ble:
     interval_max_ms: 50
     latency: 0
     supervision_timeout_ms: 4000
-  adapter:                            # bus adapter (ESP32-C3) -> module (S3 central), ТЗ §6.14
+  adapter:                            # bus adapter (ESP32-C3) -> module (S3 central), spec §6.14
     device_name_prefix: "FP-Bus-"     # + last 2 MAC bytes, in the scan response
     uuids:
       service:      45730101-9a70-41dd-81d8-ae393c8b5e0b

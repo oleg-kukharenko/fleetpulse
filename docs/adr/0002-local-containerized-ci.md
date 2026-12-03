@@ -1,6 +1,6 @@
 # ADR 0002 — Local CI in pinned containers
 
-- Status: accepted (supersedes the GitHub Actions plan of ТЗ_v1.2 §8.12)
+- Status: accepted (supersedes the GitHub Actions plan of spec v1.2 §8.12)
 - Date: 2026-11-30
 
 ## Context
@@ -31,9 +31,9 @@ to be installed on the developer machine.
   on every run and `tools/idf.sh` re-derives it when a defaults file is newer.
   Settings change in those files, never through `menuconfig`.
 - Exception for size: the Flutter SDK, the Android SDK and the Gradle cache
-  (several GB, already on the development machine and shared with the
-  user's other Flutter projects) are mounted from the host into the pinned
-  `app` image (`containers.images.app.host_mounts`). Gate 70-app fails when
+  (several GB, kept on the development machine) are mounted from the host
+  into the pinned `app` image (`containers.images.app.host_mounts`; the
+  Flutter path from `FLUTTER_SDK`). Gate 70-app fails when
   the mounted Flutter is not the version in `ci/ci.yaml`.
 
 ## Consequences
@@ -42,4 +42,6 @@ to be installed on the developer machine.
   `ci/ci.yaml`.
 - New components add gates (`proto`, `firmware` in `espressif/idf`,
   `dashboard` in `node`) instead of host installs.
-- No CI badge on GitHub; the README documents `ci/run.sh` instead.
+- `ci/run.sh` stays the reference. Since the repository became public,
+  GitHub Actions (`.github/workflows/ci.yml`, free for public repositories)
+  runs the same script for the gates that need no host SDK or hardware.

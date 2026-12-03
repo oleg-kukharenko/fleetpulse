@@ -6,7 +6,7 @@ import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import '../gen/config.dart';
 import '../gen/proto/fleetpulse/v1/fleetpulse.pb.dart';
 
-/// The FleetPulse GATT service of one module (ТЗ §6.11) over
+/// The FleetPulse GATT service of one module (spec §6.11) over
 /// flutter_reactive_ble: connect, MTU, DeviceInfo, subscriptions, commands.
 class ModuleLink {
   ModuleLink(this.ble, this.deviceId);
@@ -47,7 +47,7 @@ class ModuleLink {
   Stream<Summary> summaries() => ble.subscribeToCharacteristic(_ch(_summaries)).map(Summary.fromBuffer);
   Stream<OutboxStatus> status() => ble.subscribeToCharacteristic(_ch(_status)).map(OutboxStatus.fromBuffer);
 
-  /// Write a command and read its result (ТЗ §6.12).
+  /// Write a command and read its result (spec §6.12).
   Future<CommandResult> command(Command c) async {
     await ble.writeCharacteristicWithResponse(_ch(_command), value: c.writeToBuffer());
     return CommandResult.fromBuffer(await ble.readCharacteristic(_ch(_command)));

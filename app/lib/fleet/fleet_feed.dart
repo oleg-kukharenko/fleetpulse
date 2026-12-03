@@ -139,11 +139,12 @@ class FleetInsight {
   final Map<String, dynamic> details;
 }
 
-/// Polls the fleet and its open alerts (read-only API, no token).
+/// Polls the fleet and its open alerts; acknowledges with the gateway token.
 class FleetFeed {
-  FleetFeed(this.client, this.onChange);
+  FleetFeed(this.client, this.onChange, this.token);
   final http.Client client;
   final void Function() onChange;
+  String Function() token; // the gateway token of the settings
 
   List<FleetVehicle> vehicles = const [];
   List<FleetAlert> alerts = const [];
@@ -192,7 +193,10 @@ class FleetFeed {
   /// Acknowledge an alert; null on success, else the reason.
   Future<String?> ack(String id) async {
     try {
-      final r = await client.post(Uri.parse('$_base${dashboard.api.alertsPath}/$id/ack'));
+      final r = await client.post(
+        Uri.parse('$_base${dashboard.api.alertsPath}/$id/ack'),
+        headers: {'Authorization': 'Bearer ${token()}'},
+      );
       if (r.statusCode != 200) return 'HTTP ${r.statusCode}';
       alerts = alerts.where((a) => a.id != id).toList();
       onChange();

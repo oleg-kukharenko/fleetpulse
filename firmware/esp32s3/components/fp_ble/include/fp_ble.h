@@ -1,12 +1,12 @@
 /*
- * fp_ble — BLE GATT peripheral (NimBLE), ТЗ §6.11: advertising, the
+ * fp_ble — BLE GATT peripheral (NimBLE), spec §6.11: advertising, the
  * FleetPulse service, streaming of fp_outbox to the phone (events by
  * indication first, then summaries by notification; the same path replays
  * after a reconnect and carries live records). UUIDs, timings, MTU:
  * config/protocol.yaml. The transport knows nothing about commands' meaning:
  * they go to the application through on_command.
  *
- * The module is also the BLE central of the bus adapter (ТЗ §6.14): it finds
+ * The module is also the BLE central of the bus adapter (spec §6.14): it finds
  * the adapter by its service UUID and keeps its latest VehicleData.
  */
 #pragma once

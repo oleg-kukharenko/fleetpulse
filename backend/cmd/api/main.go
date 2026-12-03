@@ -1,4 +1,4 @@
-// Command api is the FleetPulse backend process (ТЗ §8.1): ingest, REST, the
+// Command api is the FleetPulse backend process (spec §8.1): ingest, REST, the
 // WebSocket hub, alerts, insights and drivers. Settings: config/backend.yaml.
 //
 //	api --config-dir config --env dev
@@ -76,6 +76,7 @@ func run(dir, env string) error {
 	predictor := &insights.Runner{Pool: pool, Cfg: cfg.Insights, Hub: hub, Alerts: engine.OnInsight, Now: time.Now}
 	go predictor.Run(ctx)
 	alertsH := &httpx.AlertsHandler{Pool: pool, AdminHash: cfg.Auth.AdminPasswordHash, RequireAdmin: cfg.Alerts.AckRequiresAdmin,
+		Tokens:  cfg.Auth.Tokens(),
 		MaxRows: int32(cfg.Alerts.ListMaxRows), Notify: dispatcher, Rules: rulesByName(cfg.Alerts.Rules)}
 	ingestH := &httpx.IngestHandler{
 		Service: ingest.NewService(pool, cfg.Ingest.AutoRegister), Tokens: cfg.Auth.Tokens(),

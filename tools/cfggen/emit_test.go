@@ -11,7 +11,7 @@ import (
 	"fleetpulse/pkg/config"
 )
 
-// The byte order NimBLE expects for the service UUID, as given in ТЗ §6.11.
+// The byte order NimBLE expects for the service UUID, as given in spec §6.11.
 func TestUUIDBytesLE(t *testing.T) {
 	got := uuidBytesLE("45730001-9a70-41dd-81d8-ae393c8b5e0b")
 	want := "0x0b, 0x5e, 0x8b, 0x3c, 0x39, 0xae, 0xd8, 0x81, 0xdd, 0x41, 0x70, 0x9a, 0x01, 0x00, 0x73, 0x45"

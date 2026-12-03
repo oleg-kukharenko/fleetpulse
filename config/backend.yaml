@@ -1,4 +1,4 @@
-# Backend process "api" (ТЗ §8). Loaded at start-up: base + config/env/<env>/.
+# Backend process "api" (spec §8). Loaded at start-up: base + config/env/<env>/.
 # Secrets are never written here: ${VAR} takes them from the process
 # environment (deploy/.env), and an unset variable stops the start.
 
@@ -70,7 +70,7 @@ drivers:                           # who drives: the app (driver's choice) and t
   max_register_bytes: 4096         # sign-in request body
 
 alerts:
-  ack_requires_admin: false        # true: Ack asks for the admin password (production)
+  ack_requires_admin: true         # Ack asks for the admin password (guests only look)
   expire_after_ms: 1800000        # an open alert nobody acknowledged is closed after this (reason 'expired')
   offline_check_ms: 10000          # how often the offline rules run
   list_max_rows: 200
@@ -117,7 +117,7 @@ alerts:
       timeout_ms: 120000
       severity: WARN
 
-insights:                          # predictive analytics (ТЗ §8.6.2, R15), rule engine on the VPS
+insights:                          # predictive analytics (spec §8.6.2, R15), rule engine on the VPS
   period_ms: 10000                 # recompute every vehicle this often
   event_types: [HARSH_BRAKING, HARSH_ACCEL, HARSH_CORNERING, IMPACT]
   recent_window_ms: 900000         # risk trend: last 15 min ...

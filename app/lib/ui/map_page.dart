@@ -159,7 +159,7 @@ class _VehicleCard extends StatelessWidget {
   }
 }
 
-/// The fleet at a glance, floating over the map (as the Fidus map cards).
+/// The fleet at a glance: a card floating over the map.
 class _FleetCard extends StatelessWidget {
   const _FleetCard({required this.session});
   final Session session;

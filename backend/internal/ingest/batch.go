@@ -1,4 +1,4 @@
-// Package ingest stores TelemetryBatches idempotently (ТЗ §8.3, ADR 0003).
+// Package ingest stores TelemetryBatches idempotently (spec §8.3, ADR 0003).
 package ingest
 
 import (

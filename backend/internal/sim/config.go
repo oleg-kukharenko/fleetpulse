@@ -1,4 +1,4 @@
-// Package sim is the virtual fleet (ТЗ §8.7): nodes that behave like a
+// Package sim is the virtual fleet (spec §8.7): nodes that behave like a
 // module behind its gateway and send real TelemetryBatches to the ingest.
 // The backend has no simulator-specific path; only is_simulated differs.
 package sim

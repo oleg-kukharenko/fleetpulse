@@ -1,5 +1,5 @@
 /*
- * fp_outbox — the device side of at-least-once delivery (ТЗ §6.10, ADR 0003):
+ * fp_outbox — the device side of at-least-once delivery (spec §6.10, ADR 0003):
  * events and summaries are numbered, encoded and kept in PSRAM rings until
  * the gateway acknowledges them; the device identity (seq_epoch, boot_id,
  * sequence counters) lives in NVS.

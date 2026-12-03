@@ -1,4 +1,4 @@
-# buf workspace: the protocol lives in proto/ (ТЗ §6.13).
+# buf workspace: the protocol lives in proto/ (spec §6.13).
 version: v2
 modules:
   - path: proto

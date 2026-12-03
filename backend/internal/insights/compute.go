@@ -1,4 +1,4 @@
-// Package insights is the predictive analytics of the fleet (ТЗ §8.6.2,
+// Package insights is the predictive analytics of the fleet (spec §8.6.2,
 // R15): deterministic, explainable rules over the stored events, recomputed
 // on the VPS for every active vehicle. Every insight says what it is based on.
 package insights

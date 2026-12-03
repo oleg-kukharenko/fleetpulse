@@ -1,4 +1,4 @@
-// Command adapterprobe checks the bus adapter (ESP32-C3, ТЗ §6.14) from this
+// Command adapterprobe checks the bus adapter (ESP32-C3, spec §6.14) from this
 // machine's Bluetooth: finds it by the adapter service UUID, reads
 // VehicleData, subscribes and prints every notification for a while. It
 // stands in for the module (S3) central when the module is not at hand.

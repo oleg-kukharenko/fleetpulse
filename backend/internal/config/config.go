@@ -92,7 +92,7 @@ type Live struct {
 	WriteTimeoutMs int `yaml:"write_timeout_ms"`
 }
 
-// Trips configures trip processing (ТЗ §8.4).
+// Trips configures trip processing (spec §8.4).
 type Trips struct {
 	Distance struct {
 		MinSpeedMps float64 `yaml:"min_speed_mps"`
@@ -103,7 +103,7 @@ type Trips struct {
 	StaleAfterMs       int `yaml:"stale_after_ms"`
 }
 
-// Scoring configures the driver score (ТЗ §8.5).
+// Scoring configures the driver score (spec §8.5).
 type Scoring struct {
 	PeriodDays       int                `yaml:"period_days"`
 	PenaltyScale     float64            `yaml:"penalty_scale"`
@@ -125,7 +125,7 @@ type Drivers struct {
 	MaxRegisterBytes int    `yaml:"max_register_bytes"` // sign-in request body
 }
 
-// AlertRule is one rule of ТЗ §8.6; the fields used depend on Kind.
+// AlertRule is one rule of spec §8.6; the fields used depend on Kind.
 type AlertRule struct {
 	Name               string   `yaml:"name"`
 	Title              string   `yaml:"title"`
@@ -153,7 +153,7 @@ type Alerts struct {
 	Rules            []AlertRule `yaml:"rules"`
 }
 
-// Insights configures the predictive analytics (ТЗ §8.6.2, R15).
+// Insights configures the predictive analytics (spec §8.6.2, R15).
 type Insights struct {
 	PeriodMs          int      `yaml:"period_ms"`
 	EventTypes        []string `yaml:"event_types"`

@@ -1,5 +1,5 @@
 /*
- * Event detector (ТЗ §6.5): vehicle-frame linear acceleration at the IMU
+ * Event detector (spec §6.5): vehicle-frame linear acceleration at the IMU
  * rate -> HARSH_BRAKING / HARSH_ACCEL / HARSH_CORNERING / IMPACT. The board
  * decides what happened; the server only rates it. Pure C, host-tested.
  *

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/dashboard.sh dev|build — the owner dashboard (ТЗ §8.8) in the pinned
+# tools/dashboard.sh dev|build — the owner dashboard (spec §8.8) in the pinned
 # node image. dev: Vite on dashboard.dev_port with /api proxied to the local
 # stack (host network, so "localhost" is this machine).
 # shellcheck source=ci/lib.sh disable=SC2016  # $1.. are expanded by the container sh

@@ -37,7 +37,7 @@ static uint64_t uptime_ms(void)
     return (uint64_t)(esp_timer_get_time() / 1000);
 }
 
-/* DEMO (DIP-2): a London street loop instead of the receiver (ТЗ §6.6) —
+/* DEMO (DIP-2): a London street loop instead of the receiver (spec §6.6) —
  * the same OSRM street data as the virtual fleet (demo_route_gen.h,
  * generated from config/codegen/codegen.yaml); the bench is at a home, so its
  * real position never reaches a public dashboard. The vehicle moves while the
@@ -371,7 +371,7 @@ static void trip_task(void *arg)
             e.trip_seq = a.trip_seq;
             strncpy(e.reason, a.reason == TRIP_END_TIMEOUT ? "TIMEOUT" : "IGNITION_OFF", sizeof e.reason - 1);
             report(&e, "TRIP_END");
-            fp_outbox_persist(); /* ТЗ §6.10: counters saved at TRIP_END */
+            fp_outbox_persist(); /* spec §6.10: counters saved at TRIP_END */
         }
     }
 }

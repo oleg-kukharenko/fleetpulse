@@ -10,7 +10,7 @@ const api = process.env.FLEETPULSE_API;
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    // Single-page app: the API process serves the build (ТЗ §8.1).
+    // Single-page app: the API process serves the build (spec §8.1).
     sveltekit({ adapter: adapter({ fallback: 'index.html' }) }),
   ],
   server: api ? { host: true, proxy: { '/api': { target: api, ws: true } } } : {},

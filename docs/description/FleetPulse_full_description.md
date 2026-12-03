@@ -658,10 +658,12 @@ with a green run.
   Vehicle: the real module with its acceleration chart and bus data.
 - [`dashboard_3_alerts_analytics.jpg`](img/dashboard_3_alerts_analytics.jpg) —
   Alerts & Analytics: open alerts, fleet-wide forecasts, live event feed.
-- [`dashboard_4_vehicle_riskiest.jpg`](img/dashboard_4_vehicle_riskiest.jpg) —
-  Vehicle: the riskiest vehicle of the fleet with its forecasts and events.
+- [`dashboard_4_vehicle_sim.jpg`](img/dashboard_4_vehicle_sim.jpg) —
+  Vehicle: a simulated van from the latest alert, with its forecasts and events.
 - [`dashboard_5_drivers.jpg`](img/dashboard_5_drivers.jpg) — Drivers: the
   leaderboard and a driver card.
+- [`dashboard_6_about.jpg`](img/dashboard_6_about.jpg) — About: the pages
+  in one paragraph each.
 
 ![Dashboard: Fleet](img/dashboard_1_fleet.jpg)
 

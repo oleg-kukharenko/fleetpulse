@@ -1,4 +1,4 @@
-/* The FleetPulse GATT service (ТЗ §6.11): table and access handlers. */
+/* The FleetPulse GATT service (spec §6.11): table and access handlers. */
 #include <string.h>
 
 #include "ble_internal.h"

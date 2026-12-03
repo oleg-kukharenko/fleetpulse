@@ -17,7 +17,7 @@ import (
 
 const contentTypeProtobuf = "application/x-protobuf"
 
-// IngestHandler serves POST /api/v1/ingest: TelemetryBatch -> 202 IngestAck (ТЗ §8.2).
+// IngestHandler serves POST /api/v1/ingest: TelemetryBatch -> 202 IngestAck (spec §8.2).
 type IngestHandler struct {
 	Service  *ingest.Service
 	Tokens   []string

@@ -1,4 +1,4 @@
-// Package drivers is who drives the fleet (ТЗ §8.5): the demo company's
+// Package drivers is who drives the fleet (spec §8.5): the demo company's
 // drivers from the seed file (with their HR record), their card and their
 // score — events per hour of driving over a period, weighted by type.
 package drivers
@@ -157,7 +157,7 @@ type Board struct {
 	Drivers    []Driver           `json:"drivers"`
 }
 
-// Score is clamp(100 - scale * penalty / max(hours, floor), 0, 100) (ТЗ §8.5).
+// Score is clamp(100 - scale * penalty / max(hours, floor), 0, 100) (spec §8.5).
 func Score(c config.Scoring, penalty, hours float64) float64 {
 	return math.Max(0, math.Min(100, 100-c.PenaltyScale*penalty/math.Max(hours, c.DriverHoursFloor)))
 }

@@ -3,6 +3,14 @@
 # shellcheck source=tools/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/common.sh"
 
+# ci/local.env (not committed): this machine's settings, e.g. FLUTTER_SDK.
+if [ -f "$(dirname "${BASH_SOURCE[0]}")/local.env" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$(dirname "${BASH_SOURCE[0]}")/local.env"
+    set +a
+fi
+
 # cfg KEY.PATH — a value of ci/ci.yaml (a list: one item per line).
 cfg() {
     yaml ci/ci.yaml "$1"
@@ -57,14 +65,22 @@ in_container() {
         opts+=(-v "$cache/${m%%:*}:${m#*:}")
     done
     # host_mounts: "<host path>:<container path>" — toolchains kept on the
-    # host because of their size (ADR 0002); "~" is the user's home.
+    # host because of their size (ADR 0002); "~" is the user's home and
+    # "${VAR:-default}" takes the host path from the environment.
     cfg_list list "containers.images.$key.host_mounts" 2>/dev/null || list=()
     for m in "${list[@]}"; do
         [ -n "$m" ] || continue
-        local host="${m%%:*}"
+        local host="${m%%:/*}"
+        local target="${m#"$host":}"
+        if [[ $host =~ ^\$\{([A-Za-z_][A-Za-z0-9_]*):-(.*)\}$ ]]; then
+            local var="${BASH_REMATCH[1]}"
+            host="${!var:-${BASH_REMATCH[2]}}"
+        fi
         host="${host/#\~/$HOME}"
         [ -e "$host" ] || { echo "host mount $host is missing (containers.images.$key.host_mounts)" >&2; return 1; }
-        opts+=(-v "$host:${m#*:}")
+        # a target inside the cache: create its parent as us, not as root
+        [[ $target == /cache/* ]] && mkdir -p "$cache/$(dirname "${target#/cache/}")"
+        opts+=(-v "$host:$target")
     done
     # run_args: docker run options of the image (ci.yaml).
     cfg_list list "containers.images.$key.run_args" 2>/dev/null || list=()

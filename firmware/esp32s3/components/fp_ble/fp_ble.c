@@ -24,7 +24,7 @@ static const char *TAG = "fp_ble";
 
 static const ble_uuid128_t SERVICE_UUID = BLE_UUID128_INIT(FP_CFG_PROTOCOL_BLE_UUIDS_SERVICE_BYTES_LE);
 
-/* Device name: prefix + the last two MAC bytes in hex (ТЗ §6.11). */
+/* Device name: prefix + the last two MAC bytes in hex (spec §6.11). */
 static char s_name[sizeof(FP_CFG_PROTOCOL_BLE_DEVICE_NAME_PREFIX) + 4];
 static uint8_t s_own_addr_type;
 static esp_timer_handle_t s_slow_timer;

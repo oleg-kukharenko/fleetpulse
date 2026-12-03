@@ -1,4 +1,4 @@
-# Driver app: BLE gateway and offline queue (ТЗ §7.3, ADR 0004).
+# Driver app: BLE gateway and offline queue (spec §7.3, ADR 0004).
 # Consumed by the app via tools/cfggen (app/lib/gen/config.dart).
 
 api:

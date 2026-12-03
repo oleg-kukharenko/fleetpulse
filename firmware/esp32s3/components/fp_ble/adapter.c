@@ -1,4 +1,4 @@
-/* Bus adapter link (ТЗ §6.14): the module is the BLE central of the adapter
+/* Bus adapter link (spec §6.14): the module is the BLE central of the adapter
  * (ESP32-C3) while it stays the peripheral of the phone. Scans for the adapter
  * service UUID, connects, subscribes to VehicleData and keeps the latest value
  * for the summary. Contract: config/protocol.yaml ble.adapter; search

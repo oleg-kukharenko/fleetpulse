@@ -1,0 +1,7 @@
+# Anubis policy of the guest entry: every request proves it runs a real
+# browser (proof of work) before the guest token is checked; no exceptions
+# for "well-behaved" crawlers, the dashboard is not for indexing.
+bots:
+  - name: everyone
+    path_regex: .*
+    action: CHALLENGE

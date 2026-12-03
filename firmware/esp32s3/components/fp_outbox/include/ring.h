@@ -1,6 +1,6 @@
 /*
  * Fixed-slot ring of encoded records with increasing sequence numbers: the
- * storage of the device outbox (ТЗ §6.10). Pure C, host-tested; the caller
+ * storage of the device outbox (spec §6.10). Pure C, host-tested; the caller
  * provides memory (PSRAM on the device) and locking.
  *
  * Slot layout: [u32 seq][u16 len][len bytes], slot_size >= 6 + max len.

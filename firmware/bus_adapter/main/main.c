@@ -1,4 +1,4 @@
-// FleetPulse bus adapter (ТЗ §6.14): ESP32-S3 + SN65HVD230 transceiver module on
+// FleetPulse bus adapter (spec §6.14): ESP32-S3 + SN65HVD230 transceiver module on
 // the built-in CAN controller (TWAI).
 // 1. Bus: OBD-II (J1962, the default) — mode 01 PIDs and the VIN on request —
 //    or J1939 — broadcast groups, DM1, requests of engine hours, VIN, IDs, DM2.

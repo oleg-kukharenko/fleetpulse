@@ -1,5 +1,5 @@
 // Package live fans stored data out to dashboards over WebSocket
-// (ТЗ §8.2 /api/v1/ws): every summary and new event, as JSON, right after
+// (spec §8.2 /api/v1/ws): every summary and new event, as JSON, right after
 // the ingest transaction commits.
 package live
 
@@ -48,7 +48,7 @@ type Summary struct {
 	DriverID     *uuid.UUID `json:"driver_id,omitempty"` // who drives (the app's or the simulator's choice)
 }
 
-// Bus is the vehicle bus data of a summary from the bus adapter (ТЗ §6.14):
+// Bus is the vehicle bus data of a summary from the bus adapter (spec §6.14):
 // only the values the bus reported.
 type Bus struct {
 	EngineRPM   *float32 `json:"engine_rpm,omitempty"`

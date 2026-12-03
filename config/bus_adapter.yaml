@@ -1,5 +1,5 @@
-# Bus adapter (ТЗ §6.14): ESP32-S3-DevKitC-1 (N16R8) + SN65HVD230 transceiver module
-# on the built-in CAN controller (TWAI); the CANLOG stand or a vehicle's J1962 / J1939 port.
+# Bus adapter (spec §6.14): ESP32-S3-DevKitC-1 (N16R8) + SN65HVD230 transceiver module
+# on the built-in CAN controller (TWAI); a bench CAN generator or a vehicle's J1962 / J1939 port.
 # Source of the adapter firmware constants: tools/cfggen turns this file into
 # ba_config_gen.h (config/codegen/codegen.yaml). Wiring: hardware/bus_adapter/WIRING.md.
 # Schema: config/schema/bus_adapter.schema.yaml.

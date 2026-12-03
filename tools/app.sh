@@ -10,7 +10,7 @@
 #            (GET /api/v1/app/version): installed apps offer the update.
 #            With APP_PUBLISH_SSH=<ssh host> they go to the API container of
 #            the stack on that server instead (the VPS).
-# The phone: the one adb sees (Wi-Fi debugging works, see Memory).
+# The phone: the one adb sees (USB or Wi-Fi debugging).
 # shellcheck source=ci/lib.sh
 source "$(dirname "$0")/../ci/lib.sh"
 

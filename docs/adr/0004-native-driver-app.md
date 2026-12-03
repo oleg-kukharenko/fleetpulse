@@ -1,6 +1,6 @@
 # ADR 0004 — The driver's gateway is a native Android app (Flutter), not a PWA
 
-- Status: accepted (replaces the driver PWA of ТЗ_v1.2 §7)
+- Status: accepted (replaces the driver PWA of spec v1.2 §7)
 - Date: 2026-12-01
 
 ## Context
@@ -19,18 +19,19 @@ control over reconnection, and cannot run as a service.
   (`flutter_reactive_ble`, BSD-3), an Android **foreground service** with a partial wake
   lock for background operation, automatic reconnection to the paired module,
   an offline queue in **SQLite**, the uploader to `POST /api/v1/ingest`,
-  driver selection and the developer panel (ТЗ §7 functions, same contract).
+  driver selection and the developer panel (spec §7 functions, same contract).
 - The **owner dashboard stays a web app** (SvelteKit, `dashboard/`): it needs a
   public URL; it no longer contains a `/driver` page.
 - Protocol and settings reach the app the same way as every other consumer:
   Dart code generated from `proto/` (protoc-gen-dart in the proto toolchain)
   and from `config/gateway.yaml` + `config/protocol.yaml` (cfggen emitter).
-- The app is built and tested by the local CI in a pinned Flutter container;
-  the demo phone gets a sideloaded APK (`adb install`).
+- The app is built and tested by the local CI in the pinned `app` image with
+  the Flutter and Android SDKs mounted from the host (ADR 0002). Releases are
+  published to the API by `tools/app.sh publish`; the app updates itself.
 - Android only; iOS (CoreBluetooth background modes) stays out of the MVP.
 - BLE plugin: `flutter_reactive_ble`. `flutter_blue_plus` 2.x requires a paid
-  licence for any for-profit use, which does not fit an MIT project meant
-  for commercial work.
+  licence for any for-profit use, which does not fit an Apache-2.0 project
+  meant for commercial work.
 - Clock (ADR 0003): `DeviceInfo.uptime_ms` is read on every connection; the
   app's `clock_offset_ms` is the midpoint of that read minus the uptime, and
   the first measurement of a boot is kept.
@@ -38,9 +39,7 @@ control over reconnection, and cannot run as a service.
 ## Consequences
 
 - The bridge keeps working with the screen off or the app in the background;
-  the first honest limitation of ТЗ §11 is replaced by "Android only,
-  sideloaded APK".
+  the first honest limitation of spec §11 is replaced by "Android only".
 - No secure-context constraint on the bridge: HTTPS is still required for the
   dashboard, not for BLE.
-- One more toolchain (Flutter/Dart) — consistent with the user's other
-  products, where the phone side is Flutter as well.
+- One more toolchain (Flutter/Dart).

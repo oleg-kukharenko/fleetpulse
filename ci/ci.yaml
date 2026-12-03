@@ -45,12 +45,12 @@ containers:
       # Flutter + Android SDK + Gradle cache are several GB: kept on the host
       # and mounted (ADR 0002); the Flutter version is checked by 70-app.
       host_mounts:
-        - "~/flutter-canlog:/opt/flutter"
+        - "${FLUTTER_SDK:-~/flutter}:/opt/flutter"   # FLUTTER_SDK: e.g. in ci/local.env
         - "~/android-sdk:/opt/android-sdk"
         - "~/.gradle:/cache/home/.gradle"
         # one signing key for every debug build: an update installs over the
         # previous version only with the same signature (the host's shared key)
-        - "~/.android/debug.keystore:/cache/home/.android/debug.keystore"
+        - "~/.android/debug.keystore:/cache/android-user/debug.keystore"
       # Host network: Gradle resolves lock contention on the shared ~/.gradle
       # by pinging the lock owner on localhost; from an isolated network the
       # ping never arrives and every contended lock waits for its timeout.
@@ -73,6 +73,10 @@ containers:
     - GOMODCACHE=/cache/gomod
     - GOLANGCI_LINT_CACHE=/cache/golangci-lint
     - HOME=/cache/home
+    # the JVM takes its home from /etc/passwd, not HOME: point Gradle and the
+    # Android plugin at the mounted cache and signing key explicitly
+    - GRADLE_USER_HOME=/cache/home/.gradle
+    - ANDROID_USER_HOME=/cache/android-user
     - GOTOOLCHAIN=local
     - GOFLAGS=-mod=readonly
     # ESP-IDF runs git in its own (root-owned) tree to stamp versions
@@ -83,7 +87,7 @@ containers:
 firmware:
   project: firmware/esp32s3                 # ESP-IDF project
   ci_build_dir: .cache/ci/build/firmware    # CI build with its own sdkconfig: a developer build is not touched
-  adapter_project: firmware/bus_adapter       # bus adapter, ESP32-S3 (ТЗ §6.14)
+  adapter_project: firmware/bus_adapter       # bus adapter, ESP32-S3 (spec §6.14)
   adapter_ci_build_dir: .cache/ci/build/bus_adapter
   host_test: firmware/esp32s3/host_test     # platform-independent modules, host compiler
   host_test_build_dir: .cache/ci/build/host_test
@@ -101,7 +105,7 @@ proto:
 
 app:
   dir: app
-  flutter_version: 3.50.1                  # = the mounted SDK (shared with CANLOG, same version)
+  flutter_version: 3.50.1                  # = the mounted SDK (checked by 70-app)
   adb: ~/android-sdk/platform-tools/adb    # the SDK's adb: the distribution's one fails wireless debugging
   apk: app/build/app/outputs/flutter-apk/app-release.apk  # release build, signed with the shared debug key (self-update needs one key)
   dev_api_url: http://localhost:8080       # on the phone; `adb reverse` forwards it to the local stack
@@ -110,6 +114,8 @@ stack:                                     # tools/stack.sh: deploy/docker-compo
   compose_file: deploy/docker-compose.yml
   env_file: deploy/.env
   runtime_image: alpine:3.24.4
+  # the human check in front of the guest entry of a public demo (profile guard)
+  guard_image: ghcr.io/techarohq/anubis:v1.28.2@sha256:5fcbce70ee6168be5b226d19bec90111d0acd0daf13028fa06b044cf3ebbbd5f
 
 dashboard:
   dir: dashboard

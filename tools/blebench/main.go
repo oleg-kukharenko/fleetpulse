@@ -1,5 +1,5 @@
 // Command blebench checks the real module over the laptop's Bluetooth
-// (BlueZ): the GATT contract of ТЗ §6.11 and the delivery rules of §6.10.
+// (BlueZ): the GATT contract of spec §6.11 and the delivery rules of §6.10.
 //
 //	blebench -config config -scan-timeout 20s -listen 8s -min-summaries 3
 //
@@ -81,7 +81,7 @@ func run(cfgDir string, scanTimeout, listen time.Duration, minSummaries int) err
 	if err := devDoc.DecodeSubset(&d); err != nil {
 		return err
 	}
-	// Live summaries come at least once per idle period (ТЗ §6.9).
+	// Live summaries come at least once per idle period (spec §6.9).
 	liveMin := int(listen / (time.Duration(d.Summary.IdlePeriodMs) * time.Millisecond))
 	if liveMin < 1 {
 		return fmt.Errorf("-listen %s is shorter than summary.idle_period_ms %d", listen, d.Summary.IdlePeriodMs)

@@ -18,14 +18,15 @@ import (
 )
 
 // AdminHeader carries the admin password for write actions until the
-// cookie session of P1 (ТЗ §8.8 Auth).
+// cookie session of P1 (spec §8.8 Auth).
 const AdminHeader = "X-Admin-Password"
 
 // AlertsHandler serves the alert list and acknowledgements.
 type AlertsHandler struct {
 	Pool         *pgxpool.Pool
 	AdminHash    string
-	RequireAdmin bool // alerts.ack_requires_admin
+	RequireAdmin bool     // alerts.ack_requires_admin
+	Tokens       []string // gateway tokens: the driver app acknowledges too
 	MaxRows      int32
 	Rules        map[string]config.AlertRule // texts of each rule by name
 	Notify       *notify.Dispatcher
@@ -60,9 +61,10 @@ func (h *AlertsHandler) List(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"alerts": out})
 }
 
-// Ack serves POST /api/v1/alerts/{id}/ack (admin); repeating it is harmless.
+// Ack serves POST /api/v1/alerts/{id}/ack (the admin password or the driver
+// app's gateway token); repeating it is harmless.
 func (h *AlertsHandler) Ack(w http.ResponseWriter, r *http.Request) {
-	if h.RequireAdmin && !h.admin(r) {
+	if h.RequireAdmin && !h.admin(r) && !tokenOK(r, h.Tokens) {
 		writeProblem(w, http.StatusUnauthorized, "admin password required")
 		return
 	}

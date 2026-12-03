@@ -1,5 +1,5 @@
 /* Bus adapter J1939 decoder (firmware/bus_adapter/components/ba_vehicle) on
- * frames recorded from the CANLOG stand generator (bus B, 2026-12-02). */
+ * frames recorded from a bench J1939 generator (2026-12-02). */
 #include <string.h>
 
 #include "ba_vehicle.h"
