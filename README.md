@@ -63,7 +63,7 @@ flowchart LR
   subgraph Vehicle
     BA["Bus adapter<br/>ESP32-S3 + SN65HVD230<br/>OBD-II / J1939"]
     M["Module<br/>ESP32-S3 + ICM-20948 + GPS<br/>events · trips · outbox"]
-    LTE["SIM7600E<br/>LTE modem"]
+    LTE["A7670E LTE modem<br/>(bench: SIM7600E-H)"]
     BA -- "BLE: VehicleData" --> M
     M -- UART / PPP --> LTE
   end
