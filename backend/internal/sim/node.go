@@ -24,8 +24,8 @@ type Node struct {
 
 	phoneLostLeftMs float64 // > 0 while the driver's phone is gone
 
-	driverID   string  // who drives now ("" = unknown); goes into the batch
-	rateFactor float64 // the driver's profile: x the event rates
+	driverID string // who drives now ("" = unknown); goes into the batch
+	rates    Rates  // event rates: the driver's profile, else events.*
 
 	seqEpoch, bootID uint32
 	seq, summarySeq  uint32
@@ -81,7 +81,7 @@ func NewNode(cfg *Config, i int, startEpochMs int64) *Node {
 		seq:          1,
 		summarySeq:   1,
 		startEpochMs: startEpochMs,
-		rateFactor:   1,
+		rates:        Rates{HarshPerHour: cfg.Events.HarshPerHour, ImpactPerHour: cfg.Events.ImpactPerHour},
 		state:        fpv1.TripState_IDLE,
 	}
 	// A run of the simulator is a fresh install of its devices: the outbox
@@ -160,8 +160,8 @@ func (n *Node) stepPhone(dtMs float64) {
 }
 
 // SetDriver puts a driver at the wheel: their id goes into the batches, their
-// profile scales the event rates.
-func (n *Node) SetDriver(id string, rateFactor float64) { n.driverID, n.rateFactor = id, rateFactor }
+// profile sets the event rates.
+func (n *Node) SetDriver(id string, r Rates) { n.driverID, n.rates = id, r }
 
 // PhoneLinked tells whether the driver's phone is with the vehicle; without
 // it the node uploads over its own modem.
@@ -215,12 +215,12 @@ func (n *Node) switchPhase() {
 func (n *Node) maybeDetect(dtMs, long, lat float64) (float64, float64) {
 	ev := n.cfg.Events
 	det := n.cfg.Device.Detector
-	if n.rng.Float64() < ev.ImpactPerHour*n.rateFactor*dtMs/msPerHour {
+	if n.rng.Float64() < n.rates.ImpactPerHour*dtMs/msPerHour {
 		peak := det.ImpactG * n.uniform(ev.ImpactPeakRatio)
 		n.detection(fpv1.EventType_IMPACT, fpv1.Axis_MAGNITUDE, peak, 0, fpv1.Severity_CRITICAL)
 		return long - peak, lat
 	}
-	if n.rng.Float64() >= ev.HarshPerHour*n.rateFactor*dtMs/msPerHour {
+	if n.rng.Float64() >= n.rates.HarshPerHour*dtMs/msPerHour {
 		return long, lat
 	}
 	kinds := []struct {

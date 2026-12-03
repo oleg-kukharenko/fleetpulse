@@ -16,6 +16,12 @@ type Range struct {
 	Max float64 `yaml:"max"`
 }
 
+// Rates are the event rates of a driver while driving.
+type Rates struct {
+	HarshPerHour  float64 `yaml:"harsh_per_hour"`
+	ImpactPerHour float64 `yaml:"impact_per_hour"`
+}
+
 // Backoff is an exponential retry schedule.
 type Backoff struct {
 	InitialBackoffMs int     `yaml:"initial_backoff_ms"`
@@ -67,9 +73,9 @@ type Config struct {
 		ImpactPeakRatio Range   `yaml:"impact_peak_ratio"`
 	} `yaml:"events"`
 	Drivers struct {
-		SeedFile string             `yaml:"seed_file"`
-		ShiftMs  int64              `yaml:"shift_ms"`
-		Profiles map[string]float64 `yaml:"profiles"`
+		SeedFile string           `yaml:"seed_file"`
+		ShiftMs  int64            `yaml:"shift_ms"`
+		Profiles map[string]Rates `yaml:"profiles"`
 	} `yaml:"drivers"`
 	PhoneLink struct {
 		LostPerHour float64 `yaml:"lost_per_hour"`

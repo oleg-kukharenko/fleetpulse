@@ -87,9 +87,9 @@ func Run(ctx context.Context, cfg *Config) error {
 
 // crewMember is a simulated driver with their id in the database.
 type crewMember struct {
-	id     string
-	name   string
-	factor float64
+	id    string
+	name  string
+	rates Rates
 }
 
 // loadCrew reads the simulated drivers of the seed file and looks up their ids
@@ -111,7 +111,11 @@ func loadCrew(ctx context.Context, cfg *Config) ([]crewMember, error) {
 			var crew []crewMember
 			for _, d := range seed {
 				if id, ok := ids[d.Name]; ok && d.Simulated {
-					crew = append(crew, crewMember{id: id, name: d.Name, factor: cfg.Drivers.Profiles[d.Profile]})
+					rates, ok := cfg.Drivers.Profiles[d.Profile]
+					if !ok {
+						return nil, fmt.Errorf("driver %s: unknown profile %q", d.Name, d.Profile)
+					}
+					crew = append(crew, crewMember{id: id, name: d.Name, rates: rates})
 				}
 			}
 			if len(crew) < cfg.Fleet.Vehicles {
@@ -185,7 +189,7 @@ func runNode(ctx context.Context, cfg *Config, n *Node, up *Uploader, crew []cre
 			behind += float64(now.Sub(last)) / float64(time.Millisecond)
 			last = now
 			if d, ok := shiftDriver(crew, i, now, cfg.Drivers.ShiftMs); ok && d.id != n.driverID {
-				n.SetDriver(d.id, d.factor)
+				n.SetDriver(d.id, d.rates)
 				slog.Info("driver", "device_id", n.DeviceID, "driver", d.name)
 			}
 			for ; behind >= stepMs; behind -= stepMs {

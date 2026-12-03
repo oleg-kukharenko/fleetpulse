@@ -235,9 +235,9 @@ func TestShiftRotation(t *testing.T) {
 
 func TestDriverProfileScalesEvents(t *testing.T) {
 	cfg := testConfig(t, "dev")
-	count := func(factor float64) int {
+	count := func(p string) int {
 		n := NewNode(cfg, 0, 0)
-		n.SetDriver("d", factor)
+		n.SetDriver("d", cfg.Drivers.Profiles[p])
 		n.state, n.ignition = fpv1.TripState_IN_TRIP, true
 		n.phaseLeftMs = 1e12
 		run(n, 4*3600*1000)
@@ -249,7 +249,7 @@ func TestDriverProfileScalesEvents(t *testing.T) {
 		}
 		return harsh
 	}
-	if calm, aggressive := count(0.3), count(3); aggressive <= 3*calm {
+	if calm, aggressive := count("calm"), count("aggressive"); aggressive <= 3*calm || aggressive == 0 {
 		t.Fatalf("aggressive %d harsh events vs calm %d in 4 h", aggressive, calm)
 	}
 }

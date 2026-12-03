@@ -99,7 +99,13 @@ properties:
       profiles:
         type: object
         minProperties: 1
-        additionalProperties: {type: number, minimum: 0}
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required: [harsh_per_hour, impact_per_hour]
+          properties:
+            harsh_per_hour: {type: number, minimum: 0}
+            impact_per_hour: {type: number, minimum: 0}
   phone_link:
     type: object
     additionalProperties: false
