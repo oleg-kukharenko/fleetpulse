@@ -290,6 +290,15 @@ class DashboardChart {
   const DashboardChart._();
   final int windowMs = 300000;
   final double gLimit = 1.0;
+  final DashboardChartDemoImu demoImu = const DashboardChartDemoImu._();
+}
+
+class DashboardChartDemoImu {
+  const DashboardChartDemoImu._();
+  final bool enabled = true;
+  final double vibrationG = 0.04;
+  final int smoothWindows = 3;
+  final int maxGapMs = 3000;
 }
 
 class DashboardAlerts {
