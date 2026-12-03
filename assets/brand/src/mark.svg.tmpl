@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ .options.size_px }}" height="{{ .options.size_px }}" viewBox="0 0 128 128" role="img" aria-label="FleetPulse">
   <title>FleetPulse</title>
-  <polygon points="{{ points .brand.logo.mark_band }}" fill="{{ .brand.logo.band_light }}"/>
-  <polygon points="{{ points .brand.logo.mark_upper_arm }}" fill="{{ .brand.logo.band_light }}"/>
-  <polygon points="{{ points .brand.logo.mark_lower_arm }}" fill="{{ .brand.logo.band_dark }}"/>
+  <circle cx="64" cy="64" r="{{ .brand.logo.mark_disc_r }}" fill="{{ .brand.logo.disc }}"/>
+  <path d="{{ cubicpath .brand.logo.mark_sail_back }}" fill="{{ .brand.logo.sail_back }}"/>
+  <path d="{{ cubicpath .brand.logo.mark_sail }}" fill="{{ .brand.logo.sail }}"/>
 </svg>

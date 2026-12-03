@@ -5,9 +5,9 @@ additionalProperties: false
 required: [colors, logo, state, chart, surface, shape, typography]
 
 $defs:
-  polygon:                 # x,y pairs in the 128 x 128 mark box
+  cubic_path:              # start x,y + (c1x, c1y, c2x, c2y, x, y) per segment, 128 x 128 box
     type: array
-    minItems: 6
+    minItems: 8
     items: {type: number, minimum: 0, maximum: 128}
   color: {type: string, pattern: "^#[0-9A-F]{6}$"}
   colors:
@@ -25,13 +25,14 @@ properties:
   logo:
     type: object
     additionalProperties: false
-    required: [band_light, band_dark, wordmark_fleet, wordmark_pulse, mark_band, mark_upper_arm, mark_lower_arm]
+    required: [disc, sail, sail_back, wordmark_fleet, wordmark_pulse, mark_disc_r, mark_sail, mark_sail_back]
     properties:
-      mark_band: {$ref: "#/$defs/polygon"}
-      mark_upper_arm: {$ref: "#/$defs/polygon"}
-      mark_lower_arm: {$ref: "#/$defs/polygon"}
-      band_light: {$ref: "#/$defs/color"}
-      band_dark: {$ref: "#/$defs/color"}
+      mark_disc_r: {type: number, exclusiveMinimum: 0, maximum: 64}
+      mark_sail: {$ref: "#/$defs/cubic_path"}
+      mark_sail_back: {$ref: "#/$defs/cubic_path"}
+      disc: {$ref: "#/$defs/color"}
+      sail: {$ref: "#/$defs/color"}
+      sail_back: {$ref: "#/$defs/color"}
       wordmark_fleet: {$ref: "#/$defs/color"}
       wordmark_pulse: {$ref: "#/$defs/color"}
   state:

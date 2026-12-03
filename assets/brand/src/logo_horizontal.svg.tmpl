@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="128" viewBox="0 0 480 128" role="img" aria-label="FleetPulse">
   <title>FleetPulse</title>
   <g transform="translate(8,8) scale(0.875)">
-    <polygon points="{{ points .brand.logo.mark_band }}" fill="{{ .brand.logo.band_light }}"/>
-    <polygon points="{{ points .brand.logo.mark_upper_arm }}" fill="{{ .brand.logo.band_light }}"/>
-    <polygon points="{{ points .brand.logo.mark_lower_arm }}" fill="{{ .brand.logo.band_dark }}"/>
+    <circle cx="64" cy="64" r="{{ .brand.logo.mark_disc_r }}" fill="{{ .brand.logo.disc }}"/>
+    <path d="{{ cubicpath .brand.logo.mark_sail_back }}" fill="{{ .brand.logo.sail_back }}"/>
+    <path d="{{ cubicpath .brand.logo.mark_sail }}" fill="{{ .brand.logo.sail }}"/>
   </g>
   <text x="136" y="81" font-family="{{ .brand.typography.font_sans }}" font-size="46" font-weight="700" letter-spacing="-0.5"><tspan fill="{{ .brand.logo.wordmark_fleet }}">Fleet</tspan><tspan fill="{{ .brand.logo.wordmark_pulse }}">Pulse</tspan></text>
 </svg>

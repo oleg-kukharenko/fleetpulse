@@ -42,9 +42,9 @@ button.ghost { background: var(--tile); color: var(--text2); }
 <body>
 <header>
   <svg width="36" height="36" viewBox="0 0 128 128" aria-hidden="true">
-    <polygon points="{{ points .brand.logo.mark_band }}" fill="{{ .brand.logo.band_light }}"/>
-    <polygon points="{{ points .brand.logo.mark_upper_arm }}" fill="{{ .brand.logo.band_light }}"/>
-    <polygon points="{{ points .brand.logo.mark_lower_arm }}" fill="{{ .brand.logo.band_dark }}"/>
+    <circle cx="64" cy="64" r="{{ .brand.logo.mark_disc_r }}" fill="{{ .brand.logo.disc }}"/>
+    <path d="{{ cubicpath .brand.logo.mark_sail_back }}" fill="{{ .brand.logo.sail_back }}"/>
+    <path d="{{ cubicpath .brand.logo.mark_sail }}" fill="{{ .brand.logo.sail }}"/>
   </svg>
   <div><h1>FleetPulse <span>Bus</span></h1><div class="name" id="name">—</div></div>
   <div class="chips"><span class="chip" id="c-bus">Bus</span><span class="chip" id="c-ble">Module</span><span class="chip" id="c-wifi">Wi-Fi</span><span class="chip" id="c-self">Self-test</span></div>

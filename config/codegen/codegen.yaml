@@ -79,27 +79,27 @@ outputs:
   - path: app/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
     emitter: mark_png
     sources: [brand]
-    options: {size_px: 48, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+    options: {size_px: 48, padding_pct: 2, background: "none", corner_pct: 0}
 
   - path: app/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
     emitter: mark_png
     sources: [brand]
-    options: {size_px: 72, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+    options: {size_px: 72, padding_pct: 2, background: "none", corner_pct: 0}
 
   - path: app/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
     emitter: mark_png
     sources: [brand]
-    options: {size_px: 96, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+    options: {size_px: 96, padding_pct: 2, background: "none", corner_pct: 0}
 
   - path: app/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
     emitter: mark_png
     sources: [brand]
-    options: {size_px: 144, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+    options: {size_px: 144, padding_pct: 2, background: "none", corner_pct: 0}
 
   - path: app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
     emitter: mark_png
     sources: [brand]
-    options: {size_px: 192, padding_pct: 14, background: "#FFFFFF", corner_pct: 22}
+    options: {size_px: 192, padding_pct: 2, background: "none", corner_pct: 0}
 
   - path: assets/brand/mark.svg
     emitter: template

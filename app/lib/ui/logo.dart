@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../gen/config.dart';
 import 'theme.dart';
 
-/// The FleetPulse mark: the polygons of config/brand.yaml (the same source
-/// as assets/brand/*.svg), drawn in their 128 x 128 box.
+/// The FleetPulse mark: two sails (a fleet) on a pale-blue disc (config/brand.yaml, the
+/// same source as assets/brand/*.svg and the launcher icons), drawn in its
+/// 128 x 128 box.
 class FleetPulseMark extends StatelessWidget {
   const FleetPulseMark({super.key, this.size = 40});
   final double size;
@@ -19,23 +20,21 @@ class FleetPulseMark extends StatelessWidget {
 class _MarkPainter extends CustomPainter {
   static const _box = 128.0;
 
-  Path _polygon(List<double> xy, double k) {
-    final p = Path()..moveTo(xy[0] * k, xy[1] * k);
-    for (var i = 2; i < xy.length; i += 2) {
-      p.lineTo(xy[i] * k, xy[i + 1] * k);
-    }
-    return p..close();
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.shortestSide / _box;
-    final light = Paint()..color = hex(brand.logo.bandLight);
-    final dark = Paint()..color = hex(brand.logo.bandDark);
+    Path sail(List<double> xy) {
+      final p = Path()..moveTo(xy[0] * k, xy[1] * k);
+      for (var i = 2; i + 5 < xy.length; i += 6) {
+        p.cubicTo(xy[i] * k, xy[i + 1] * k, xy[i + 2] * k, xy[i + 3] * k, xy[i + 4] * k, xy[i + 5] * k);
+      }
+      return p..close();
+    }
+
     canvas
-      ..drawPath(_polygon(brand.logo.markBand, k), light)
-      ..drawPath(_polygon(brand.logo.markUpperArm, k), light)
-      ..drawPath(_polygon(brand.logo.markLowerArm, k), dark);
+      ..drawCircle(Offset(_box / 2 * k, _box / 2 * k), brand.logo.markDiscR * k, Paint()..color = hex(brand.logo.disc))
+      ..drawPath(sail(brand.logo.markSailBack), Paint()..color = hex(brand.logo.sailBack))
+      ..drawPath(sail(brand.logo.markSail), Paint()..color = hex(brand.logo.sail));
   }
 
   @override

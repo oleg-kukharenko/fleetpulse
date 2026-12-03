@@ -12,11 +12,14 @@ properties:
   api:
     type: object
     additionalProperties: false
-    required: [vehicles_path, ws_path, alerts_path, ws_reconnect_ms]
+    required: [vehicles_path, ws_path, alerts_path, insights_path, app_version_path, app_apk_path, ws_reconnect_ms]
     properties:
       vehicles_path: {$ref: "#/$defs/path"}
       ws_path: {$ref: "#/$defs/path"}
       alerts_path: {$ref: "#/$defs/path"}
+      insights_path: {$ref: "#/$defs/path"}
+      app_version_path: {$ref: "#/$defs/path"}
+      app_apk_path: {$ref: "#/$defs/path"}
       ws_reconnect_ms: {$ref: "#/$defs/ms"}
   map:
     type: object

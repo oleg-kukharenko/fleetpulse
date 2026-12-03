@@ -358,8 +358,22 @@ func tsNode(b *strings.Builder, n *yaml.Node, indent string) error {
 // ---- text/template ----------------------------------------------------------
 
 // templateFuncs: `points` turns a flat [x0, y0, x1, y1, ...] list into an
-// SVG points attribute "x0,y0 x1,y1 ...".
+// SVG points attribute "x0,y0 x1,y1 ..."; `cubicpath` turns a start point and
+// (c1x, c1y, c2x, c2y, x, y) segments into a closed SVG path "M .. C .. Z".
 var templateFuncs = template.FuncMap{
+	"cubicpath": func(v any) (string, error) {
+		list, ok := v.([]any)
+		if !ok || len(list) < 8 || (len(list)-2)%6 != 0 {
+			return "", fmt.Errorf("cubicpath: want x,y then 6 numbers per segment, got %v", v)
+		}
+		var b strings.Builder
+		fmt.Fprintf(&b, "M %v %v", list[0], list[1])
+		for i := 2; i < len(list); i += 6 {
+			fmt.Fprintf(&b, " C %v %v %v %v %v %v", list[i], list[i+1], list[i+2], list[i+3], list[i+4], list[i+5])
+		}
+		b.WriteString(" Z")
+		return b.String(), nil
+	},
 	"points": func(v any) (string, error) {
 		list, ok := v.([]any)
 		if !ok || len(list)%2 != 0 {

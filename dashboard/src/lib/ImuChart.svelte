@@ -7,6 +7,7 @@
   let { summaries, events }: { summaries: Summary[]; events: FleetEvent[] } = $props();
   let el: HTMLDivElement;
   let width = $state(600);
+  let height = $state(220);
 
   const lim = dashboard.chart.g_limit;
   const clip = (v: number) => Math.max(-lim, Math.min(lim, v));
@@ -23,7 +24,7 @@
       .map((e) => ({ t: new Date(e.time), color: severityColor(e.severity), label: e.type.replace('HARSH_', '') }));
     const plot = Plot.plot({
       width,
-      height: 220,
+      height: Math.max(160, height - 8),
       marginLeft: 40,
       y: { domain: [-lim, lim], label: 'g', grid: true },
       x: { type: 'time', label: null },
@@ -46,4 +47,4 @@
   });
 </script>
 
-<div bind:this={el} bind:clientWidth={width} class="w-full"></div>
+<div bind:this={el} bind:clientWidth={width} bind:clientHeight={height} class="h-full w-full overflow-hidden"></div>

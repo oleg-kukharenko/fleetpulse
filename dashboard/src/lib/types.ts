@@ -70,6 +70,9 @@ export interface Alert {
   rule?: string;
   severity?: string;
   message?: string;
+  title?: string;
+  description?: string;
+  recommendation?: string;
   acked_at?: string;
 }
 
@@ -78,4 +81,23 @@ export type WsMessage =
   | { type: 'event'; data: FleetEvent }
   | { type: 'alert'; data: Alert }
   | { type: 'alert_update'; data: Alert }
-  | { type: 'insight'; data: unknown }; // predictions: not shown in the live lists
+  | { type: 'insight'; data: Insight };
+
+/** A prediction for one vehicle (internal/insights). */
+export interface Insight {
+  vehicle_id: string;
+  device_id: string;
+  is_simulated: boolean;
+  kind: 'risk_trend' | 'incident_risk' | 'anomaly' | string;
+  severity: 'INFO' | 'WARN' | 'CRITICAL' | string;
+  value: number;
+  message: string;
+  computed_at: string;
+}
+
+/** version.json of the latest driver app release. */
+export interface AppRelease {
+  version: string;
+  build: number;
+  file: string;
+}

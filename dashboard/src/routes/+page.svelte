@@ -1,84 +1,73 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import AlertsPanel from '#lib/AlertsPanel.svelte';
-  import FleetMap from '#lib/FleetMap.svelte';
+  import AlertsPage from '#lib/AlertsPage.svelte';
+  import FleetPage from '#lib/FleetPage.svelte';
+  import { Fleet, type Tab } from '#lib/fleet.svelte.ts';
+  import { dashboard } from '#lib/gen/config.ts';
   import Toasts from '#lib/Toasts.svelte';
-  import VehiclePanel from '#lib/VehiclePanel.svelte';
-  import { severityColor, statusColor } from '#lib/colors.ts';
-  import { Fleet } from '#lib/fleet.svelte.ts';
+  import VehiclePage from '#lib/VehiclePage.svelte';
 
   const fleet = new Fleet();
   onMount(() => void fleet.start());
   onDestroy(() => fleet.stop());
 
+  const TABS: [Tab, string][] = [['fleet', 'Fleet'], ['vehicle', 'Vehicle'], ['alerts', 'Alerts & Analytics']];
   const statuses = $derived(fleet.list.map((v) => fleet.statusOf(v.id)));
   const online = $derived(statuses.filter((s) => s !== 'offline').length);
   const inTrip = $derived(statuses.filter((s) => s === 'trip' || s === 'alarm').length);
-  const openAlerts = $derived(fleet.alerts.length);
   const critical = $derived(fleet.alerts.filter((a) => a.severity === 'CRITICAL').length);
-  const nameOf = (id: string) => {
-    const v = fleet.vehicles[id];
-    return v ? (v.is_simulated ? v.device_id : 'Real module') : '…';
-  };
+  const clock = $derived(new Date(fleet.now).toLocaleTimeString([], { hour12: false }));
+  let about: HTMLDialogElement;
 </script>
 
 <Toasts {fleet} />
-<div class="flex h-screen flex-col">
-  <header class="flex items-center gap-4 border-b border-line px-4 py-2">
-    <img src="/favicon.svg" alt="" class="h-7 w-7" />
-    <h1 class="text-xl font-semibold"><span class="text-text-2">Fleet</span><span class="text-primary">Pulse</span></h1>
-    <div class="ml-4 flex gap-3 text-sm">
-      <span class="rounded bg-tile px-3 py-1">Online <b>{online}</b>/{fleet.list.length}</span>
-      <span class="rounded bg-tile px-3 py-1">In trip <b>{inTrip}</b></span>
-      <span class="rounded bg-tile px-3 py-1" style={critical ? 'color:var(--fp-alarm)' : ''}>Alerts <b>{openAlerts}</b>{#if critical} · critical <b>{critical}</b>{/if}</span>
+<div class="flex h-screen min-h-0 flex-col">
+  <header class="flex flex-wrap items-center gap-3 border-b px-4 py-2" style="border-color:var(--fp-soft-line)">
+    <img src="/favicon.svg" alt="" class="h-10 w-10" />
+    <h1 class="mr-2 text-2xl font-bold" style="color:var(--fp-text-2)">FleetPulse Dashboard</h1>
+    <nav class="seg">
+      {#each TABS as [t, label] (t)}
+        <button class:on={fleet.tab === t} onclick={() => (fleet.tab = t)}>{label}</button>
+      {/each}
+    </nav>
+    <select class="btn" value={fleet.selected ?? ''} onchange={(e) => fleet.open((e.currentTarget as HTMLSelectElement).value)}>
+      <option value="" disabled>Choose a vehicle</option>
+      {#each fleet.list as v (v.id)}
+        <option value={v.id}>{v.is_simulated ? v.device_id : 'Real module'}</option>
+      {/each}
+    </select>
+    <span class="pill">Online {online}/{fleet.list.length}</span>
+    <span class="pill">In trip {inTrip}</span>
+    <button class="pill" class:alarm={critical > 0} onclick={() => (fleet.tab = 'alerts')}>
+      Alerts {fleet.alerts.length}{#if critical} · critical {critical}{/if}
+    </button>
+    <span class="pill" class:alarm={!fleet.connected}>{fleet.connected ? 'live' : 'reconnecting'}</span>
+    <div class="ml-auto flex items-center gap-3">
+      <button class="btn round" title="About" onclick={() => about.showModal()}>i</button>
+      {#if fleet.release}
+        <a class="btn primary" href="{dashboard.api.app_apk_path}/{fleet.release.file}" title="Driver app, build {fleet.release.build}">⬇ App</a>
+      {/if}
+      <span class="clock">{clock}</span>
     </div>
-    <span class="ml-auto text-xs" style="color:{fleet.connected ? 'var(--fp-primary)' : 'var(--fp-alarm)'}">
-      {fleet.connected ? '● live' : '○ reconnecting'}
-    </span>
   </header>
 
-  <main class="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr_440px]">
-    <div class="min-h-[50vh]"><FleetMap {fleet} /></div>
-    <aside class="flex min-h-0 flex-col gap-3 overflow-auto border-l border-line p-3">
-      {#if fleet.selected}
-        <VehiclePanel {fleet} id={fleet.selected} />
-      {/if}
-      <section>
-        <h2 class="mb-1 text-xs font-semibold tracking-wide text-hint">FLEET</h2>
-        <ul>
-          {#each fleet.list as v (v.id)}
-            {@const st = fleet.statusOf(v.id)}
-            {@const s = fleet.last[v.id]}
-            <li>
-              <button data-vehicle={v.device_id} class="flex w-full items-center gap-2 rounded px-2 py-1 text-left hover:bg-pale"
-                class:bg-pale={fleet.selected === v.id} onclick={() => fleet.select(v.id)}>
-                <span class="inline-block h-2.5 w-2.5 rounded-full" style="background:{statusColor[st]}"></span>
-                <span class="font-medium">{v.is_simulated ? v.device_id : 'Real module'}</span>
-                {#if v.is_simulated}<span class="text-xs text-hint">SIM</span>{/if}
-                <span class="ml-auto text-sm text-text-2">
-                  {s ? `${s.trip_state.replace('_', ' ').toLowerCase()} · ${(s.speed_mps * 3.6).toFixed(0)} km/h` : st}
-                </span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </section>
-      <AlertsPanel {fleet} />
-      <section>
-        <h2 class="mb-1 text-xs font-semibold tracking-wide text-hint">LIVE EVENTS</h2>
-        <ul class="text-sm">
-          {#each fleet.recent as e (e.id)}
-            <li class="flex gap-2">
-              <span style="color:{severityColor(e.severity)}">●</span>
-              <span class="text-hint">{new Date(e.time).toLocaleTimeString()}</span>
-              <button class="hover:underline" onclick={() => fleet.select(e.vehicle_id)}>{nameOf(e.vehicle_id)}</button>
-              <span>{e.type}</span>
-            </li>
-          {:else}
-            <li class="text-hint">Waiting for events…</li>
-          {/each}
-        </ul>
-      </section>
-    </aside>
+  <main class="min-h-0 flex-1">
+    {#if fleet.tab === 'fleet'}
+      <FleetPage {fleet} />
+    {:else if fleet.tab === 'vehicle'}
+      <VehiclePage {fleet} />
+    {:else}
+      <AlertsPage {fleet} />
+    {/if}
   </main>
 </div>
+
+<dialog bind:this={about} class="m-auto max-w-lg rounded-lg p-0" style="border:1px solid var(--fp-soft-line)">
+  <div class="panel-head"><h2>About FleetPulse</h2></div>
+  <div class="space-y-2 p-4 text-sm text-text-2">
+    <p>Driver-behaviour and vehicle telemetry for a small fleet: an on-board module (IMU, GPS), a bus adapter (OBD-II / J1939) and the driver's phone as the gateway, with LTE when the phone is gone.</p>
+    <p><b class="text-text">Fleet</b> — the map, vehicles and open alerts. <b class="text-text">Vehicle</b> — the live acceleration chart, location, vehicle bus data, predictions and events. <b class="text-text">Alerts &amp; Analytics</b> — every open alert with what it means and what to do, predictions for the whole fleet, live events.</p>
+    <p>One real module and nine simulated vehicles (SIM) driving London streets.</p>
+    <form method="dialog" class="pt-2 text-right"><button class="btn primary">Close</button></form>
+  </div>
+</dialog>

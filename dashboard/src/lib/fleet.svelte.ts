@@ -1,6 +1,8 @@
 import { dashboard } from './gen/config';
 import { insertSummary, status, trimWindow, type Status } from './fleet';
-import type { Alert, FleetEvent, Summary, Vehicle, WsMessage } from './types';
+import type { Alert, AppRelease, FleetEvent, Insight, Summary, Vehicle, WsMessage } from './types';
+
+export type Tab = 'fleet' | 'vehicle' | 'alerts';
 
 /**
  * Live state of the fleet: vehicles from the REST API, then summaries and
@@ -18,6 +20,9 @@ export class Fleet {
   alerts = $state<Alert[]>([]); // open alerts, newest first
   toasts = $state<Alert[]>([]);
   now = $state(Date.now());
+  tab = $state<Tab>('fleet');
+  insights = $state<Insight[]>([]);
+  release = $state<AppRelease | null>(null);
 
   #ws: WebSocket | null = null;
   #timer: ReturnType<typeof setInterval> | null = null;
@@ -41,6 +46,8 @@ export class Fleet {
   async start(): Promise<void> {
     await this.loadVehicles();
     await this.loadAlerts();
+    void this.loadInsights();
+    void this.loadRelease();
     this.#connect();
     this.#timer = setInterval(() => (this.now = Date.now()), 1000);
   }
@@ -66,6 +73,26 @@ export class Fleet {
   async loadAlerts(): Promise<void> {
     const r = await fetch(`${dashboard.api.alerts_path}?open=1`);
     if (r.ok) this.alerts = ((await r.json()) as { alerts: Alert[] }).alerts;
+  }
+
+  async loadInsights(): Promise<void> {
+    const r = await fetch(dashboard.api.insights_path);
+    if (r.ok) this.insights = ((await r.json()) as { insights: Insight[] }).insights;
+  }
+
+  async loadRelease(): Promise<void> {
+    const r = await fetch(dashboard.api.app_version_path);
+    this.release = r.ok ? ((await r.json()) as AppRelease) : null;
+  }
+
+  insightsOf(id: string): Insight[] {
+    return this.insights.filter((i) => i.vehicle_id === id);
+  }
+
+  /** Select a vehicle and show its page. */
+  open(id: string): void {
+    void this.select(id);
+    this.tab = 'vehicle';
   }
 
   /** Acknowledge (admin); returns an error text or null. */
@@ -125,6 +152,11 @@ export class Fleet {
     }
     if (m.type === 'alert_update') {
       if (m.data.acked_at) this.alerts = this.alerts.filter((a) => a.id !== m.data.id);
+      return;
+    }
+    if (m.type === 'insight') {
+      const i = m.data;
+      this.insights = [i, ...this.insights.filter((x) => !(x.vehicle_id === i.vehicle_id && x.kind === i.kind))];
       return;
     }
     if (m.type === 'summary') {

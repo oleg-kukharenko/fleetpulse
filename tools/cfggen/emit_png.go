@@ -17,7 +17,7 @@ import (
 // markBox is the coordinate box of the mark polygons in brand.yaml.
 const markBox = 128.0
 
-// emitMarkPNG rasterises the brand mark (logo.mark_* polygons of brand.yaml)
+// emitMarkPNG rasterises the brand mark (logo.mark_disc_r, mark_sail_back and mark_sail of brand.yaml)
 // into a square PNG — launcher icons and other raster uses, from the same
 // source as the SVGs. Options: size_px, padding_pct (mark inset), background
 // ("#RRGGBB" or "none"), corner_pct (rounded background, % of the size).
@@ -54,26 +54,42 @@ func emitMarkPNG(_ string, out output, sources []*config.Document) ([]byte, erro
 	}
 	inset := float64(size) * float64(pad) / 100
 	k := (float64(size) - 2*inset) / markBox
-	for _, part := range []struct{ poly, colour string }{
-		{"mark_band", "band_light"}, {"mark_upper_arm", "band_light"}, {"mark_lower_arm", "band_dark"},
-	} {
-		pts, ok := logo[part.poly].([]any)
-		if !ok || len(pts) < 6 || len(pts)%2 != 0 {
-			return nil, fmt.Errorf("mark_png: brand.logo.%s is not a polygon", part.poly)
+	place := func(x, y any) (float32, float32) {
+		return float32(inset + toF(x)*k), float32(inset + toF(y)*k)
+	}
+	// the disc
+	disc, err := hexColor(fmt.Sprint(logo["disc"]))
+	if err != nil {
+		return nil, err
+	}
+	r := vector.NewRasterizer(size, size)
+	cx, cy := place(markBox/2, markBox/2)
+	rad := float32(toF(logo["mark_disc_r"]) * k)
+	const kappa = 0.5522847498 // a circle from four cubic quarter arcs
+	r.MoveTo(cx+rad, cy)
+	r.CubeTo(cx+rad, cy+rad*kappa, cx+rad*kappa, cy+rad, cx, cy+rad)
+	r.CubeTo(cx-rad*kappa, cy+rad, cx-rad, cy+rad*kappa, cx-rad, cy)
+	r.CubeTo(cx-rad, cy-rad*kappa, cx-rad*kappa, cy-rad, cx, cy-rad)
+	r.CubeTo(cx+rad*kappa, cy-rad, cx+rad, cy-rad*kappa, cx+rad, cy)
+	r.ClosePath()
+	fill(img, r, disc)
+	// the sails, back then front: start point, then cubic segments
+	for _, part := range []struct{ path, colour string }{{"mark_sail_back", "sail_back"}, {"mark_sail", "sail"}} {
+		pts, ok := logo[part.path].([]any)
+		if !ok || len(pts) < 8 || (len(pts)-2)%6 != 0 {
+			return nil, fmt.Errorf("mark_png: brand.logo.%s is not a cubic path", part.path)
 		}
 		col, err := hexColor(fmt.Sprint(logo[part.colour]))
 		if err != nil {
 			return nil, err
 		}
 		r := vector.NewRasterizer(size, size)
-		for i := 0; i < len(pts); i += 2 {
-			x := float32(inset + toF(pts[i])*k)
-			y := float32(inset + toF(pts[i+1])*k)
-			if i == 0 {
-				r.MoveTo(x, y)
-			} else {
-				r.LineTo(x, y)
-			}
+		r.MoveTo(place(pts[0], pts[1]))
+		for i := 2; i < len(pts); i += 6 {
+			x1, y1 := place(pts[i], pts[i+1])
+			x2, y2 := place(pts[i+2], pts[i+3])
+			x3, y3 := place(pts[i+4], pts[i+5])
+			r.CubeTo(x1, y1, x2, y2, x3, y3)
 		}
 		r.ClosePath()
 		fill(img, r, col)

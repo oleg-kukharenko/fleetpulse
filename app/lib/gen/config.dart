@@ -196,13 +196,14 @@ class BrandColors {
 
 class BrandLogo {
   const BrandLogo._();
-  final String bandLight = "#8FB8DE";
-  final String bandDark = "#2E74B5";
+  final String disc = "#DEEAF6";
+  final String sail = "#2E74B5";
+  final String sailBack = "#8FB8DE";
   final String wordmarkFleet = "#5F646C";
   final String wordmarkPulse = "#2E74B5";
-  final List<double> markBand = const [8.0, 104.9, 60.4, 14.2, 75.9, 23.1, 23.5, 113.8];
-  final List<double> markUpperArm = const [45.2, 88.3, 82.6, 23.5, 98.1, 32.5, 76.3, 70.4];
-  final List<double> markLowerArm = const [45.2, 88.3, 76.3, 70.4, 120.0, 70.4, 120.0, 88.3];
+  final int markDiscR = 64;
+  final List<double> markSailBack = const [35.75, 32.99, 35.47, 33.2, 34.68, 35.69, 33.98, 38.61, 28.97, 59.38, 37.11, 73.65, 58.28, 81.25, 66.01, 84.03, 66.43, 83.7, 63.95, 76.69, 58.33, 60.81, 48.54, 44.56, 39.22, 35.48, 37.39, 33.71, 36.13, 32.78, 35.75, 32.99];
+  final List<double> markSail = const [60.12, 32.04, 59.76, 32.31, 58.74, 35.5, 57.84, 39.24, 51.42, 65.87, 61.86, 84.17, 89.0, 93.91, 98.91, 97.48, 99.45, 97.05, 96.27, 88.06, 89.06, 67.71, 76.51, 46.87, 64.56, 35.23, 62.22, 32.96, 60.6, 31.77, 60.12, 32.04];
 }
 
 class BrandState {
@@ -262,6 +263,9 @@ class DashboardApi {
   final String vehiclesPath = "/api/v1/vehicles";
   final String wsPath = "/api/v1/ws";
   final String alertsPath = "/api/v1/alerts";
+  final String insightsPath = "/api/v1/insights";
+  final String appVersionPath = "/api/v1/app/version";
+  final String appApkPath = "/api/v1/app/apk";
   final int wsReconnectMs = 2000;
 }
 
@@ -321,6 +325,7 @@ class Device {
   final DeviceLed led = const DeviceLed._();
   final DeviceIdentity identity = const DeviceIdentity._();
   final DeviceAdapter adapter = const DeviceAdapter._();
+  final DeviceLte lte = const DeviceLte._();
 }
 
 class DeviceGpio {
@@ -336,6 +341,10 @@ class DeviceGpio {
   final int buttonCal = 6;
   final int adcBattery = 1;
   final int statusLed = 48;
+  final int lteUartTx = 11;
+  final int lteUartRx = 12;
+  final int lteCtlA = 13;
+  final int lteCtlB = 14;
   final bool inputsActiveLow = true;
 }
 
@@ -348,6 +357,7 @@ class DeviceTasks {
   final DeviceTasksIo io = const DeviceTasksIo._();
   final DeviceTasksSummary summary = const DeviceTasksSummary._();
   final DeviceTasksBleTx bleTx = const DeviceTasksBleTx._();
+  final DeviceTasksLte lte = const DeviceTasksLte._();
 }
 
 class DeviceTasksImu {
@@ -400,6 +410,13 @@ class DeviceTasksBleTx {
   final int stackBytes = 4096;
 }
 
+class DeviceTasksLte {
+  const DeviceTasksLte._();
+  final int core = 0;
+  final int priority = 5;
+  final int stackBytes = 6144;
+}
+
 class DeviceI2c {
   const DeviceI2c._();
   final int port = 0;
@@ -441,14 +458,14 @@ class DeviceGps {
 
 class DeviceGpsDemoTrack {
   const DeviceGpsDemoTrack._();
-  final int radiusM = 300;
   final int speedPeriodMs = 60000;
   final int satellites = 9;
   final double hdop = 0.9;
   final int speedMinMps = 8;
   final int speedMaxMps = 14;
-  final double centerLat = 51.5072;
-  final double centerLon = -0.1276;
+  final int cornerSpeedMps = 4;
+  final int cornerTurnDeg = 35;
+  final int cornerLookaheadM = 30;
 }
 
 class DeviceCalibration {
@@ -575,4 +592,24 @@ class DeviceAdapter {
   final int scanDurationMs = 10000;
   final int retryMs = 15000;
   final int minRssiDbm = -85;
+}
+
+class DeviceLte {
+  const DeviceLte._();
+  final bool enabled = true;
+  final int uartNum = 2;
+  final int baud = 115200;
+  final int pwrkeyPulseMs = 1000;
+  final int bootWaitMs = 20000;
+  final int atTimeoutMs = 1000;
+  final int probeAttempts = 3;
+  final int statusPeriodMs = 60000;
+  final String apn = "internet";
+  final String apiBaseUrl = "https://fleet.starflow.team";
+  final int fallbackAfterMs = 60000;
+  final int uploadPeriodMs = 10000;
+  final int batchMaxRecords = 40;
+  final int httpTimeoutMs = 15000;
+  final String ntpServer = "pool.ntp.org";
+  final int timeSyncTimeoutMs = 15000;
 }

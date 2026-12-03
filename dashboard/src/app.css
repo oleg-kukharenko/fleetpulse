@@ -18,3 +18,47 @@
 
 html, body { height: 100%; margin: 0; }
 body { font-family: var(--fp-font); color: var(--fp-text); background: var(--fp-bg); }
+
+/* The Fidus look (owner's SENSOR project): panels with a pale title bar,
+   pills, outline buttons, a segmented page switch. Colours: brand tokens only. */
+:root {
+  --fp-soft-line: color-mix(in srgb, var(--fp-line) 45%, var(--fp-bg));
+  --fp-head: color-mix(in srgb, var(--fp-pale) 45%, var(--fp-bg));
+  --fp-shadow: color-mix(in srgb, var(--fp-text) 10%, transparent);
+}
+.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid var(--fp-soft-line);
+  border-radius: 8px; background: var(--fp-bg); overflow: hidden; }
+.panel-head { display: flex; align-items: baseline; gap: .75rem; padding: .55rem 1rem; background: var(--fp-head);
+  border-bottom: 1px solid var(--fp-soft-line); }
+.panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--fp-primary); white-space: nowrap; }
+.panel-head .hint { font-size: 12.5px; color: var(--fp-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-body { flex: 1; min-height: 0; overflow: auto; padding: .75rem 1rem; }
+.panel-body.flush { padding: 0; overflow: hidden; }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .65rem; border-radius: 999px;
+  background: var(--fp-pale); color: var(--fp-primary); font-size: 12.5px; white-space: nowrap; }
+.pill.alarm { background: color-mix(in srgb, var(--fp-alarm) 14%, var(--fp-bg)); color: var(--fp-alarm); }
+.pill.muted { background: var(--fp-tile); color: var(--fp-text-2); }
+.btn { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--fp-soft-line); border-radius: 6px;
+  padding: .3rem .8rem; color: var(--fp-text); background: var(--fp-bg); font-size: 14px; white-space: nowrap; }
+.btn:hover { background: var(--fp-pale); }
+.btn.primary { color: var(--fp-primary); border-color: var(--fp-primary); }
+.btn.danger { color: var(--fp-alarm); border-color: color-mix(in srgb, var(--fp-alarm) 45%, var(--fp-bg)); }
+.btn.round { width: 2.1rem; height: 2.1rem; padding: 0; justify-content: center; border-radius: 999px;
+  color: var(--fp-primary); border-color: var(--fp-primary); font-style: italic; font-weight: 700; }
+.seg { display: inline-flex; background: var(--fp-tile); border: 1px solid var(--fp-soft-line); border-radius: 8px; padding: 3px; }
+.seg button { padding: .35rem .95rem; border-radius: 6px; font-weight: 600; color: var(--fp-text-2); font-size: 14.5px; }
+.seg button.on { background: var(--fp-bg); color: var(--fp-primary); box-shadow: 0 1px 2px var(--fp-shadow); }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: auto; }
+table.tbl th { text-align: left; font-weight: 600; color: var(--fp-text-2); font-size: 13px; padding: .4rem .5rem;
+  box-shadow: inset 0 -1px 0 var(--fp-soft-line); position: sticky; top: 0; background: var(--fp-bg); z-index: 1; }
+table.tbl td { padding: .38rem .5rem; border-bottom: 1px solid color-mix(in srgb, var(--fp-line) 25%, var(--fp-bg)); vertical-align: middle; }
+table.tbl.tbl-fixed { table-layout: fixed; }
+table.tbl tr.sel td { background: var(--fp-head); }
+table.tbl tr.click { cursor: pointer; }
+table.tbl tr.click:hover td { background: var(--fp-head); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.clock { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; color: var(--fp-primary); font-weight: 700; font-size: 20px; letter-spacing: .5px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem 1rem; }
+.kv .k { font-size: 12.5px; color: var(--fp-hint); }
+.kv .v { font-size: 20px; font-weight: 700; color: var(--fp-text); }
+.kv .v small { font-size: 13px; font-weight: 500; color: var(--fp-text-2); }
