@@ -103,7 +103,7 @@ app:
   dir: app
   flutter_version: 3.50.1                  # = the mounted SDK (shared with CANLOG, same version)
   adb: ~/android-sdk/platform-tools/adb    # the SDK's adb: the distribution's one fails wireless debugging
-  apk: app/build/app/outputs/flutter-apk/app-debug.apk
+  apk: app/build/app/outputs/flutter-apk/app-release.apk  # release build, signed with the shared debug key (self-update needs one key)
   dev_api_url: http://localhost:8080       # on the phone; `adb reverse` forwards it to the local stack
 
 stack:                                     # tools/stack.sh: deploy/docker-compose.yml

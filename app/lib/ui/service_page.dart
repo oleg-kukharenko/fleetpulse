@@ -31,6 +31,11 @@ class _ServicePageState extends State<ServicePage> {
     }
   }
 
+  Future<void> _checkUpdate() async {
+    final status = await widget.session.checkForUpdate();
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status)));
+  }
+
   Future<void> _update() async {
     final err = await widget.session.installUpdate();
     if (err != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
@@ -75,7 +80,7 @@ class _ServicePageState extends State<ServicePage> {
                   else if (r != null)
                     FilledButton(onPressed: _update, child: const Text('Update'))
                   else
-                    OutlinedButton(onPressed: s.checkForUpdate, child: const Text('Check')),
+                    OutlinedButton(onPressed: _checkUpdate, child: const Text('Check')),
                 ],
               ),
             ],

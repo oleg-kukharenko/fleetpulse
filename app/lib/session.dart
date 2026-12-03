@@ -140,9 +140,12 @@ class Session extends ChangeNotifier {
 
   // ---- self-update --------------------------------------------------------
 
-  Future<void> checkForUpdate() async {
-    release = await updates.check(apiUrl);
+  /// Asks the server for a newer build; returns what the check found.
+  Future<String> checkForUpdate() async {
+    final (r, status) = await updates.check(apiUrl);
+    release = r;
     notifyListeners();
+    return status;
   }
 
   /// Download, verify, open the installer. Returns an error text or null.

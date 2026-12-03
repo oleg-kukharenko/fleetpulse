@@ -45,16 +45,20 @@ class UpdateService {
 
   static Future<int> currentBuild() async => int.tryParse((await PackageInfo.fromPlatform()).buildNumber) ?? 0;
 
-  /// The release, if newer than this app; null otherwise or on any failure.
-  Future<AppRelease?> check(String baseUrl) async {
-    if (baseUrl.isEmpty) return null;
+  /// The release if newer than this app (else null), and what the check found
+  /// in words for the driver: up to date, no release yet, server unreachable.
+  Future<(AppRelease?, String)> check(String baseUrl) async {
+    if (baseUrl.isEmpty) return (null, 'No server set');
     try {
       final r = await client.get(Uri.parse(baseUrl + gateway.api.appVersionPath));
-      if (r.statusCode != 200) return null;
+      if (r.statusCode == 404) return (null, 'No app release on the server yet');
+      if (r.statusCode != 200) return (null, 'Update check failed: HTTP ${r.statusCode}');
       final release = AppRelease.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
-      return release.build > await currentBuild() ? release : null;
-    } on Exception {
-      return null;
+      final mine = await currentBuild();
+      if (release.build > mine) return (release, 'Update ${release.version} (build ${release.build}) available');
+      return (null, 'Up to date: build $mine is the latest');
+    } on Exception catch (e) {
+      return (null, 'Server unreachable: $e');
     }
   }
 
