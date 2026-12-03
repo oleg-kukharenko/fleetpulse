@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import AlertsPage from '#lib/AlertsPage.svelte';
+  import DriversPage from '#lib/DriversPage.svelte';
   import FleetPage from '#lib/FleetPage.svelte';
   import { Fleet, type Tab } from '#lib/fleet.svelte.ts';
   import { dashboard } from '#lib/gen/config.ts';
@@ -11,7 +12,7 @@
   onMount(() => void fleet.start());
   onDestroy(() => fleet.stop());
 
-  const TABS: [Tab, string][] = [['fleet', 'Fleet'], ['vehicle', 'Vehicle'], ['alerts', 'Alerts & Analytics']];
+  const TABS: [Tab, string][] = [['fleet', 'Fleet'], ['vehicle', 'Vehicle'], ['drivers', 'Drivers'], ['alerts', 'Alerts & Analytics']];
   const statuses = $derived(fleet.list.map((v) => fleet.statusOf(v.id)));
   const online = $derived(statuses.filter((s) => s !== 'offline').length);
   const inTrip = $derived(statuses.filter((s) => s === 'trip' || s === 'alarm').length);
@@ -58,6 +59,8 @@
       <FleetPage {fleet} />
     {:else if fleet.tab === 'vehicle'}
       <VehiclePage {fleet} />
+    {:else if fleet.tab === 'drivers'}
+      <DriversPage {fleet} />
     {:else}
       <AlertsPage {fleet} />
     {/if}

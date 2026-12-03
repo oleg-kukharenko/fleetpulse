@@ -1,8 +1,8 @@
 import { dashboard } from './gen/config';
 import { insertSummary, link, status, trimWindow, type Link, type Status } from './fleet';
-import type { Alert, AppRelease, FleetEvent, Insight, Summary, Vehicle, WsMessage } from './types';
+import type { Alert, AppRelease, Driver, DriverBoard, FleetEvent, Insight, Summary, Vehicle, WsMessage } from './types';
 
-export type Tab = 'fleet' | 'vehicle' | 'alerts';
+export type Tab = 'fleet' | 'vehicle' | 'drivers' | 'alerts';
 
 /**
  * Live state of the fleet: vehicles from the REST API, then summaries and
@@ -23,9 +23,12 @@ export class Fleet {
   tab = $state<Tab>('fleet');
   insights = $state<Insight[]>([]);
   release = $state<AppRelease | null>(null);
+  board = $state<DriverBoard | null>(null);
+  selectedDriver = $state<string | null>(null);
 
   #ws: WebSocket | null = null;
   #timer: ReturnType<typeof setInterval> | null = null;
+  #driversTimer: ReturnType<typeof setInterval> | null = null;
 
   list = $derived(
     Object.values(this.vehicles).sort(
@@ -52,12 +55,15 @@ export class Fleet {
     await this.loadAlerts();
     void this.loadInsights();
     void this.loadRelease();
+    void this.loadDrivers();
+    this.#driversTimer = setInterval(() => void this.loadDrivers(), dashboard.api.drivers_poll_ms);
     this.#connect();
     this.#timer = setInterval(() => (this.now = Date.now()), 1000);
   }
 
   stop(): void {
     if (this.#timer) clearInterval(this.#timer);
+    if (this.#driversTimer) clearInterval(this.#driversTimer);
     this.#ws?.close();
   }
 
@@ -87,6 +93,26 @@ export class Fleet {
   async loadRelease(): Promise<void> {
     const r = await fetch(dashboard.api.app_version_path);
     this.release = r.ok ? ((await r.json()) as AppRelease) : null;
+  }
+
+  async loadDrivers(): Promise<void> {
+    const r = await fetch(dashboard.api.drivers_path);
+    if (r.ok) this.board = (await r.json()) as DriverBoard;
+  }
+
+  driver(id: string | undefined): Driver | undefined {
+    return id ? this.board?.drivers.find((d) => d.id === id) : undefined;
+  }
+
+  /** Who drives the vehicle: the latest summary's driver (live), else the list's. */
+  driverOf(vehicleId: string): Driver | undefined {
+    return this.driver(this.last[vehicleId]?.driver_id ?? this.vehicles[vehicleId]?.driver_id);
+  }
+
+  /** Show a driver's card. */
+  openDriver(id: string): void {
+    this.selectedDriver = id;
+    this.tab = 'drivers';
   }
 
   insightsOf(id: string): Insight[] {
@@ -188,5 +214,6 @@ function seed(v: Vehicle): Summary {
     speed_mps: v.position?.speed_mps ?? 0, heading_deg: 0, gps_simulated: v.position?.simulated ?? false,
     a_long_min: 0, a_long_max: 0, a_long_mean: 0, a_lat_min: 0, a_lat_max: 0, a_lat_mean: 0, a_peak: 0,
     trip_state: v.trip_state ?? 'IDLE', ignition: false, calibrated: false, demo_mode: false, link: v.link,
+    driver_id: v.driver_id,
   };
 }

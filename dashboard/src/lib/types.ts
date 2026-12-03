@@ -20,6 +20,7 @@ export interface Summary {
   demo_mode: boolean;
   bus?: Bus;
   link?: 'phone' | 'lte'; // the channel of the batch: the driver's phone or the module's modem
+  driver_id?: string;
 }
 
 /** Vehicle bus data from the bus adapter (J1939); only the values the bus reported. */
@@ -58,6 +59,8 @@ export interface Vehicle {
   trip_state?: string;
   demo_mode?: boolean;
   link?: 'phone' | 'lte'; // the channel of the last upload
+  driver_id?: string; // driver of the latest summary
+  driver_name?: string;
   position?: { lat: number; lon: number; speed_mps?: number; simulated: boolean };
   vin?: string;
   bus?: Bus;
@@ -103,4 +106,35 @@ export interface AppRelease {
   version: string;
   build: number;
   file: string;
+}
+
+/** A driver: the card and the leaderboard row (GET /api/v1/drivers). */
+export interface Driver {
+  id: string;
+  name: string;
+  phone?: string;
+  is_simulated: boolean;
+  licensed_since?: number;
+  experience_years?: number;
+  hired_on?: string;
+  has_photo: boolean;
+  hours: number; // in a trip, over the period
+  km: number;
+  events: Record<string, number>;
+  penalty: number;
+  score: number;
+  low_data: boolean;
+  shift: { hours: number; km: number };
+  total_km: number;
+  incidents: { total: number; on_record: number; detected: number };
+  vehicle_id?: string; // driving now
+  last_seen_at?: string;
+}
+
+export interface DriverBoard {
+  period_days: number;
+  shift_hours: number;
+  formula: string;
+  weights: Record<string, number>;
+  drivers: Driver[];
 }

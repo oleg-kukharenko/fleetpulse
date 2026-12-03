@@ -7,6 +7,9 @@ api:
   insights_path: /api/v1/insights     # predictions per vehicle (Alerts & Analytics, Vehicle)
   app_version_path: /api/v1/app/version  # the driver app's latest release (header download button)
   app_apk_path: /api/v1/app/apk        # + /<file> of version.json
+  drivers_path: /api/v1/drivers        # leaderboard and driver cards
+  driver_photo_path: /api/v1/drivers/{id}/photo
+  drivers_poll_ms: 15000               # the board is computed on request: refresh this often
   ws_reconnect_ms: 2000
 
 map:
