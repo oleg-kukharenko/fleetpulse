@@ -1,6 +1,6 @@
 # FleetPulse enclosures for 3D printing (v3)
 
-This folder has 3D-printable enclosures for the logger module and the OBD-II / J1939 bus adapter. The adapter comes in two mounting variants. The sources are parametric OpenSCAD (2021+) and the STL files are ready to print.
+This folder has 3D-printable enclosures for the logger module and the OBD-II / J1939 bus adapter. The adapter comes in two mounting variants. The sources are parametric OpenSCAD (2021+). Ready-to-print STL files are attached to the [GitHub release](https://github.com/oleg-kukharenko/fleetpulse/releases) (`fleetpulse-enclosures-stl.zip`), or can be rebuilt from the sources.
 
 ![FleetPulse in-vehicle hardware](../../docs/description/img/hardware_annotated.jpg)
 
@@ -10,9 +10,9 @@ This folder has 3D-printable enclosures for the logger module and the OBD-II / J
 | `fp_obd_adapter_enclosure.scad` | Bus adapter: variant A (plug underneath) and variant B (on a cable: module + plug housing) |
 | `fp_common.scad` | Shared helpers: rounded boxes, fillets, bosses, cable glands |
 | `fp_parts.scad` | Detailed models of the bought-in parts, used only for the renders. See the list below. |
-| `stl/logger_*.stl` | Logger, 132 × 62 × 31 mm (132 × 88 with the mounting tabs) |
-| `stl/obd_direct_*.stl` | Adapter A, 102 × 51 × 26 mm; the plug sticks out 18 mm below |
-| `stl/obd_cable_module_*.stl`, `stl/obd_plug_shell_*.stl` | Adapter B: module 85 × 50 × 26 mm + plug housing 32 × 51 × 27 mm |
+| `logger_*.stl` (release) | Logger, 132 × 62 × 31 mm (132 × 88 with the mounting tabs) |
+| `obd_direct_*.stl` (release) | Adapter A, 102 × 51 × 26 mm; the plug sticks out 18 mm below |
+| `obd_cable_module_*.stl`, `obd_plug_shell_*.stl` (release) | Adapter B: module 85 × 50 × 26 mm + plug housing 32 × 51 × 27 mm |
 | `previews/` | OpenSCAD sketch views |
 | `renders/` | Blender Cycles scene (`scene.py`), label overlay (`annotate.py`) and logo (`logo.py`) for the renders in [docs/description/img](../../docs/description/img) |
 

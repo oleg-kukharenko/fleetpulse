@@ -103,8 +103,8 @@ usb_z    = devkit_z + 1.6 + 1.6;
 lid_boss_pos = [[cl + car[0] + gap/2, 1.5], [cl + car[0] + gap/2, IY - 1.5]];
 sma_y    = [for (dy = [-sma_pitch/2, sma_pitch/2]) lte_o[1] + lte[1]/2 + dy];   // [GPS, LTE]
 
-led_pos = [lte_o[0] + 8, 8];
-btn_pos = [lte_o[0] + 22, 8];
+led_pos = [lte_o[0] + 8, 16];
+btn_pos = [lte_o[0] + 22, 16];
 dip_pos = [car_o[0] + 22, car_o[1] + car[1] - 6];
 
 echo(str("Logger enclosure outer: ", OX, " x ", OY, " x ", OZ + lid_t, " mm (without tabs)"));
@@ -204,7 +204,7 @@ module lid() {
             translate([wall, wall, 0]) {
                 translate([led_pos[0], led_pos[1], -4]) cylinder(d=led_d + 3, h=4 + eps);
                 translate([btn_pos[0], btn_pos[1], -1.5]) cylinder(d=btn_d + 5, h=1.5 + eps);   // stiffening ring
-                if (lte_pins) for (p = [[lte_o[0] + 8, lte_o[1] + 8], [lte_o[0] + 8, lte_o[1] + lte[1] - 8]])
+                if (lte_pins) for (p = [[lte_o[0] + 12, lte_o[1] + 8], [lte_o[0] + 12, lte_o[1] + lte[1] - 8]])
                     translate([p[0], p[1], -(IZ - lte_floor - lte_t - 0.3)]) cylinder(d=4, h=IZ - lte_floor - lte_t - 0.3 + eps);
             }
         }
@@ -224,11 +224,11 @@ module lid() {
             translate([car_o[0] + car[0]/2, car_o[1] + car[1]/2 - 4, lid_t - 0.5])
                 linear_extrude(1) text(label, size=7, halign="center", valign="center", font="Liberation Sans:style=Bold");
             translate([dip_pos[0] + dip_win[0]/2 + 3.5, dip_pos[1], lid_t - 0.5])
-                linear_extrude(1) text("IGN DEMO", size=2.6, valign="center", font="Liberation Sans:style=Bold");
-            translate([btn_pos[0], btn_pos[1] + btn_d/2 + 4, lid_t - 0.5])
-                linear_extrude(1) text("PWR/CAL", size=2.0, halign="center", valign="bottom", font="Liberation Sans:style=Bold");
-            translate([led_pos[0], led_pos[1] + led_d/2 + 4, lid_t - 0.5])
-                linear_extrude(1) text("STATUS", size=2.0, halign="center", valign="bottom", font="Liberation Sans:style=Bold");
+                linear_extrude(1) text("IGN DEMO", size=4.0, valign="center", font="Liberation Sans:style=Bold");
+            translate([btn_pos[0] - 2, btn_pos[1] - 6, lid_t - 0.5])
+                linear_extrude(1) text("PWR/CAL", size=3.2, halign="left", valign="top", font="Liberation Sans:style=Bold");
+            translate([led_pos[0] + 2, led_pos[1] - 6, lid_t - 0.5])
+                linear_extrude(1) text("STATUS", size=3.2, halign="right", valign="top", font="Liberation Sans:style=Bold");
         }
     }
 }
@@ -279,7 +279,7 @@ module r_rubber() {
     r_pwr("rubber");
     // 12 V lead from the GX12 plug down to the table and away
     pq = [SX + 30, wall + pwr_pos[0], floor_t + pwr_pos[1]];
-    tube(concat(bez(pq, pq + [16, 0, 0], [SX + 40, -25, 1.6], 16), [[SX + 44, -90, 1.6]]), 3.2);
+    tube(concat(bez(pq, [SX + 60, pq[1], 1.6], [SX + 75, -40, 1.6], 20), bez([SX + 75, -40, 1.6], [SX + 85, -90, 1.6], [SX + 150, -300, 1.6], 16), [[SX + 300, -700, 1.6]]), 3.2);
     at_wall_x(sma_y[1], sma_z) translate([0, 0, 3.4]) rotate([0, 0, 90]) lte_antenna("rubber");
     at_wall_x(sma_y[0], sma_z) translate([0, 0, 3.4]) sma_cable_plug("rubber");
     // RG174 lead from the plug boot down to the table, to an active GPS patch
@@ -291,7 +291,7 @@ module r_rubber() {
     }
     // USB-C overmold + cable
     translate([0, usb_y, usb_wz]) rotate([0, -90, 0]) usbc_plug("overmold");
-    tube(concat(bez([-27.5, usb_y, usb_wz], [-52, usb_y, usb_wz], [-58, usb_y + 30, 1.8], 18), [[-62, usb_y + 90, 1.8]]), 3.6);
+    tube(concat(bez([-27.5, usb_y, usb_wz], [-75, usb_y, 1.8], [-85, usb_y + 50, 1.8], 20), bez([-85, usb_y + 50, 1.8], [-95, usb_y + 100, 1.8], [-150, usb_y + 320, 1.8], 16), [[-260, usb_y + 700, 1.8]]), 3.6);
 }
 module r_chrome() {
     r_pwr("metal");

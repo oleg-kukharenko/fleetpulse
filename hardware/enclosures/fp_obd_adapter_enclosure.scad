@@ -196,7 +196,7 @@ module direct_lid() difference() {
         translate([dA_car_o[0] + car[0]/2 - 6, dA_IY/2, lid_t - 0.5]) linear_extrude(1)
             text(label, size=5, halign="center", valign="center", font="Liberation Sans:style=Bold");
         translate([dA_led[0], dA_led[1] - led_pipe_d/2 - 2.5, lid_t - 0.5]) linear_extrude(1)
-            text("BUS", size=2.4, halign="center", valign="top", font="Liberation Sans:style=Bold");
+            text("BUS", size=3.4, halign="center", valign="top", font="Liberation Sans:style=Bold");
         // plug position mark on the lid
         translate([dA_px, dA_py, lid_t - 0.4]) linear_extrude(1) difference() {
             offset(delta=0.6) rotate(90) trap2(plug_wt * 0.5, plug_wb * 0.5, plug_h * 0.5);
@@ -269,7 +269,7 @@ module cable_module_lid() difference() {
         translate([cB_car_o[0] + car[0]/2 - 6, cB_IY/2, lid_t - 0.5]) linear_extrude(1)
             text(label, size=4.6, halign="center", valign="center", font="Liberation Sans:style=Bold");
         translate([cB_led[0], cB_led[1] - led_pipe_d/2 - 2.5, lid_t - 0.5]) linear_extrude(1)
-            text("BUS", size=2.4, halign="center", valign="top", font="Liberation Sans:style=Bold");
+            text("BUS", size=3.4, halign="center", valign="top", font="Liberation Sans:style=Bold");
     }
 }
 

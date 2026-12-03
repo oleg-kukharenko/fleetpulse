@@ -545,7 +545,7 @@ tests, app, dashboard, HIL.
 | Firmware: host tests on a PC | 8 suites, 55 tests: NMEA parsing, the event detector, trips, the ring buffer, Protobuf, J1939 requests, J1939/DM1 decoding, OBD-II | all pass; built with AddressSanitizer and UBSan — no memory errors or undefined behaviour |
 | Firmware: build | Both firmwares (module and bus adapter) build with ESP-IDF 5.5 | bus adapter — 1.07 MB, 29 % partition headroom |
 | Data contract | Protobuf golden vectors: the C and Go encoders produce the same bytes | match |
-| Server: unit tests | 35 tests in 9 Go packages: ingest and the phone-link state, forecasts, the live hub, the simulator, drivers, app releases, configuration, the code generator, golden vectors | all pass; `go vet` and golangci-lint clean |
+| Server: unit tests | 37 tests in 10 Go packages: ingest and the phone-link state, forecasts, the live hub, the simulator, drivers, the fleet registry (ISO 3779 VINs), app releases, configuration, the code generator, golden vectors | all pass; `go vet` and golangci-lint clean |
 | Server: integration tests | 11 tests on a real TimescaleDB in a container: ingest without duplicates, bus data, the alert lifecycle (deduplication, acknowledgement, expiry), drivers (sign-in, leaderboard), a simulator run | all pass |
 | App | 8 Flutter tests (offline queue, clock anchoring, uploader), static analysis, APK build | all pass |
 | Dashboard | Svelte/TypeScript type checking, 5 unit tests (vitest), build | all pass |

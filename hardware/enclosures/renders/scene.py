@@ -48,7 +48,7 @@ M = {
     "ptfe":   mat("ptfe", (0.9, 0.9, 0.88), 0.45),
     "red":    mat("button_red", (0.55, 0.015, 0.01), 0.28, coat=0.6),
     "ledg":   mat("led_green", (0.2, 1.0, 0.3), 0.1, emit=(0.15, 1.0, 0.25), strength=8.0),
-    "ledb":   mat("led_blue", (0.2, 0.5, 1.0), 0.1, emit=(0.1, 0.45, 1.0), strength=3.5),
+    "ledb":   mat("led_blue", (0.2, 0.5, 1.0), 0.1, emit=(0.1, 0.45, 1.0), strength=0.9),
     "floor":  mat("floor", (0.42, 0.43, 0.45), 0.5),
 }
 
@@ -87,10 +87,10 @@ if VIEW in ("hero", "under"):
     else:                # upside down: plug up
         ad.location = (0, 0, 0.0263); ad.rotation_euler = (math.radians(180), 0, math.radians(-25))
     for n, m in DIRECT: imp(R + f"A_{n}.stl", M[m], ad)
-    glow(mm(AM["A"]["dA_led"], 2), (0.15, 0.45, 1.0), 0.04, ad)
+    glow(mm(AM["A"]["dA_led"], 2), (0.15, 0.45, 1.0), 0.01, ad)
 if VIEW == "cable":
     for n, m in CABLE: imp(R + f"A_{n}.stl", M[m])
-    glow(mm(AM["A"]["cB_led"], 2), (0.15, 0.45, 1.0), 0.04)
+    glow(mm(AM["A"]["cB_led"], 2), (0.15, 0.45, 1.0), 0.01)
 
 # ---------------- floor, world, lights ----------------
 bpy.ops.mesh.primitive_plane_add(size=4, location=(0.06, 0.0, 0))

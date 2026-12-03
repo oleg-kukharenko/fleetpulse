@@ -252,7 +252,7 @@ docker exec fleetpulse-db-1 pg_dump -U fleetpulse -Fc fleetpulse > fleetpulse-$(
 
 Restore with `pg_restore -c -d fleetpulse` inside the same container. Driver photos are in the volume `fleetpulse_driver_photos`.
 
-**Retention.** Summaries and events are kept for 90 days (`retain_days` in `config/backend.yaml`), compressed after a day.
+**Retention.** Summaries and events are kept for 90 days (`retain_days` in `config/backend.yaml`), compressed after 7 days (`compress_after_days`).
 
 **Rotate a token:**
 1. Add the new token to `INGEST_TOKENS` and restart the API.
