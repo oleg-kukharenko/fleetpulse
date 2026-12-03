@@ -1,5 +1,5 @@
-# The gates of ci/run.sh that need no host toolchain or hardware (the app gate
-# needs a Flutter/Android SDK, the HIL gate a board). Free on public repos.
+# The gates of ci/run.sh that need no host SDK or hardware, a secret scan and a
+# debug build of the driver app. Free on public repositories.
 name: ci
 on:
   push:
@@ -12,6 +12,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: secret scan (gitleaks, whole history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.0 git --redact -v /repo
       - run: pip install --user pyyaml
       # exit 3 = passed, but a subset of the gates (by design here)
       - run: ci/run.sh format proto config sqlc lint test integration hygiene host-test firmware dashboard || [ $? -eq 3 ]
@@ -20,3 +23,18 @@ jobs:
         with:
           name: ci-logs
           path: .cache/ci/*.log
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: 3.50.1, channel: stable}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug
