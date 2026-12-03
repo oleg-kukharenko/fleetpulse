@@ -143,12 +143,11 @@ and maintenance: [docs/deployment.md](docs/deployment.md).
 
 | Dashboard | |
 |---|---|
-| ![Vehicle: the real module](docs/description/img/dashboard_2_vehicle_real.jpg) | ![Alerts and analytics](docs/description/img/dashboard_3_alerts_analytics.jpg) |
-| ![Drivers](docs/description/img/dashboard_5_drivers.jpg) | ![Vehicle: a simulated van](docs/description/img/dashboard_4_vehicle_sim.jpg) |
+| ![Vehicle: the real module](docs/description/img/dashboard_2_vehicle_real.jpg) | ![Drivers](docs/description/img/dashboard_4_drivers.jpg) |
 
-| Driver app | | | |
-|---|---|---|---|
-| ![Sign-in](docs/description/img/app_1_signin.jpg) | ![Monitor](docs/description/img/app_2_monitor.jpg) | ![Map](docs/description/img/app_3_map.jpg) | ![Analytics](docs/description/img/app_4_analytics.jpg) |
+| Driver app | | |
+|---|---|---|
+| ![Sign-in](docs/description/img/app_1_signin.jpg) | ![Monitor](docs/description/img/app_2_monitor.jpg) | ![Analytics](docs/description/img/app_3_analytics.jpg) |
 
 ## Licence
 

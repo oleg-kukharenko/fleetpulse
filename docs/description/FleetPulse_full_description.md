@@ -647,62 +647,30 @@ with a green run.
 
 ---
 
-## 14. Screenshots (`docs/description/img/`)
+## 14. Screenshots
 
-### Dashboard
+**Fleet.** The London map, the vans by registration plate with their drivers and phone-link state, open alerts.
 
-- [`dashboard_1_fleet.jpg`](img/dashboard_1_fleet.jpg) — Fleet: the fleet on
-  the London map, the vehicle list with plates, drivers and phone-link
-  indicators, open alerts.
-- [`dashboard_2_vehicle_real.jpg`](img/dashboard_2_vehicle_real.jpg) —
-  Vehicle: the real module with its acceleration chart and bus data.
-- [`dashboard_3_alerts_analytics.jpg`](img/dashboard_3_alerts_analytics.jpg) —
-  Alerts & Analytics: open alerts, fleet-wide forecasts, live event feed.
-- [`dashboard_4_vehicle_sim.jpg`](img/dashboard_4_vehicle_sim.jpg) —
-  Vehicle: a simulated van from the latest alert, with its forecasts and events.
-- [`dashboard_5_drivers.jpg`](img/dashboard_5_drivers.jpg) — Drivers: the
-  leaderboard and a driver card.
-- [`dashboard_6_about.jpg`](img/dashboard_6_about.jpg) — About: the pages
-  in one paragraph each.
+![Dashboard: fleet](img/dashboard_1_fleet.jpg)
 
-![Dashboard: Fleet](img/dashboard_1_fleet.jpg)
+**Vehicle.** The real module: acceleration chart, location, vehicle bus data (OBD-II / J1939), predictions and events.
 
-### Driver app
+![Dashboard: the real vehicle](img/dashboard_2_vehicle_real.jpg)
 
-- [`app_1_signin.jpg`](img/app_1_signin.jpg) — Sign-in: phone number, full
-  name, photo.
-- [`app_2_monitor.jpg`](img/app_2_monitor.jpg) — Monitor: module status, the
-  trip, the acceleration chart, the CAN line, events.
-- [`app_3_map.jpg`](img/app_3_map.jpg) — Map: the fleet, with the driver's own
-  vehicle highlighted.
-- [`app_4_analytics.jpg`](img/app_4_analytics.jpg) — Analytics: alerts and risk
-  forecasts.
-- [`app_5_service_health.jpg`](img/app_5_service_health.jpg) — Service: the
-  module health check.
-- [`app_6_account.jpg`](img/app_6_account.jpg) — Account: the driver's phone,
-  name and photo.
-- [`app_7_vehicle_bus.jpg`](img/app_7_vehicle_bus.jpg) — Vehicle bus: all bus
-  data and the OBD-II / J1939 protocol choice.
+**Alerts & Analytics.** Open alerts with what they mean and what to do, risk forecasts for the fleet, live events.
 
-### Hardware
+![Dashboard: alerts and analytics](img/dashboard_3_alerts_analytics.jpg)
 
-3D-printable enclosures for the in-vehicle kit, in parametric OpenSCAD with
-ready STL files: the logger module (132 × 62 × 31 mm) and the bus adapter in
-two variants, plugged directly into the diagnostic connector or on a cable.
-Details, print settings and dimensions to verify are in
-[`hardware/enclosures/README.md`](../../hardware/enclosures/README.md).
+**Drivers.** The leaderboard by driving score and the driver card: record, this shift, mileage, statistics, the vehicle driven now.
 
-![FleetPulse in-vehicle hardware](img/hardware_annotated.jpg)
+![Dashboard: drivers](img/dashboard_4_drivers.jpg)
 
-The images below are renders of the enclosure models (Blender Cycles).
+**Driver app.** Sign-in; Monitor (module status, trip, acceleration, CAN data, events); Analytics (predictions and alerts).
 
-- [`hardware_annotated.jpg`](img/hardware_annotated.jpg) — the in-vehicle kit
-  with its parts labelled.
-- [`hardware_hero.jpg`](img/hardware_hero.jpg) — the logger module (LTE and
-  GPS antennas, power connector) and the bus adapter together.
-- [`hardware_logger.jpg`](img/hardware_logger.jpg) — the logger module
-  enclosure.
-- [`hardware_adapter_direct.jpg`](img/hardware_adapter_direct.jpg) — the bus
-  adapter, variant A: the plug underneath.
-- [`hardware_adapter_cable.jpg`](img/hardware_adapter_cable.jpg) — the bus
-  adapter, variant B: on a cable.
+| Sign-in | Monitor | Analytics |
+|---|---|---|
+| ![Sign-in](img/app_1_signin.jpg) | ![Monitor](img/app_2_monitor.jpg) | ![Analytics](img/app_3_analytics.jpg) |
+
+**Hardware.** The logger module and the bus adapter in 3D-printable enclosures: parametric OpenSCAD with ready STL files ([`hardware/enclosures`](../../hardware/enclosures/README.md)). The images are renders of the models.
+
+![In-vehicle hardware](img/hardware_annotated.jpg)
