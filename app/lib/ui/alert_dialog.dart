@@ -123,16 +123,21 @@ class _AlertBeaconState extends State<AlertBeacon> with SingleTickerProviderStat
         opacity: Tween<double>(begin: 0.25, end: 1).animate(_blink),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(18)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          // an outline pill, as the Fidus "On" button
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: c.withValues(alpha: 0.55), width: 1.5),
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.warning_amber_rounded, color: Palette.onPrimary, size: 24),
-              const SizedBox(width: 4),
+              Icon(Icons.warning_amber_rounded, color: c, size: 26),
+              const SizedBox(width: 6),
               Text(
                 '${widget.count}',
-                style: TextStyle(color: Palette.onPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+                style: TextStyle(color: c, fontSize: 22, fontWeight: FontWeight.w700),
               ),
             ],
           ),

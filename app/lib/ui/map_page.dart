@@ -59,6 +59,7 @@ class _MapPageState extends State<MapPage> {
               ),
             ),
           ),
+        if (s.fleet.vehicles.isNotEmpty) Positioned(left: 16, right: 16, top: 16, child: _FleetCard(session: s)),
         if (selected != null)
           Positioned(
             left: 16,
@@ -109,9 +110,9 @@ class _VehicleCard extends StatelessWidget {
     final speed = v.speedMps == null ? '—' : '${(v.speedMps! * 3.6).toStringAsFixed(0)} km/h';
     final seen = v.lastSeenAt == null ? '—' : '${DateTime.now().difference(v.lastSeenAt!).inSeconds} s ago';
     return Material(
-      elevation: 4,
+      elevation: 3,
       color: Palette.background,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(28),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
         child: Column(
@@ -150,6 +151,46 @@ class _VehicleCard extends StatelessWidget {
               style: TextStyle(fontSize: 15, color: Palette.text2),
             ),
             Text('last data $seen', style: TextStyle(fontSize: 15, color: Palette.text3)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The fleet at a glance, floating over the map (as the Fidus map cards).
+class _FleetCard extends StatelessWidget {
+  const _FleetCard({required this.session});
+  final Session session;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = session.fleet;
+    final online = f.vehicles.where((v) => v.online).length;
+    final inTrip = f.vehicles.where((v) => v.online && v.tripState == 'IN_TRIP').length;
+    Widget value(String v, String label, {Color? color}) => Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            v,
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: color ?? Palette.text),
+          ),
+          Text(label, style: TextStyle(fontSize: 15, color: Palette.text2)),
+        ],
+      ),
+    );
+    return Material(
+      elevation: 3,
+      color: Palette.background,
+      borderRadius: BorderRadius.circular(28),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        child: Row(
+          children: [
+            value('$online/${f.vehicles.length}', 'online', color: Palette.blue),
+            value('$inTrip', 'in trip'),
+            value('${f.alerts.length}', 'alerts', color: f.alerts.isEmpty ? null : Palette.alarm),
           ],
         ),
       ),

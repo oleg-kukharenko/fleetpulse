@@ -45,6 +45,12 @@ ThemeData fleetPulseTheme() {
   final body = TextStyle(fontSize: 18, height: 1.35, color: Palette.text);
   final radius = BorderRadius.circular(brand.shape.buttonRadiusPx.toDouble());
   return ThemeData(
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Palette.tile,
+      indicatorColor: Palette.paleFill,
+      height: 84,
+      labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Palette.text)),
+    ),
     colorScheme: scheme,
     useMaterial3: true,
     scaffoldBackgroundColor: Palette.background,

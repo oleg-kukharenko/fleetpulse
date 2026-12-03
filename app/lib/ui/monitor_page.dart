@@ -32,16 +32,26 @@ class MonitorPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Indicators(session: s),
-          const SizedBox(height: 8),
-          _WarningLine(session: s),
-          const SizedBox(height: 8),
+          // the Fidus look: a pale-blue main card, grey tiles with big numbers
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            decoration: BoxDecoration(color: Palette.paleFill, borderRadius: BorderRadius.circular(28)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _WarningLine(session: s),
+                const SizedBox(height: 8),
+                _Indicators(session: s),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
           _TripRow(session: s),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Expanded(
             child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
-              decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(18)),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(24)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -69,7 +79,7 @@ class MonitorPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _BusRow(vehicle: s.lastSummary?.hasVehicle() ?? false ? s.lastSummary!.vehicle : null, session: s),
           const SizedBox(height: 8),
           _LastEvents(events: s.recentEvents.take(3).toList()),
@@ -99,9 +109,8 @@ class _Indicators extends StatelessWidget {
       ),
     );
     final ok = Palette.blue, warn = Palette.warning, bad = Palette.alarm;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(18)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
           chip(Icons.bluetooth_connected, connected ? 'MTU ${session.mtu}' : 'offline', connected ? ok : bad),
@@ -154,22 +163,19 @@ class _WarningLine extends StatelessWidget {
         : alerts.isNotEmpty
         ? (alerts.first.message, Palette.warning, Icons.info_outline)
         : ('Smooth driving — no warnings', Palette.blue, Icons.verified_outlined);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border(left: BorderSide(color: color, width: 4)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 26),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17)),
+    return Row(
+      children: [
+        Icon(icon, color: color, size: 30),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600, color: Palette.text),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -189,15 +195,24 @@ class _TripRow extends StatelessWidget {
       return '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
     }
 
-    return Row(
-      children: [
-        Expanded(child: BigValue(gps == null ? '—' : (gps.speedMps * 3.6).toStringAsFixed(0), 'km/h')),
-        Expanded(child: BigValue(dur(), s?.tripState == TripState.IN_TRIP ? 'in trip' : 'no trip')),
-        Expanded(child: BigValue((session.tripDistanceM / 1000).toStringAsFixed(1), 'km')),
-        Expanded(
-          child: BigValue('${session.tripEvents}', 'events', color: session.tripEvents > 0 ? Palette.warning : null),
-        ),
-      ],
+    Widget tile(Widget child) => Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+        decoration: BoxDecoration(color: Palette.tile, borderRadius: BorderRadius.circular(22)),
+        child: child,
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: Row(
+        children: [
+          tile(BigValue(gps == null ? '—' : (gps.speedMps * 3.6).toStringAsFixed(0), 'km/h')),
+          tile(BigValue(dur(), s?.tripState == TripState.IN_TRIP ? 'in trip' : 'no trip')),
+          tile(BigValue((session.tripDistanceM / 1000).toStringAsFixed(1), 'km')),
+          tile(BigValue('${session.tripEvents}', 'events', color: session.tripEvents > 0 ? Palette.warning : null)),
+        ],
+      ),
     );
   }
 }

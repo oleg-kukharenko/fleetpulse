@@ -30,9 +30,9 @@ class _HomePageState extends State<HomePage> {
       listenable: session,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          toolbarHeight: 72,
-          titleSpacing: 16,
-          title: const FleetPulseLogo(size: 40),
+          toolbarHeight: 96,
+          titleSpacing: 18,
+          title: const FleetPulseLogo(size: 60),
           shape: Border(bottom: BorderSide(color: Palette.line)),
           actions: [
             AlertBeacon(
