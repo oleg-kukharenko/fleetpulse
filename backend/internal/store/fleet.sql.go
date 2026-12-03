@@ -36,13 +36,14 @@ func (q *Queries) CountSummaries(ctx context.Context, vehicleID uuid.UUID) (int6
 
 const listVehicles = `-- name: ListVehicles :many
 SELECT v.id, v.name, v.license_plate, v.device_id, v.is_simulated, v.last_seen_at, v.vin, v.link,
+       s.driver_id, d.name AS driver_name,
        s.time AS summary_time, s.ignition, s.trip_state, s.calibrated, s.demo_mode,
        s.lat, s.lon, s.speed_mps, s.gps_simulated,
        s.bus_engine_rpm, s.bus_speed_kmh, s.bus_coolant_c, s.bus_fuel_rate_lph, s.bus_engine_hours,
        s.bus_fuel_used_l, s.bus_odometer_km, s.bus_frames_per_s, s.bus_active_dtcs, s.bus_dm1_lamps
 FROM vehicles v
 LEFT JOIN LATERAL (
-    SELECT time, ignition, trip_state, calibrated, demo_mode, lat, lon, speed_mps, gps_simulated,
+    SELECT time, driver_id, ignition, trip_state, calibrated, demo_mode, lat, lon, speed_mps, gps_simulated,
            bus_engine_rpm, bus_speed_kmh, bus_coolant_c, bus_fuel_rate_lph, bus_engine_hours,
            bus_fuel_used_l, bus_odometer_km, bus_frames_per_s, bus_active_dtcs, bus_dm1_lamps
     FROM summaries
@@ -50,6 +51,7 @@ LEFT JOIN LATERAL (
     ORDER BY time DESC
     LIMIT 1
 ) s ON TRUE
+LEFT JOIN drivers d ON d.id = s.driver_id
 ORDER BY v.is_simulated, v.name
 `
 
@@ -62,6 +64,8 @@ type ListVehiclesRow struct {
 	LastSeenAt     *time.Time `json:"last_seen_at"`
 	Vin            *string    `json:"vin"`
 	Link           *string    `json:"link"`
+	DriverID       *uuid.UUID `json:"driver_id"`
+	DriverName     *string    `json:"driver_name"`
 	SummaryTime    time.Time  `json:"summary_time"`
 	Ignition       *bool      `json:"ignition"`
 	TripState      *int16     `json:"trip_state"`
@@ -101,6 +105,8 @@ func (q *Queries) ListVehicles(ctx context.Context) ([]ListVehiclesRow, error) {
 			&i.LastSeenAt,
 			&i.Vin,
 			&i.Link,
+			&i.DriverID,
+			&i.DriverName,
 			&i.SummaryTime,
 			&i.Ignition,
 			&i.TripState,

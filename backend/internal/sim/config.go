@@ -66,6 +66,11 @@ type Config struct {
 		HarshDurationMs Range   `yaml:"harsh_duration_ms"`
 		ImpactPeakRatio Range   `yaml:"impact_peak_ratio"`
 	} `yaml:"events"`
+	Drivers struct {
+		SeedFile string             `yaml:"seed_file"`
+		ShiftMs  int64              `yaml:"shift_ms"`
+		Profiles map[string]float64 `yaml:"profiles"`
+	} `yaml:"drivers"`
 	PhoneLink struct {
 		LostPerHour float64 `yaml:"lost_per_hour"`
 		LostS       Range   `yaml:"lost_s"`
@@ -75,7 +80,8 @@ type Config struct {
 	Device  Device   `yaml:"-"`
 	Gateway struct {
 		API struct {
-			IngestPath string `yaml:"ingest_path"`
+			IngestPath  string `yaml:"ingest_path"`
+			DriversPath string `yaml:"drivers_path"`
 		} `yaml:"api"`
 	} `yaml:"-"`
 }
@@ -129,6 +135,9 @@ func LoadWith(dir, env string, lookup func(string) (string, bool)) (*Config, err
 	}
 	if c.Routes, err = LoadRoutes(routesDir); err != nil {
 		return nil, err
+	}
+	if c.Drivers.SeedFile != "" && !filepath.IsAbs(c.Drivers.SeedFile) {
+		c.Drivers.SeedFile = filepath.Join(dir, c.Drivers.SeedFile)
 	}
 	gw, err := config.Load(dir, "gateway", "")
 	if err != nil {

@@ -35,7 +35,9 @@ services:
     # loopback only: a reverse proxy (nginx on the VPS) or adb reverse reaches it
     ports: ["${API_BIND:-127.0.0.1}:${API_PORT:-8080}:8080"]
     mem_limit: ${API_MEM_LIMIT:-512m}
-    volumes: [app_releases:/var/lib/fleetpulse/app]   # = backend.yaml app_releases.dir
+    volumes:
+      - app_releases:/var/lib/fleetpulse/app       # = backend.yaml app_releases.dir
+      - driver_photos:/var/lib/fleetpulse/photos   # = backend.yaml drivers.photos_dir
     depends_on: {db: {condition: service_healthy}}
     restart: unless-stopped
 
@@ -53,3 +55,4 @@ services:
 volumes:
   db:
   app_releases:
+  driver_photos:

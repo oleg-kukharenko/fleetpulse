@@ -5,6 +5,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"fleetpulse/pkg/config"
@@ -22,6 +23,7 @@ type Backend struct {
 	Releases Releases `yaml:"app_releases"`
 	Trips    Trips    `yaml:"trips"`
 	Scoring  Scoring  `yaml:"scoring"`
+	Drivers  Drivers  `yaml:"drivers"`
 	Alerts   Alerts   `yaml:"alerts"`
 	Insights Insights `yaml:"insights"`
 	Storage  Storage  `yaml:"storage"`
@@ -110,6 +112,16 @@ type Scoring struct {
 	Weights          map[string]float64 `yaml:"weights"`
 }
 
+// Drivers configures who drives which vehicle (the app and the simulator tell it in the batch).
+type Drivers struct {
+	SeedFile       string `yaml:"seed_file"`        // relative to the config dir; "" = none
+	ActiveWindowMs int    `yaml:"active_window_ms"` // a driver with data this recent is "driving now"
+	ShiftWindowMs  int    `yaml:"shift_window_ms"`  // "this shift" on the driver's card: the last this long
+	PhotosDir      string `yaml:"photos_dir"`       // relative to the config dir
+	MinPhoneDigits int    `yaml:"min_phone_digits"` // sign-in: a shorter number is refused
+	MaxPhotoBytes  int    `yaml:"max_photo_bytes"`
+}
+
 // AlertRule is one rule of ТЗ §8.6; the fields used depend on Kind.
 type AlertRule struct {
 	Name               string   `yaml:"name"`
@@ -176,6 +188,12 @@ func LoadWith(dir, env string, lookup func(string) (string, bool)) (*Backend, er
 	var b Backend
 	if err := doc.DecodeWith(&b, lookup); err != nil {
 		return nil, err
+	}
+	if f := b.Drivers.SeedFile; f != "" && !filepath.IsAbs(f) {
+		b.Drivers.SeedFile = filepath.Join(dir, f)
+	}
+	if f := b.Drivers.PhotosDir; f != "" && !filepath.IsAbs(f) {
+		b.Drivers.PhotosDir = filepath.Join(dir, f)
 	}
 	if len(b.Auth.Tokens()) == 0 {
 		return nil, fmt.Errorf("backend: auth.ingest_tokens resolves to no token")

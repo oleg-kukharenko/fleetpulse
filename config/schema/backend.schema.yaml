@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse backend (api process)
 type: object
 additionalProperties: false
-required: [server, log, database, auth, ingest, fleet, app_releases, live, trips, scoring, alerts, insights, storage]
+required: [server, log, database, auth, ingest, fleet, app_releases, live, trips, scoring, drivers, alerts, insights, storage]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -110,6 +110,17 @@ properties:
         minProperties: 1
         propertyNames: {$ref: "#/$defs/event_type"}
         additionalProperties: {type: number, minimum: 0}
+  drivers:
+    type: object
+    additionalProperties: false
+    required: [seed_file, active_window_ms, shift_window_ms, photos_dir, min_phone_digits, max_photo_bytes]
+    properties:
+      seed_file: {type: string}
+      active_window_ms: {$ref: "#/$defs/ms"}
+      shift_window_ms: {$ref: "#/$defs/ms"}
+      photos_dir: {type: string}
+      min_phone_digits: {type: integer, minimum: 1}
+      max_photo_bytes: {type: integer, minimum: 1024}
   alerts:
     type: object
     additionalProperties: false

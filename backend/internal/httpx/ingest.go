@@ -26,13 +26,16 @@ type IngestHandler struct {
 	OnStored func(*ingest.Result, *fpv1.TelemetryBatch)
 }
 
-func (h *IngestHandler) authorized(r *http.Request) bool {
+func (h *IngestHandler) authorized(r *http.Request) bool { return tokenOK(r, h.Tokens) }
+
+// tokenOK checks the Bearer token of a gateway (the app, the module, the simulator).
+func tokenOK(r *http.Request, tokens []string) bool {
 	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok {
 		return false
 	}
 	valid := 0
-	for _, t := range h.Tokens { // compare against all: no early exit by timing
+	for _, t := range tokens { // compare against all: no early exit by timing
 		valid |= subtle.ConstantTimeCompare([]byte(token), []byte(t))
 	}
 	return valid == 1

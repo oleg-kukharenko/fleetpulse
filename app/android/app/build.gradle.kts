@@ -5,6 +5,9 @@ plugins {
 }
 
 android {
+    // Lint of the release build crashes inside a plugin (reactive_ble_mobile) on this JDK;
+    // the app is checked by flutter analyze in CI.
+    lint { checkReleaseBuilds = false }
     namespace = "team.starflow.fleetpulse_driver"
     compileSdk = 37 // reactive_ble_mobile compiles against 37 (backward compatible)
     ndkVersion = flutter.ndkVersion

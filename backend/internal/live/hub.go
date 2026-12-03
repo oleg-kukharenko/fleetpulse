@@ -25,26 +25,27 @@ type Message struct {
 
 // Summary is the live view of one summary (map position + IMU window).
 type Summary struct {
-	VehicleID    uuid.UUID `json:"vehicle_id"`
-	Time         time.Time `json:"time"`
-	Lat          *float64  `json:"lat,omitempty"`
-	Lon          *float64  `json:"lon,omitempty"`
-	SpeedMps     float32   `json:"speed_mps"`
-	HeadingDeg   float32   `json:"heading_deg"`
-	GPSSimulated bool      `json:"gps_simulated"`
-	ALongMin     float32   `json:"a_long_min"`
-	ALongMax     float32   `json:"a_long_max"`
-	ALongMean    float32   `json:"a_long_mean"`
-	ALatMin      float32   `json:"a_lat_min"`
-	ALatMax      float32   `json:"a_lat_max"`
-	ALatMean     float32   `json:"a_lat_mean"`
-	APeak        float32   `json:"a_peak"`
-	TripState    string    `json:"trip_state"`
-	Ignition     bool      `json:"ignition"`
-	Calibrated   bool      `json:"calibrated"`
-	DemoMode     bool      `json:"demo_mode"`
-	Bus          *Bus      `json:"bus,omitempty"`
-	Link         string    `json:"link,omitempty"` // phone | lte: the channel of the batch
+	VehicleID    uuid.UUID  `json:"vehicle_id"`
+	Time         time.Time  `json:"time"`
+	Lat          *float64   `json:"lat,omitempty"`
+	Lon          *float64   `json:"lon,omitempty"`
+	SpeedMps     float32    `json:"speed_mps"`
+	HeadingDeg   float32    `json:"heading_deg"`
+	GPSSimulated bool       `json:"gps_simulated"`
+	ALongMin     float32    `json:"a_long_min"`
+	ALongMax     float32    `json:"a_long_max"`
+	ALongMean    float32    `json:"a_long_mean"`
+	ALatMin      float32    `json:"a_lat_min"`
+	ALatMax      float32    `json:"a_lat_max"`
+	ALatMean     float32    `json:"a_lat_mean"`
+	APeak        float32    `json:"a_peak"`
+	TripState    string     `json:"trip_state"`
+	Ignition     bool       `json:"ignition"`
+	Calibrated   bool       `json:"calibrated"`
+	DemoMode     bool       `json:"demo_mode"`
+	Bus          *Bus       `json:"bus,omitempty"`
+	Link         string     `json:"link,omitempty"`      // phone | lte: the channel of the batch
+	DriverID     *uuid.UUID `json:"driver_id,omitempty"` // who drives (the app's or the simulator's choice)
 }
 
 // Bus is the vehicle bus data of a summary from the bus adapter (ТЗ §6.14):

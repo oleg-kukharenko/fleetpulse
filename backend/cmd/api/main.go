@@ -22,6 +22,7 @@ import (
 	"fleetpulse/backend/internal/alerts"
 	"fleetpulse/backend/internal/config"
 	"fleetpulse/backend/internal/db"
+	"fleetpulse/backend/internal/drivers"
 	"fleetpulse/backend/internal/httpx"
 	"fleetpulse/backend/internal/ingest"
 	"fleetpulse/backend/internal/insights"
@@ -85,6 +86,15 @@ func run(dir, env string) error {
 		},
 	}
 
+	if f := cfg.Drivers.SeedFile; f != "" {
+		if err := drivers.Seed(ctx, pool, f); err != nil {
+			return fmt.Errorf("drivers seed: %w", err)
+		}
+	}
+	driversH := &httpx.DriversHandler{Pool: pool, Scoring: cfg.Scoring, Drivers: cfg.Drivers,
+		Tokens: cfg.Auth.Tokens(), MinPhoneDigits: cfg.Drivers.MinPhoneDigits,
+		MaxPhotoBytes: int64(cfg.Drivers.MaxPhotoBytes), Now: time.Now}
+
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
 	r.Get("/health", httpx.Health)
@@ -96,6 +106,10 @@ func run(dir, env string) error {
 		r.Get("/vehicles/{id}/summaries", history.Summaries)
 		r.Get("/vehicles/{id}/events", history.Events)
 		r.Get("/alerts", alertsH.List)
+		r.Get("/drivers", driversH.List)
+		r.Post("/drivers/register", driversH.Register)
+		r.Get("/drivers/{id}/photo", driversH.Photo)
+		r.Put("/drivers/{id}/photo", driversH.UploadPhoto)
 		r.Get("/insights", (&httpx.InsightsHandler{Pool: pool}).ServeHTTP)
 		r.Post("/alerts/{id}/ack", alertsH.Ack)
 		r.Get("/app/version", releases.Version)
@@ -131,6 +145,7 @@ func publish(hub *live.Hub, res *ingest.Result, b *fpv1.TelemetryBatch) []alerts
 	for _, s := range res.NewSummaries {
 		ls := live.NewSummary(res.VehicleID, s.Time, s.Summary)
 		ls.Link = ingest.Link(b.Gateway)
+		ls.DriverID = res.Driver
 		hub.Publish(live.Message{Type: "summary", Data: ls})
 	}
 	bySeq := make(map[int64]*fpv1.Event, len(b.Events))

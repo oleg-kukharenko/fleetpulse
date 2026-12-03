@@ -14,6 +14,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/api ./backend/cmd/
 
 FROM ${RUNTIME_IMAGE}
 RUN adduser -D -H -u 10001 fleetpulse
+# volumes start from these dirs: the API writes uploaded driver photos
+RUN mkdir -p /var/lib/fleetpulse/app /var/lib/fleetpulse/photos && chown -R fleetpulse /var/lib/fleetpulse
 COPY --from=build /out/ /usr/local/bin/
 # config/ and data/ side by side: simulator.yaml finds the routes as ../data
 COPY config /srv/fleetpulse/config

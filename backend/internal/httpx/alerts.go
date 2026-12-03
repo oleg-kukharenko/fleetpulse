@@ -32,9 +32,12 @@ type AlertsHandler struct {
 }
 
 // admin checks the admin password against the bcrypt hash from the environment.
-func (h *AlertsHandler) admin(r *http.Request) bool {
+func (h *AlertsHandler) admin(r *http.Request) bool { return adminOK(r, h.AdminHash) }
+
+// adminOK checks the X-Admin-Password header against the bcrypt hash.
+func adminOK(r *http.Request, hash string) bool {
 	pw := r.Header.Get(AdminHeader)
-	return pw != "" && bcrypt.CompareHashAndPassword([]byte(h.AdminHash), []byte(pw)) == nil
+	return pw != "" && bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) == nil
 }
 
 // List serves GET /api/v1/alerts?open=1.

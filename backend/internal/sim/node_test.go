@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"testing"
+	"time"
 
 	fpv1 "fleetpulse/pkg/proto/fleetpulse/v1"
 )
@@ -205,5 +206,50 @@ func TestPhoneLossAndReturn(t *testing.T) {
 	n.Step(200)
 	if !n.PhoneLinked() {
 		t.Fatal("phone not back after lost_s")
+	}
+}
+
+func TestShiftRotation(t *testing.T) {
+	crew := []crewMember{{id: "a"}, {id: "b"}, {id: "c"}, {id: "d"}}
+	at := time.UnixMilli
+	const shift = 1000
+	// in one shift every vehicle has its own driver
+	seen := map[string]bool{}
+	for i := 0; i < 3; i++ {
+		d, _ := shiftDriver(crew, i, at(500), shift)
+		if seen[d.id] {
+			t.Fatalf("driver %s on two vehicles in one shift", d.id)
+		}
+		seen[d.id] = true
+	}
+	// the next shift moves everyone by one vehicle
+	d0, _ := shiftDriver(crew, 0, at(500), shift)
+	d1, _ := shiftDriver(crew, 0, at(1500), shift)
+	if d0.id == d1.id {
+		t.Fatal("no rotation between shifts")
+	}
+	if _, ok := shiftDriver(nil, 0, at(0), shift); ok {
+		t.Fatal("a driver without a crew")
+	}
+}
+
+func TestDriverProfileScalesEvents(t *testing.T) {
+	cfg := testConfig(t, "dev")
+	count := func(factor float64) int {
+		n := NewNode(cfg, 0, 0)
+		n.SetDriver("d", factor)
+		n.state, n.ignition = fpv1.TripState_IN_TRIP, true
+		n.phaseLeftMs = 1e12
+		run(n, 4*3600*1000)
+		harsh := 0
+		for _, e := range n.Events {
+			if e.Type == fpv1.EventType_HARSH_BRAKING || e.Type == fpv1.EventType_HARSH_ACCEL || e.Type == fpv1.EventType_HARSH_CORNERING {
+				harsh++
+			}
+		}
+		return harsh
+	}
+	if calm, aggressive := count(0.3), count(3); aggressive <= 3*calm {
+		t.Fatalf("aggressive %d harsh events vs calm %d in 4 h", aggressive, calm)
 	}
 }

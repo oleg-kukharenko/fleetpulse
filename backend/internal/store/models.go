@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Alert struct {
@@ -32,10 +33,16 @@ type ClockAnchor struct {
 }
 
 type Driver struct {
-	ID          uuid.UUID `json:"id"`
-	Name        string    `json:"name"`
-	IsSimulated bool      `json:"is_simulated"`
-	CreatedAt   time.Time `json:"created_at"`
+	ID               uuid.UUID   `json:"id"`
+	Name             string      `json:"name"`
+	IsSimulated      bool        `json:"is_simulated"`
+	CreatedAt        time.Time   `json:"created_at"`
+	Phone            *string     `json:"phone"`
+	LicensedSince    pgtype.Date `json:"licensed_since"`
+	HiredOn          pgtype.Date `json:"hired_on"`
+	HistoryKm        float32     `json:"history_km"`
+	HistoryIncidents int32       `json:"history_incidents"`
+	Photo            *string     `json:"photo"`
 }
 
 type Event struct {

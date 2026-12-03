@@ -40,6 +40,14 @@ events:                            # Poisson rates while in a trip
   harsh_duration_ms: {min: 250, max: 1200}
   impact_peak_ratio: {min: 1.5, max: 3.0}  # x the device's impact_g
 
+drivers:                           # who drives: simulated drivers of the seed file take turns
+  seed_file: ../data/drivers/drivers.yaml  # relative to the config dir (the API adds them to the database)
+  shift_ms: 3600000                # the vehicle <-> driver assignment rotates every shift
+  profiles:                        # x the event rates above: the leaderboard tells them apart
+    calm: 0.3
+    normal: 1.0
+    aggressive: 3.0
+
 phone_link:                        # the driver's phone goes away (left behind, battery, BLE off):
   lost_per_hour: 0.5               # the node uploads over its own modem ("simulator/lte") meanwhile
   lost_s: {min: 120, max: 480}

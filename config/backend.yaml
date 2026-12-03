@@ -58,6 +58,14 @@ scoring:                           # score = clamp(100 - scale * penalty / max(h
     IMPACT: 3
     OVERREV: 3
 
+drivers:                           # who drives: the app (driver's choice) and the simulator put driver_id in the batch
+  seed_file: ../data/drivers/drivers.yaml  # the demo company's drivers, added at start when missing
+  active_window_ms: 300000         # data from a driver this recent -> "driving now" (vehicle shown)
+  shift_window_ms: 43200000        # the driver's card: time and distance "this shift" = the last 12 h
+  photos_dir: /var/lib/fleetpulse/photos  # uploaded from the app (a volume in deploy/docker-compose.yml)
+  min_phone_digits: 8              # sign-in from the app: phone number (no SMS check in the prototype)
+  max_photo_bytes: 2097152
+
 alerts:
   ack_requires_admin: false        # true: Ack asks for the admin password (production)
   expire_after_ms: 1800000        # an open alert nobody acknowledged is closed after this (reason 'expired')

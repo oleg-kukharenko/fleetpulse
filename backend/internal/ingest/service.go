@@ -31,6 +31,7 @@ func NewService(pool *pgxpool.Pool, autoRegister bool) *Service {
 type Result struct {
 	Ack          *fpv1.IngestAck
 	VehicleID    uuid.UUID
+	Driver       *uuid.UUID             // the batch's driver, if known
 	NewEvents    []store.InsertEventRow // inserted now, not replays
 	NewSummaries []StoredSummary        // inserted now, not replays
 }
@@ -79,7 +80,7 @@ func (s *Service) Ingest(ctx context.Context, b *fpv1.TelemetryBatch) (*Result, 
 				return err
 			}
 		}
-		res = &Result{Ack: ack(b), VehicleID: vehicle, NewEvents: fresh, NewSummaries: summaries}
+		res = &Result{Ack: ack(b), VehicleID: vehicle, Driver: driver, NewEvents: fresh, NewSummaries: summaries}
 		return nil
 	})
 	return res, err
