@@ -100,12 +100,15 @@ class Gateway {
   final GatewayRetry retry = const GatewayRetry._();
   final GatewayQueue queue = const GatewayQueue._();
   final GatewayReconnect reconnect = const GatewayReconnect._();
+  final GatewayAccount account = const GatewayAccount._();
 }
 
 class GatewayApi {
   const GatewayApi._();
   final String ingestPath = "/api/v1/ingest";
   final String driversPath = "/api/v1/drivers";
+  final String driverRegisterPath = "/api/v1/drivers/register";
+  final String driverPhotoPath = "/api/v1/drivers/{id}/photo";
   final String appVersionPath = "/api/v1/app/version";
   final String insightsPath = "/api/v1/insights";
 }
@@ -162,6 +165,14 @@ class GatewayReconnect {
   final int initialBackoffMs = 1000;
   final int maxBackoffMs = 30000;
   final int multiplier = 2;
+}
+
+class GatewayAccount {
+  const GatewayAccount._();
+  final String defaultName = "John Doe";
+  final String defaultPhone = "+44 0744 000 001";
+  final int photoMaxPx = 512;
+  final int photoQuality = 85;
 }
 
 const brand = Brand._();
@@ -266,6 +277,9 @@ class DashboardApi {
   final String insightsPath = "/api/v1/insights";
   final String appVersionPath = "/api/v1/app/version";
   final String appApkPath = "/api/v1/app/apk";
+  final String driversPath = "/api/v1/drivers";
+  final String driverPhotoPath = "/api/v1/drivers/{id}/photo";
+  final int driversPollMs = 15000;
   final int wsReconnectMs = 2000;
 }
 

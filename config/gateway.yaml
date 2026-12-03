@@ -4,6 +4,8 @@
 api:
   ingest_path: /api/v1/ingest
   drivers_path: /api/v1/drivers
+  driver_register_path: /api/v1/drivers/register   # sign-in: {phone, name} -> the driver
+  driver_photo_path: /api/v1/drivers/{id}/photo     # GET the photo, PUT a new one
   app_version_path: /api/v1/app/version   # self-update: version.json of the latest APK
   insights_path: /api/v1/insights         # predictions of the VPS (analytics page)
 
@@ -42,3 +44,9 @@ reconnect:                         # BLE link lost: reconnect to the remembered 
   initial_backoff_ms: 1000
   max_backoff_ms: 30000
   multiplier: 2
+
+account:                           # the driver signs in on first start (phone number, name, photo)
+  default_name: John Doe
+  default_phone: "+44 0744 000 001"
+  photo_max_px: 512                # the picked photo is scaled down to this before upload
+  photo_quality: 85                # JPEG

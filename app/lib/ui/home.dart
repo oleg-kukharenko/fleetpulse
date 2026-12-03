@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../session.dart';
+import 'account_page.dart';
 import 'alert_dialog.dart';
 import 'analytics_page.dart';
 import 'logo.dart';
@@ -28,64 +29,80 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: session,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 96,
-          titleSpacing: 18,
-          title: const FleetPulseLogo(size: 60),
-          shape: Border(bottom: BorderSide(color: Palette.line)),
-          actions: [
-            AlertBeacon(
-              count: session.fleet.alerts.length,
-              critical: session.fleet.alerts.any((a) => a.severity == 'CRITICAL'),
-              onTap: () => setState(() => _page = 2),
-            ),
-            if (session.release != null)
-              IconButton(
-                tooltip: 'Update available',
-                iconSize: 32,
-                icon: Badge(child: Icon(Icons.system_update, color: Palette.blue)),
-                onPressed: () => setState(() => _page = 3),
+      builder: (context, _) => !session.started
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : session.account == null
+          ? AccountPage(session: session, firstStart: true)
+          : Scaffold(
+              appBar: AppBar(
+                toolbarHeight: 96,
+                titleSpacing: 18,
+                title: const FleetPulseLogo(size: 60),
+                shape: Border(bottom: BorderSide(color: Palette.line)),
+                actions: [
+                  AlertBeacon(
+                    count: session.fleet.alerts.length,
+                    critical: session.fleet.alerts.any((a) => a.severity == 'CRITICAL'),
+                    onTap: () => setState(() => _page = 2),
+                  ),
+                  if (session.release != null)
+                    IconButton(
+                      tooltip: 'Update available',
+                      iconSize: 32,
+                      icon: Badge(child: Icon(Icons.system_update, color: Palette.blue)),
+                      onPressed: () => setState(() => _page = 3),
+                    ),
+                  IconButton(
+                    tooltip: 'About',
+                    iconSize: 32,
+                    icon: Icon(Icons.info_outline, color: Palette.text),
+                    onPressed: () => _about(context),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 2, right: 12),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () =>
+                          Navigator.of(context)
+                              .push(MaterialPageRoute<void>(builder: (_) => AccountPage(session: session))),
+                      child: Tooltip(
+                        message: session.account?.name ?? 'Account',
+                        child: DriverAvatar(session: session, radius: 22),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            IconButton(
-              tooltip: 'About',
-              iconSize: 32,
-              icon: Icon(Icons.info_outline, color: Palette.text),
-              onPressed: () => _about(context),
-            ),
-            const SizedBox(width: 6),
-          ],
-        ),
-        body: IndexedStack(
-          index: _page,
-          children: [
-            MonitorPage(session: session),
-            MapPage(session: session),
-            AnalyticsPage(session: session),
-            ServicePage(session: session, onSettings: () => _settings(context)),
-          ],
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _page,
-          onDestinationSelected: (i) => setState(() => _page = i),
-          destinations: [
-            const NavigationDestination(icon: Icon(Icons.speed), label: 'Monitor'),
-            const NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: session.fleet.alerts.isNotEmpty,
-                label: Text('${session.fleet.alerts.length}'),
-                child: const Icon(Icons.insights),
+              body: IndexedStack(
+                index: _page,
+                children: [
+                  MonitorPage(session: session),
+                  MapPage(session: session),
+                  AnalyticsPage(session: session),
+                  ServicePage(session: session, onSettings: () => _settings(context)),
+                ],
               ),
-              label: 'Analytics',
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: _page,
+                onDestinationSelected: (i) => setState(() => _page = i),
+                destinations: [
+                  const NavigationDestination(icon: Icon(Icons.speed), label: 'Monitor'),
+                  const NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: session.fleet.alerts.isNotEmpty,
+                      label: Text('${session.fleet.alerts.length}'),
+                      child: const Icon(Icons.insights),
+                    ),
+                    label: 'Analytics',
+                  ),
+                  NavigationDestination(
+                    icon: Badge(isLabelVisible: session.release != null, child: const Icon(Icons.build_outlined)),
+                    label: 'Service',
+                  ),
+                ],
+              ),
             ),
-            NavigationDestination(
-              icon: Badge(isLabelVisible: session.release != null, child: const Icon(Icons.build_outlined)),
-              label: 'Service',
-            ),
-          ],
-        ),
-      ),
     );
   }
 

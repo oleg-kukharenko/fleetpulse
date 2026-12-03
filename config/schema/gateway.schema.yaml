@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: FleetPulse driver app gateway
 type: object
 additionalProperties: false
-required: [api, uploader, fleet, monitor, health, update, ble, retry, queue, reconnect]
+required: [api, uploader, fleet, monitor, health, update, ble, retry, queue, reconnect, account]
 
 $defs:
   ms: {type: integer, minimum: 1}
@@ -20,10 +20,12 @@ properties:
   api:
     type: object
     additionalProperties: false
-    required: [ingest_path, drivers_path, app_version_path, insights_path]
+    required: [ingest_path, drivers_path, driver_register_path, driver_photo_path, app_version_path, insights_path]
     properties:
       ingest_path: {$ref: "#/$defs/path"}
       drivers_path: {$ref: "#/$defs/path"}
+      driver_register_path: {$ref: "#/$defs/path"}
+      driver_photo_path: {type: string, pattern: "^/[a-z0-9/_-]+/\\{id\\}/[a-z]+$"}
       app_version_path: {$ref: "#/$defs/path"}
       insights_path: {$ref: "#/$defs/path"}
   uploader:
@@ -75,3 +77,12 @@ properties:
     properties:
       max_records: {type: integer, minimum: 1}
   reconnect: {$ref: "#/$defs/backoff"}
+  account:
+    type: object
+    additionalProperties: false
+    required: [default_name, default_phone, photo_max_px, photo_quality]
+    properties:
+      default_name: {type: string, minLength: 1}
+      default_phone: {type: string, pattern: "^\\+?[0-9 ()-]+$"}
+      photo_max_px: {type: integer, minimum: 64}
+      photo_quality: {type: integer, minimum: 1, maximum: 100}

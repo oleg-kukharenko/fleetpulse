@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter/services.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'account/account.dart';
 import 'ble/link.dart';
 import 'fleet/fleet_feed.dart';
 import 'gateway/clock.dart';
@@ -60,6 +64,13 @@ class Session extends ChangeNotifier {
   // Map page: the fleet from the API
   late final FleetFeed fleet;
 
+  // The driver signed in on this phone (null: the sign-in page shows first)
+  DriverAccount? account;
+  File? photoFile; // the local copy of the driver's photo
+  int photoVersion = 0; // bumps on a new photo (image caches)
+  late final AccountService accounts;
+  bool started = false;
+
   // Self-update (ТЗ §7.2, as in telemetry_poc)
   late final UpdateService updates;
   AppRelease? release; // a newer APK on the server
@@ -96,6 +107,13 @@ class Session extends ChangeNotifier {
       onAcked: _onAcked,
     )..start();
     queued = await store.count();
+    accounts = AccountService(http.Client());
+    final saved = _prefs.getString('account');
+    if (saved != null) account = DriverAccount.fromJson(jsonDecode(saved) as Map<String, dynamic>);
+    uploader.driverId = account?.id;
+    final photo = File('${(await getApplicationDocumentsDirectory()).path}/driver_photo.jpg');
+    if (photo.existsSync()) photoFile = photo;
+    started = true;
     updates = UpdateService(http.Client());
     fleet = FleetFeed(http.Client(), notifyListeners)..start(apiUrl);
     appBuild = await UpdateService.currentBuild();
@@ -114,6 +132,29 @@ class Session extends ChangeNotifier {
       error = 'permissions: ${e.message}';
       notifyListeners();
       return false;
+    }
+  }
+
+  /// Sign in (or change the account): the server knows the driver by phone.
+  /// Returns an error text or null.
+  Future<String?> saveAccount({required String phone, required String name, Uint8List? photo}) async {
+    try {
+      var a = await accounts.register(apiUrl, token, phone.trim(), name.trim());
+      if (photo != null) {
+        await accounts.uploadPhoto(apiUrl, token, a.id, photo);
+        final f = File('${(await getApplicationDocumentsDirectory()).path}/driver_photo.jpg');
+        await f.writeAsBytes(photo, flush: true);
+        photoFile = f;
+        photoVersion++;
+        a = a.withPhoto();
+      }
+      account = a;
+      await _prefs.setString('account', jsonEncode(a.toJson()));
+      uploader.driverId = a.id;
+      notifyListeners();
+      return null;
+    } on Exception catch (e) {
+      return 'Could not save: $e';
     }
   }
 
