@@ -21,6 +21,11 @@ map:
 chart:
   window_ms: 300000                      # IMU chart of the selected vehicle: last 5 min
   g_limit: 1.0                           # y axis ±g (impacts beyond it are clipped and marked)
+  demo_imu:                              # a real module in demo mode sits on the bench, its IMU reads ~0:
+    enabled: true                        # chart accelerations derived from its demo-route speed and heading
+    vibration_g: 0.04                    # ± road vibration band around the derived value
+    smooth_windows: 3                    # moving average over this many 1 s windows
+    max_gap_ms: 3000                     # a longer gap between windows restarts the derivation
 
 alerts:
   toast_ms: 8000                         # a new alert pops up for this long

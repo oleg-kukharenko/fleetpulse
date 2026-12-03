@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertSummary, lerp, status, trimWindow } from './fleet';
+import { demoImu, insertSummary, lerp, status, trimWindow } from './fleet';
 import type { FleetEvent, Summary } from './types';
 
 const s = (t: number, trip = 'IN_TRIP'): Summary => ({
@@ -34,5 +34,18 @@ describe('fleet', () => {
   it('interpolates positions', () => {
     expect(lerp([0, 0], [10, 20], 0.5)).toEqual([5, 10]);
     expect(lerp([0, 0], [10, 20], 2)).toEqual([10, 20]);
+  });
+  it('derives demo accelerations from speed and heading', () => {
+    const cfg = { vibration_g: 0.04, smooth_windows: 1, max_gap_ms: 3000 };
+    const a = { ...s(1000), speed_mps: 10, heading_deg: 350 };
+    const b = { ...s(2000), speed_mps: 12, heading_deg: 10 }; // +2 m/s, +20° across north
+    const c = { ...s(9000), speed_mps: 0, heading_deg: 10 }; // after a gap: no derivation
+    const [x, y, z] = demoImu([a, b, c], cfg);
+    expect(x!.a_long_mean).toBe(0);
+    expect(y!.a_long_mean).toBeCloseTo(2 / 9.80665, 5);
+    expect(y!.a_lat_mean).toBeCloseTo((12 * (20 * Math.PI) / 180) / 9.80665, 5);
+    expect(y!.a_long_min).toBeLessThan(y!.a_long_mean);
+    expect(y!.a_long_max).toBeGreaterThan(y!.a_long_mean);
+    expect(z!.a_long_mean).toBe(0);
   });
 });

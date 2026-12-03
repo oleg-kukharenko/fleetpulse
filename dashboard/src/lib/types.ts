@@ -55,6 +55,7 @@ export interface Vehicle {
   online: boolean;
   last_seen_at?: string;
   trip_state?: string;
+  demo_mode?: boolean;
   position?: { lat: number; lon: number; speed_mps?: number; simulated: boolean };
   vin?: string;
   bus?: Bus;

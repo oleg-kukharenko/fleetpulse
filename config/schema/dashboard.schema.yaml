@@ -42,10 +42,19 @@ properties:
   chart:
     type: object
     additionalProperties: false
-    required: [window_ms, g_limit]
+    required: [window_ms, g_limit, demo_imu]
     properties:
       window_ms: {$ref: "#/$defs/ms"}
       g_limit: {type: number, exclusiveMinimum: 0}
+      demo_imu:
+        type: object
+        additionalProperties: false
+        required: [enabled, vibration_g, smooth_windows, max_gap_ms]
+        properties:
+          enabled: {type: boolean}
+          vibration_g: {type: number, minimum: 0}
+          smooth_windows: {type: integer, minimum: 1}
+          max_gap_ms: {$ref: "#/$defs/ms"}
   alerts:
     type: object
     additionalProperties: false

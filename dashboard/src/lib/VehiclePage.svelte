@@ -1,10 +1,12 @@
 <script lang="ts">
   import BusPanel from './BusPanel.svelte';
   import { severityColor, statusColor } from './colors';
+  import { demoImu } from './fleet';
   import type { Fleet } from './fleet.svelte';
   import FleetMap from './FleetMap.svelte';
   import ImuChart from './ImuChart.svelte';
   import Panel from './Panel.svelte';
+  import { dashboard } from './gen/config';
 
   let { fleet }: { fleet: Fleet } = $props();
   const id = $derived(fleet.selected ?? fleet.list[0]?.id ?? null);
@@ -15,6 +17,10 @@
   const s = $derived(id ? fleet.last[id] : undefined);
   const events = $derived(id ? (fleet.vehicleEvents[id] ?? []) : []);
   const insights = $derived(id ? fleet.insightsOf(id) : []);
+  // A real module in demo mode stands on the bench: chart the accelerations of its demo route.
+  const demo = $derived(!!v && !v.is_simulated && (s?.demo_mode ?? v.demo_mode ?? false) && dashboard.chart.demo_imu.enabled);
+  const windows = $derived(id ? (fleet.windows[id] ?? []) : []);
+  const chart = $derived(demo ? demoImu(windows, dashboard.chart.demo_imu) : windows);
   const KIND: Record<string, string> = { incident_risk: 'Incident risk', risk_trend: 'Risk trend', anomaly: 'Against the fleet' };
 </script>
 
@@ -27,7 +33,7 @@
         <span class="pill" style="background:transparent;color:{statusColor[fleet.statusOf(id)]}">● {fleet.statusOf(id)}</span>
         {#if s}<span class="pill muted">{s.trip_state.replace('_', ' ').toLowerCase()} · {(s.speed_mps * 3.6).toFixed(0)} km/h · peak {s.a_peak.toFixed(2)} g</span>{/if}
       {/snippet}
-      <ImuChart summaries={fleet.windows[id] ?? []} {events} />
+      <ImuChart summaries={chart} {events} />
     </Panel>
 
     <Panel title="Location" hint={s?.gps_simulated ? 'demo route (simulated GPS)' : 'GPS'} flush>

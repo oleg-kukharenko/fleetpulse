@@ -139,6 +139,12 @@ export const dashboard = {
   chart: {
     window_ms: 300000,
     g_limit: 1,
+    demo_imu: {
+      enabled: true,
+      vibration_g: 0.04,
+      smooth_windows: 3,
+      max_gap_ms: 3000,
+    },
   },
   alerts: {
     toast_ms: 8000,
