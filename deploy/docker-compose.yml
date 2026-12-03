@@ -1,4 +1,4 @@
-# FleetPulse backend stack (ТЗ §8.1). Local development:
+# FleetPulse backend stack (spec §8.1). Local development:
 #   cp deploy/.env.example deploy/.env      # then set the secrets
 #   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 #   ... --profile demo up -d                 # + the virtual fleet
