@@ -62,17 +62,18 @@ gps:
   status_log_period_ms: 5000
   log_first_lines: 10              # after each autobaud lock: bring-up diagnostics
   fix_max_age_ms: 3000             # an older fix is not attached to events and summaries
-  demo_track:                      # DIP-2 ON: synthetic circle, always (the bench is at a home:
-                                   # its real position never reaches a public dashboard); moves
-                                   # while the ignition is on, IMU stays real; GpsFix.simulated
-    radius_m: 300
+  demo_track:                      # DIP-2 ON: a London street loop (OSRM, demo_route_gen.h — the
+                                   # bench is at a home: its real position never reaches a public
+                                   # dashboard); moves while the ignition is on, IMU stays real;
+                                   # GpsFix.simulated
     speed_period_ms: 60000         # speed oscillates min..max over this period
     satellites: 9
     hdop: 0.9
     speed_min_mps: 8
     speed_max_mps: 14
-    center_lat: 51.5072
-    center_lon: -0.1276
+    corner_speed_mps: 4            # through a bend sharper than corner_turn_deg
+    corner_turn_deg: 35
+    corner_lookahead_m: 30         # start slowing down this far before the bend
 
 calibration:
   level_window_ms: 2000

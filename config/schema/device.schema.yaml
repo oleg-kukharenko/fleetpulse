@@ -135,16 +135,16 @@ properties:
       demo_track:
         type: object
         additionalProperties: false
-        required: [radius_m, speed_period_ms, satellites, hdop, speed_min_mps, speed_max_mps, center_lat, center_lon]
+        required: [speed_period_ms, satellites, hdop, speed_min_mps, speed_max_mps, corner_speed_mps, corner_turn_deg, corner_lookahead_m]
         properties:
           speed_period_ms: {$ref: "#/$defs/ms"}
           satellites: {type: integer, minimum: 4, maximum: 40}
           hdop: {type: number, exclusiveMinimum: 0}
-          radius_m: {type: number, exclusiveMinimum: 0}
           speed_min_mps: {$ref: "#/$defs/mps"}
           speed_max_mps: {$ref: "#/$defs/mps"}
-          center_lat: {type: number, minimum: -90, maximum: 90}
-          center_lon: {type: number, minimum: -180, maximum: 180}
+          corner_speed_mps: {$ref: "#/$defs/mps"}
+          corner_turn_deg: {type: number, exclusiveMinimum: 0, maximum: 180}
+          corner_lookahead_m: {type: number, exclusiveMinimum: 0}
 
   calibration:
     type: object

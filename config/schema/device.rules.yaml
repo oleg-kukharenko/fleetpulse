@@ -23,3 +23,4 @@ rules:
   - lt: [filter.gravity_tracker_hz, filter.lpf_cutoff_hz]
   - lt: [filter.lpf_cutoff_hz, imu.sample_rate_hz]
   - le: [adapter.scan_window_ms, adapter.scan_interval_ms]
+  - le: [gps.demo_track.corner_speed_mps, gps.demo_track.speed_min_mps]

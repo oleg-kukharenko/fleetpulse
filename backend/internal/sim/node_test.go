@@ -23,9 +23,9 @@ func run(n *Node, ms int) {
 }
 
 func TestNodeCycleAndSequences(t *testing.T) {
-	cfg := testConfig(t, "dev")
+	cfg := testConfig(t, "demo") // the fastest cycles: several trips in half an hour
 	n := NewNode(cfg, 0, 1_800_000_000_000)
-	run(n, 30*60*1000) // half an hour of dev cycles
+	run(n, 30*60*1000)
 
 	counts := map[fpv1.EventType]int{}
 	var prev uint32

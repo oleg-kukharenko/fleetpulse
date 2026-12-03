@@ -12,6 +12,7 @@
 #include "nvs.h"
 
 #include "fp_ble.h"
+#include "demo_route_gen.h"
 #include "fp_config_gen.h"
 #include "fp_gps.h"
 #include "fp_io.h"
@@ -36,40 +37,90 @@ static uint64_t uptime_ms(void)
     return (uint64_t)(esp_timer_get_time() / 1000);
 }
 
-/* DEMO (DIP-2): a synthetic circle instead of the receiver (ТЗ §6.6) — the
- * bench is at a home, so its real position never reaches a public
- * dashboard. The vehicle moves while the ignition is on; speed oscillates
- * between the configured limits. State advances on every call. */
+/* DEMO (DIP-2): a London street loop instead of the receiver (ТЗ §6.6) —
+ * the same OSRM street data as the virtual fleet (demo_route_gen.h,
+ * generated from config/codegen/codegen.yaml); the bench is at a home, so its
+ * real position never reaches a public dashboard. The vehicle moves while the
+ * ignition is on; speed oscillates between the configured limits and drops
+ * to the corner speed before sharp bends. State advances on every call. */
 static struct {
     bool started;
     int64_t last_us;
-    double angle; /* rad */
+    int seg;        /* the route segment from point seg to seg + 1 */
+    double along_m; /* metres into it */
 } s_demo;
 
 #define DEG_PER_M_LAT (1.0 / 111320.0)
 
+static void route_point(int i, double *lat, double *lon)
+{
+    i %= FP_DEMO_ROUTE_LEN;
+    *lat = FP_DEMO_ROUTE[i][0] / 1e6;
+    *lon = FP_DEMO_ROUTE[i][1] / 1e6;
+}
+
+/* Length (m) and bearing (deg) of segment i (local flat-earth approximation). */
+static void route_segment(int i, double *len_m, double *bearing_deg)
+{
+    double la0, lo0, la1, lo1;
+    route_point(i, &la0, &lo0);
+    route_point(i + 1, &la1, &lo1);
+    double dy = (la1 - la0) / DEG_PER_M_LAT;
+    double dx = (lo1 - lo0) / DEG_PER_M_LAT * cos((la0 + la1) / 2 * M_PI / 180.0);
+    *len_m = hypot(dx, dy);
+    *bearing_deg = fmod(atan2(dx, dy) * 180.0 / M_PI + 360.0, 360.0);
+}
+
 static bool demo_fix(fleetpulse_v1_GpsFix *out)
 {
-    const double r = FP_CFG_DEVICE_GPS_DEMO_TRACK_RADIUS_M;
     const double vmin = FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_MIN_MPS, vmax = FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_MAX_MPS;
     int64_t now = esp_timer_get_time();
     double phase = 2.0 * M_PI * (double)(now / 1000 % FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_PERIOD_MS) /
                    FP_CFG_DEVICE_GPS_DEMO_TRACK_SPEED_PERIOD_MS;
     double v = fp_telemetry_ignition() ? vmin + (vmax - vmin) * (0.5 + 0.5 * sin(phase)) : 0.0;
+
     portENTER_CRITICAL(&s_lock);
-    if (s_demo.started) {
-        s_demo.angle += v * (double)(now - s_demo.last_us) / 1e6 / r;
-    }
+    int seg = s_demo.seg;
+    double along = s_demo.along_m;
+    double dt = s_demo.started ? (double)(now - s_demo.last_us) / 1e6 : 0.0;
     s_demo.started = true;
     s_demo.last_us = now;
-    double a = s_demo.angle;
     portEXIT_CRITICAL(&s_lock);
-    double lat0 = FP_CFG_DEVICE_GPS_DEMO_TRACK_CENTER_LAT, lon0 = FP_CFG_DEVICE_GPS_DEMO_TRACK_CENTER_LON;
+
+    double len, brg, len_next, brg_next;
+    route_segment(seg, &len, &brg);
+    route_segment(seg + 1, &len_next, &brg_next);
+    double turn = fabs(fmod(brg_next - brg + 540.0, 360.0) - 180.0);
+    if (v > 0 && turn > FP_CFG_DEVICE_GPS_DEMO_TRACK_CORNER_TURN_DEG &&
+        len - along < FP_CFG_DEVICE_GPS_DEMO_TRACK_CORNER_LOOKAHEAD_M) {
+        v = fmin(v, FP_CFG_DEVICE_GPS_DEMO_TRACK_CORNER_SPEED_MPS);
+    }
+    double dist = v * dt;
+    for (int guard = 0; guard < FP_DEMO_ROUTE_LEN && dist > 0; guard++) {
+        if (along + dist < len) {
+            along += dist;
+            dist = 0;
+        } else {
+            dist -= len - along;
+            seg = (seg + 1) % FP_DEMO_ROUTE_LEN;
+            along = 0;
+            route_segment(seg, &len, &brg);
+        }
+    }
+    portENTER_CRITICAL(&s_lock);
+    s_demo.seg = seg;
+    s_demo.along_m = along;
+    portEXIT_CRITICAL(&s_lock);
+
+    double la0, lo0, la1, lo1;
+    route_point(seg, &la0, &lo0);
+    route_point(seg + 1, &la1, &lo1);
+    double t = len > 0 ? along / len : 0.0;
     *out = (fleetpulse_v1_GpsFix){
-        .lat = lat0 + r * cos(a) * DEG_PER_M_LAT,
-        .lon = lon0 + r * sin(a) * DEG_PER_M_LAT / cos(lat0 * M_PI / 180.0),
+        .lat = la0 + (la1 - la0) * t,
+        .lon = lo0 + (lo1 - lo0) * t,
         .speed_mps = (float)v,
-        .heading_deg = (float)fmod(a * 180.0 / M_PI + 90.0 + 360.0, 360.0), /* counter-clockwise tangent */
+        .heading_deg = (float)brg,
         .satellites = FP_CFG_DEVICE_GPS_DEMO_TRACK_SATELLITES,
         .hdop = FP_CFG_DEVICE_GPS_DEMO_TRACK_HDOP,
         .simulated = true,

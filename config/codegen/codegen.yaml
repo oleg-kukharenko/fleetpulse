@@ -15,6 +15,8 @@
 #   ts_module  one `export const <source> = {...} as const` per source;
 #              options.typescript: false writes plain JavaScript.
 #   template   Go text/template; data: {<source>: document, options: {...}}.
+#   route_c    a street loop (OSRM GeoJSON) as a C array of microdegree points:
+#              options route, spacing_m, keep_turn_deg, prefix, guard.
 #   kconfig    ESP-IDF sdkconfig defaults fragment. options.map:
 #              {CONFIG_NAME: <source>.<dotted.path>} — Kconfig options that
 #              must equal a YAML value are generated, never written by hand.
@@ -27,6 +29,16 @@ outputs:
       prefix: FP_CFG
       guard: FP_CONFIG_GEN_H
       uuid_bytes: true
+
+  - path: firmware/esp32s3/components/fp_telemetry/demo_route_gen.h   # DEMO: the real module drives a street loop
+    emitter: route_c
+    sources: [device]
+    options:
+      route: data/simulator/routes/thames.geojson   # OSRM, the same street data as the virtual fleet
+      spacing_m: 10
+      keep_turn_deg: 25
+      prefix: FP_DEMO_ROUTE
+      guard: FP_DEMO_ROUTE_GEN_H
 
   - path: firmware/bus_adapter/main/ba_config_gen.h
     emitter: c_header
