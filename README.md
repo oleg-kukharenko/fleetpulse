@@ -207,6 +207,11 @@ for use in vehicles.
 |---|---|---|
 | ![Sign-in](docs/description/img/app_1_signin.jpg) | ![Monitor](docs/description/img/app_2_monitor.jpg) | ![Analytics](docs/description/img/app_3_analytics.jpg) |
 
+## Commercial work
+
+Paid engineering work only: [Upwork](https://www.upwork.com/freelancers/~01b961457b9b5559b1) · info@starflow.team
+(not a support channel, see [SUPPORT.md](SUPPORT.md)).
+
 ## Licence
 
 Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party
