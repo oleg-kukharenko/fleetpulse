@@ -216,7 +216,7 @@ this project's bus adapter was tested against.
 
 ## Commercial work
 
-Paid engineering work only: [Upwork](https://www.upwork.com/freelancers/~01b961457b9b5559b1) · info@starflow.team
+Paid engineering work only: [Upwork](https://www.upwork.com/freelancers/~01b961457b9b5559b1)
 (not a support channel, see [SUPPORT.md](SUPPORT.md)).
 
 ## Licence
