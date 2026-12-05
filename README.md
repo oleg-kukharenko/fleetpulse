@@ -172,8 +172,9 @@ host and no hardware. What is and is not verified: [docs/testing.md](docs/testin
 
 ## Limitations
 
-- Bench prototype: bus data verified on a J1939 emulator, not on a real truck
-  or car; the enclosures are designed, not printed and fitted in a vehicle.
+- Bench prototype: bus data verified on a J1939 emulator
+  ([canlog](https://github.com/oleg-kukharenko/canlog)), not on a real truck or car;
+  the enclosures are designed, not printed and fitted in a vehicle.
 - One shared gateway token in the app and the firmware; driver sign-in without
   SMS verification; read endpoints are public. See [SECURITY.md](SECURITY.md).
 - Android only; iOS is not supported.
@@ -187,6 +188,12 @@ A transmitting node on a bus with a different bit rate can disturb other
 nodes. Install it at your own risk, do not connect it to a bus where requests
 are not allowed, and test it on a bench first. The project is not certified
 for use in vehicles.
+
+## Related project
+
+[canlog](https://github.com/oleg-kukharenko/canlog): a two-bus CAN logger and bench traffic generator
+on a Raspberry Pi Zero 2 W by the same author. Its generator and ECU simulator are the J1939 bench
+this project's bus adapter was tested against.
 
 ## Documentation
 
